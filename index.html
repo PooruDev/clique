@@ -37,21 +37,10 @@ button{font-family:inherit;color:inherit}
 @media(min-width:900px){.dn-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}}
 .dn-h{margin:22px 0 0;font-size:1rem;font-weight:800;letter-spacing:-.01em}.dn-grid>div>.dn-h:first-child{margin-top:12px}
 .dn-b{color:var(--ink);font-weight:800}
-.dnp{position:relative;height:84px;border-radius:16px;overflow:hidden;background:#161616;border:1px solid rgba(255,255,255,.1)}
-.dnp::before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(146,146,146,.35) 22px 24px,transparent 24px 60px,rgba(146,146,146,.18) 60px 62px);pointer-events:none}
-.dnp>.dnb{z-index:1}.dnp.off{opacity:.45}
-.dnp.s{height:56px;display:grid;place-items:center;margin:4px 0 0;border-radius:14px}
-.dnb.pv{position:relative;left:auto;top:auto;transform:none;opacity:1;z-index:1;max-width:calc(100% - 24px);text-align:center}.dnb.pv.ph{opacity:.6}
-.dnf{margin-top:12px;width:max-content;max-width:100%;overflow-x:auto}.dnf button{white-space:nowrap}
-.dnbar{position:sticky;top:56px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin-top:8px;padding:6px 0;background:var(--bg);border-bottom:1px solid var(--line)}
-.dnall{display:flex;align-items:center;gap:12px;font-weight:700;font-size:.86rem;cursor:pointer}.dnc{color:var(--mid);font-weight:600;font-size:.8rem}.dnbt{display:flex;gap:6px}
-.dnall input,.dnr input{width:20px;height:20px;flex:none;accent-color:var(--ink);margin:0;cursor:pointer}
-.dnr{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.dnr:first-child{border-top:0}.dnr.off .dnt{opacity:.55}.dnx{flex:1;min-width:0}
-.dnmore{width:100%;margin-top:14px}
-.dnt{display:block;font-weight:600;font-size:.92rem;overflow-wrap:anywhere}
-.dnm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:2px;color:var(--mid);font-weight:600;font-size:.76rem}
-.dnst{margin-left:4px;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
-.dnst.v{background:var(--ink);color:var(--inv);border-color:var(--ink)}.dnst.h{border-style:dashed;color:var(--ink)}.dnst.x{opacity:.7}
+.dn-lab{margin-bottom:2px}.dn-lab .dn-h{margin:0;color:var(--ink);font-size:1rem;font-weight:800;letter-spacing:-.01em}.dnr .mu-tx b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-weight:700}.dnr.off .mu-tx b{opacity:.55}
+.dnacts{flex:none;display:flex;align-items:center;margin-right:-6px}
+.dnic{width:34px;height:36px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;opacity:.5;border-radius:10px;transition:opacity .15s}.dnic:hover{opacity:1}.dnic:active{opacity:.6}.dnic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dnempty{margin:16px 0 0;color:var(--mid);font-size:.86rem;font-weight:600}
 .dna{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .rpt-r .pf-h{margin:6px 2px 10px!important}
 .rpt-r .prs{margin-top:10px}.rpt-r .prs button{padding:12px 14px}.sheet .rpt-a{display:flex;gap:8px;margin-top:16px}.sheet .rpt-a .btn{flex:1;width:auto;min-height:48px;border-radius:999px}
@@ -1159,7 +1148,7 @@ function openPS(){if(!owner)return;PS.set={...SET};closeMenu();
  </div></div>
  <div class="epg-bar"><button type="button" class="btn" data-ps="save">Save changes</button></div></div>`;
  document.body.classList.add('epg');$('.col').hidden=true;$('#wpage').hidden=true;$('#epage').hidden=true;$('#ppage').hidden=true;pg.hidden=false;PS.open=true;
- document.title='Profile settings · CLIQUE';dnPvStart();dnSettingsSync();
+ document.title='Profile settings · CLIQUE';
  if(!PS.pushed){try{history.pushState({s:1},'',location.href);PS.pushed=true}catch(_){}}
  scrollTo({top:0,behavior:'instant'});pg.focus({preventScroll:true})}
 function psClose(){if(!PS.open)return;PS.open=false;PS.set=null;
@@ -2665,7 +2654,6 @@ const NS={k:'clique.notes.v1',items:null,subs:[],
  add(text){const it={id:'n'+Date.now()+Math.floor(Math.random()*1e4),text,ts:Date.now(),hidden:false,status:'ok',sample:false};const L=this.load();L.push(it);if(!this.save()){L.pop();return null}return it},
  patch(id,o){const it=this.load().find(x=>x.id===id);if(it){Object.assign(it,o);this.save()}return it},
  remove(id){const L=this.load(),i=L.findIndex(x=>x.id===id);if(i<0)return null;const[it]=L.splice(i,1);this.save();return{it,i}},
- patchMany(ids,o){const S=new Set(ids);this.load().forEach(x=>{if(S.has(x.id))Object.assign(x,o)});this.save()},
  removeMany(ids){const S=new Set(ids);this.items=this.load().filter(x=>!S.has(x.id));this.save()},
  restore(r){this.load().splice(Math.min(r.i,this.items.length),0,r.it);this.save()}};
 /* display */
@@ -2716,45 +2704,25 @@ function dnSend(){const t=$('#dn-t'),er=$('#dn-e');if(!t||DN.busy)return;
 document.addEventListener('click',e=>{if(e.target.closest('[data-dnsend]'))dnSend()});
 document.addEventListener('keydown',e=>{if(e.target.id==='dn-t'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();dnSend()}});
 /* ---- Profile Settings: Drop a Note ----
-   Two switches (part of the settings draft, applied with Save changes) and a notes list (changes apply immediately). */
-const dnSw=(k,label,desc,nest)=>`<button type="button" class="asw${nest?' nest':''}" role="switch" data-ps-sw="${k}" aria-checked="${PS.set[k]}"${nest&&!PS.set.notes?' aria-disabled="true"':''} style="margin-top:10px"><span><b>${label}</b><small>${desc}</small></span><i></i></button>`;
-const DNL={f:'all',n:20,sel:new Set()},DN_PAGE=20;
+   One choice for how notes work (part of the settings draft, applied with Save changes) and a notes list (deleting applies immediately). */
+const DNL={f:'all',x:false},DN_LIM=3;
 const dnHid=n=>n.hidden||n.status==='reported';
-function dnReviewHTML(){DNL.f='all';DNL.n=DN_PAGE;DNL.sel=new Set();
+const dnMode=S=>!S.notes?'off':S.notesShow?'show':'collect';
+const DN_MODES=[['show','Show on profile','Visitors can leave notes. They float across your cover.'],['collect','Collect only','Visitors can leave notes. Only you see them here.'],['off','Off','Visitors can’t leave notes.']];
+function dnReviewHTML(){DNL.f='all';DNL.x=false;const m=dnMode(PS.set);
  return`<section class="pp-sec dn-sec" aria-labelledby="dn-sh"><h2 class="pp-h" id="dn-sh">Drop a Note</h2><div class="dn-grid"><div>
-  ${dnSw('notes','Allow notes','Visitors can leave short messages on your profile.',0)}
-  ${dnSw('notesShow','Show notes on profile','Received notes float across your cover.',1)}
-  <span class="lab" style="margin-top:18px">PREVIEW</span>
-  <div class="dnp" id="dnpv" role="img" aria-label="Preview of floating notes"></div>
- </div><div><h3 class="dn-h">Manage notes</h3><div id="ps-notes">${dnListHTML()}</div></div></div></section>`}
-function dnMatches(){return NS.all().filter(n=>DNL.f==='all'||(DNL.f==='hidden')===dnHid(n))}
-function dnListHTML(){const all=NS.all();if(!all.length)return'<div class="aempty" style="margin-top:12px"><b>No notes yet</b><p>Notes visitors leave will show up here.</p></div>';
- const hc=all.filter(dnHid).length,cnt={all:all.length,visible:all.length-hc,hidden:hc},M=dnMatches(),rows=M.slice(0,DNL.n);
- const tabs=`<div class="lay dnf" role="group" aria-label="Filter notes">${[['all','All'],['visible','Visible'],['hidden','Hidden']].map(([k,l])=>`<button type="button" data-dn-f="${k}" class="${DNL.f===k?'on':''}" aria-pressed="${DNL.f===k}">${l} ${cnt[k]}</button>`).join('')}</div>`;
- const list=rows.length?`<div class="dnrows">${rows.map(n=>{const h=dnHid(n),when=new Date(n.ts).toLocaleString('en',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  return`<label class="dnr${h?' off':''}"><input type="checkbox" data-dn-r="${n.id}"${DNL.sel.has(n.id)?' checked':''} aria-label="Select note"><span class="dnx"><span class="dnt">${esc(n.text)}</span><span class="dnm"><time datetime="${new Date(n.ts).toISOString()}">${when}</time>${n.sample?' · Sample':''}${h?'<span class="dnst h">Hidden</span>':''}</span></span></label>`}).join('')}</div>`
-  :`<div class="aempty" style="margin-top:12px"><b>No ${DNL.f} notes</b></div>`;
- return`${tabs}<div class="dnbar" id="dn-bar"></div>${list}${M.length>rows.length?`<button type="button" class="btn o dnmore" data-dn-more>Load more (${M.length-rows.length})</button>`:''}`}
-function dnList(){const el=$('#ps-notes');if(!el)return;el.innerHTML=dnListHTML();dnBar()}
-function dnBar(){const bar=$('#dn-bar');if(!bar)return;const M=dnMatches(),ids=new Set(M.map(n=>n.id));[...DNL.sel].forEach(i=>{if(!ids.has(i))DNL.sel.delete(i)});
- const k=DNL.sel.size,sel=M.filter(n=>DNL.sel.has(n.id)),anyV=sel.some(n=>!dnHid(n)),anyH=sel.some(dnHid);
- bar.innerHTML=`<label class="dnall"><input type="checkbox" id="dn-all" aria-label="Select all ${M.length} notes"><span>${k?k+' selected':'Select all'}</span></label>${k?`<span class="dnbt">${anyV?'<button type="button" class="mu-cbtn" data-dn-b="hide">Hide</button>':''}${anyH?'<button type="button" class="mu-cbtn" data-dn-b="show">Show</button>':''}<button type="button" class="mu-cbtn" data-dn-b="del">Delete</button></span>`:`<span class="dnc">${M.length} ${M.length===1?'note':'notes'}</span>`}`;
- const a=$('#dn-all');a.checked=k>0&&k===M.length;a.indeterminate=k>0&&k<M.length;bar.classList.toggle('on',k>0)}
-function dnSettingsSync(){const S=PS.set;if(!S)return;dnBar();const sh=$('#spage [data-ps-sw=notesShow]');if(sh)S.notes?sh.removeAttribute('aria-disabled'):sh.setAttribute('aria-disabled','true');dnPvStart()}
-/* live preview: the real bubble style on the dark cover */
-const DP={t:0,lanes:[{t:6,u:0},{t:44,u:0}]};
-const dnPvTexts=()=>{const v=NS.all().filter(n=>!dnHid(n)).slice(0,6).map(n=>n.text);return v.length?v:['love the layout','hi from Cebu :)','small things, big heart']};
-function dnPvStep(first){const box=$('#dnpv');if(!box){clearInterval(DP.t);DP.t=0;return}
- const S=PS.set||SET,on=!!(S.notes&&S.notesShow);box.classList.toggle('off',!on);
- if(!on||document.hidden){box.textContent='';DP.lanes.forEach(l=>l.u=0);return}
- const pool=dnPvTexts(),txt=()=>pool[Math.floor(Math.random()*pool.length)];
- if(DN.reduce.matches){box.textContent='';const e=dnMake({id:'pv',text:txt()});e.classList.add('still');e.style.top='28px';box.appendChild(e);return}
- const spawn=f=>{const now=Date.now(),lane=DP.lanes.filter(l=>l.u<=now).sort(()=>Math.random()-.5)[0];if(!lane||box.children.length>=2)return;
-  const W=box.clientWidth,e=dnMake({id:'pv',text:txt()});box.appendChild(e);const w=e.offsetWidth,h=e.offsetHeight,dur=(W+w)/DN.SPEED*1000;
-  e.style.top=Math.max(0,lane.t+Math.random()*Math.max(0,30-h))+'px';lane.u=now+(w+190)/DN.SPEED*1000-f*dur;
-  const a=e.animate([{transform:`translate3d(${W}px,0,0)`,opacity:0,offset:0},{opacity:.82,offset:.14},{opacity:.82,offset:.86},{transform:`translate3d(${-w}px,0,0)`,opacity:0,offset:1}],{duration:dur,easing:'linear'});a.currentTime=f*dur;a.onfinish=()=>e.remove()};
- if(first){spawn(.2);spawn(.6)}else spawn(0)}
-function dnPvStart(){clearInterval(DP.t);DP.lanes.forEach(l=>l.u=0);const b=$('#dnpv');if(!b){DP.t=0;return}b.textContent='';dnPvStep(true);DP.t=setInterval(()=>dnPvStep(false),4500)}
+  <div class="prs" role="radiogroup" aria-label="Notes">${DN_MODES.map(([k,l,d])=>`<button type="button" role="radio" data-dn-mode="${k}" aria-checked="${m===k}" tabindex="${m===k?0:-1}"><span><b>${l}</b><small>${d}</small></span><i class="rd"></i></button>`).join('')}</div>
+ </div><div><div id="ps-notes">${dnListHTML()}</div></div></div></section>`}
+const DN_EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ DN_EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>',
+ DN_TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+function dnRow(n){const h=dnHid(n),when=new Date(n.ts).toLocaleString('en',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),sn=esc(n.text.slice(0,40)),vl=h?'Show note on profile':'Hide note from profile';
+ return`<li class="mu-li"><div class="mu-row dnr${h?' off':''}"><span class="mu-tx"><b>${esc(n.text)}</b><small><time datetime="${new Date(n.ts).toISOString()}">${when}</time>${n.sample?' · Sample':''}${h?' · Hidden':''}</small></span><span class="dnacts"><button type="button" class="dnic" data-dn-vis="${esc(n.id)}" title="${vl}" aria-label="${vl}: ${sn}">${h?DN_EYEOFF:DN_EYE}</button><button type="button" class="dnic" data-dn-del="${esc(n.id)}" title="Delete note" aria-label="Delete note: ${sn}">${DN_TRASH}</button></span></div></li>`}
+function dnListHTML(){const M=NS.all(),head=M.slice(0,DN_LIM),extra=M.slice(DN_LIM),x=DNL.x&&extra.length>0;
+ const lab=`<div class="mu-lab dn-lab"><div class="mu-hd"><h3 class="dn-h" id="dn-mh">Manage notes</h3></div>${extra.length?`<button type="button" class="mu-btn" data-dn-more aria-expanded="${x}" aria-controls="dn-more">${x?'See Less':'See More'}</button>`:''}</div>`;
+ if(!M.length)return`${lab}<p class="dnempty">No notes yet. Notes visitors leave will show up here.</p>`;
+ return`${lab}<ul class="mu-list" aria-labelledby="dn-mh">${head.map(dnRow).join('')}</ul>`+(extra.length?`<div class="mu-more${x?' open':''}" id="dn-more"${x?'':' inert'}><div><ul class="mu-list" aria-labelledby="dn-mh">${extra.map(dnRow).join('')}</ul></div></div>`:'')}
+function dnList(){const el=$('#ps-notes');if(!el)return;el.innerHTML=dnListHTML()}
 /* bulk delete confirmation */
 const dnm=document.createElement('div');dnm.className='qrm';dnm.hidden=true;dnm.innerHTML='<div class="qrc cfc" role="alertdialog" aria-modal="true" aria-labelledby="dnmt" aria-describedby="dnmd" tabindex="-1"></div>';document.body.appendChild(dnm);
 let DM=null;
@@ -2763,19 +2731,20 @@ function dnAskDel(ids,o){DM={ids,o};const k=ids.length;dnm.firstChild.innerHTML=
 function dnCloseDel(back){const o=DM&&DM.o;DM=null;dnm.classList.remove('in');setTimeout(()=>{if(!dnm.classList.contains('in'))dnm.hidden=true},200);if(back&&o&&document.contains(o))try{o.focus({preventScroll:true})}catch(_){}}
 dnm.addEventListener('click',e=>{if(e.target===dnm){dnCloseDel(true);return}const b=e.target.closest('[data-dm]');if(!b||!DM)return;
  if(b.dataset.dm==='no'){dnCloseDel(true);return}
- const ids=DM.ids;dnCloseDel(false);NS.removeMany(ids);DNL.sel=new Set();dnList();dnRefresh();toast(ids.length===1?'Note deleted':ids.length+' notes deleted')});
+ const ids=DM.ids;dnCloseDel(false);NS.removeMany(ids);dnList();dnRefresh();const t=$('#ps-notes .dnic');if(t)t.focus({preventScroll:true});toast('Note deleted')});
 addEventListener('keydown',e=>{if(dnm.hidden||!DM)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dnCloseDel(true)}
  else if(e.key==='Tab'){const f=[...dnm.querySelectorAll('button')],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}},true);
 $('#spage').addEventListener('click',e=>{
- if(e.target.closest('[data-ps-sw=notes],[data-ps-sw=notesShow]')){dnSettingsSync();return}
- const f=e.target.closest('[data-dn-f]');if(f){DNL.f=f.dataset.dnF;DNL.n=DN_PAGE;DNL.sel=new Set();dnList();const nb=$(`#ps-notes [data-dn-f="${DNL.f}"]`);if(nb)nb.focus({preventScroll:true});return}
- if(e.target.closest('[data-dn-more]')){DNL.n+=DN_PAGE;dnList();return}
- const b=e.target.closest('[data-dn-b]');if(!b)return;const ids=[...DNL.sel],a=b.dataset.dnB;if(!ids.length)return;
- if(a==='del'){dnAskDel(ids,b);return}
- NS.patchMany(ids,a==='hide'?{hidden:true}:{hidden:false,status:'ok'});DNL.sel=new Set();dnList();dnRefresh();toast(ids.length+(ids.length===1?' note ':' notes ')+(a==='hide'?'hidden':'visible'))});
-$('#spage').addEventListener('change',e=>{const t=e.target;
- if(t.id==='dn-all'){DNL.sel=t.checked?new Set(dnMatches().map(n=>n.id)):new Set();$$('#ps-notes [data-dn-r]').forEach(c=>c.checked=DNL.sel.has(c.dataset.dnR));dnBar();return}
- if(t.dataset&&t.dataset.dnR){t.checked?DNL.sel.add(t.dataset.dnR):DNL.sel.delete(t.dataset.dnR);dnBar()}});
+ const m=e.target.closest('[data-dn-mode]');if(m&&PS.set){const k=m.dataset.dnMode;
+  if(k==='off')PS.set.notes=false;else{PS.set.notes=true;PS.set.notesShow=k==='show'}
+  $$('#spage [data-dn-mode]').forEach(r=>{const on=r===m;r.setAttribute('aria-checked',on);r.tabIndex=on?0:-1});return}
+ const mb=e.target.closest('[data-dn-more]');if(mb){DNL.x=!DNL.x;const mm=$('#dn-more');if(mm){mm.classList.toggle('open',DNL.x);if(DNL.x)mm.removeAttribute('inert');else mm.setAttribute('inert','')}
+  mb.setAttribute('aria-expanded',DNL.x);mb.textContent=DNL.x?'See Less':'See More';return}
+ const v=e.target.closest('[data-dn-vis]');if(v){const id=v.dataset.dnVis,it=NS.load().find(x=>x.id===id);if(!it)return;const show=dnHid(it);
+  NS.patch(id,show?{hidden:false,status:'ok'}:{hidden:true});dnList();dnRefresh();const nb=$$('#ps-notes [data-dn-vis]').find(x=>x.dataset.dnVis===id);if(nb)nb.focus({preventScroll:true});toast(show?'Note visible on profile':'Note hidden from profile');return}
+ const d=e.target.closest('[data-dn-del]');if(d)dnAskDel([d.dataset.dnDel],d)});
+$('#spage').addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-dn-mode]');if(!t||!/^Arrow(Up|Down|Left|Right)$/.test(e.key))return;
+ e.preventDefault();const g='[data-dn-mode]',rs=[...$$('#spage '+g)],i=rs.indexOf(t),n=rs[(i+(/Down|Right/.test(e.key)?1:-1)+rs.length)%rs.length];n.click();n.focus()});
 dnRefresh();
 
 /* a public visit (?as=visitor) has no owner controls and no way to switch to owner view */
