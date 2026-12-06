@@ -357,7 +357,7 @@ h1{font-size:1.75rem;margin:0;letter-spacing:-.035em;line-height:1.1;font-weight
 .in p,.in b{opacity:var(--to,1)}
 .in small{opacity:calc(.88*var(--to,1))}.in.ta small,body.space .in.tr small{opacity:var(--to,1)}
 .in p.tx{font-weight:700}
-.media{position:absolute;inset:0;background:repeating-linear-gradient(var(--a,45deg),transparent 0 9px,rgba(146,146,146,.45) 9px 11px)}
+.media{position:absolute;inset:0}
 .media img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 
 .in small{display:block;font-weight:600;font-size:10px;line-height:1.3}
@@ -815,6 +815,14 @@ body.epg #ebar{display:none!important}
  .epg-pv{position:sticky;top:calc(84px + env(safe-area-inset-top,0px))}
  .epage .evs{min-height:320px}
 }
+.epage .pf-at input[type=text]{padding-left:32px}
+.pp-sec{padding:6px 0 18px}.pp-sec+.pp-sec{border-top:1px solid var(--line);padding-top:20px}
+.pp-h{margin:0 0 2px;font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mid)}
+.ppage .lab{margin:16px 0 6px}.ppage .pp-h+.lab,.ppage .pp-h+.pf-acts{margin-top:12px}
+.ppage .pf-cover{border-radius:18px}
+.ppage .pf-av{width:96px;height:96px}
+.ppage .prs{margin-top:12px}
+@media(min-width:900px){.pp-grid{align-items:start}.pp-grid>.pp-sec,.pp-col{padding-top:0}.pp-grid>.pp-sec+.pp-sec{border-top:0}}
 .cfa.c3{flex-direction:column}.cfa.c3 .btn{flex:none;width:100%}
 </style>
 </head>
@@ -843,6 +851,7 @@ body.epg #ebar{display:none!important}
 </div>
 <div class="wpage" id="wpage" role="region" aria-label="Payment method" tabindex="-1" hidden></div>
 <div class="wpage epage" id="epage" role="region" aria-label="Edit element" tabindex="-1" hidden></div>
+<div class="wpage epage" id="ppage" role="region" aria-label="Edit profile" tabindex="-1" hidden></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -923,41 +932,64 @@ let PD=null;
 const pfOpen=()=>$('#ov').classList.contains('on')&&$('#sheet').classList.contains('pf');
 const pfClean=d=>({name:d.name.replace(/\s+/g,' ').trim(),username:d.username,bio:d.bio.trim(),location:d.location.replace(/\s+/g,' ').trim(),presence:d.presence,avatar:d.avatar,cover:d.cover});
 const pfDirty=()=>!!PD&&JSON.stringify(pfClean(PD))!==JSON.stringify(PF);
-function openPF(){if(!owner)return;PD=Object.assign({},PF);
- const sh=$('#sheet');sh.className='sheet pf';
- sh.innerHTML=`<div class="pf-hd"><h3 id="pf-t">Edit profile</h3><button type="button" class="wic" data-pf="cancel" aria-label="Close without saving">${SVG('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>','width="20" height="20"')}</button></div>
- <div class="pf-bd">
-  <div class="lab" id="pf-cl">Cover image</div>
-  <div class="pf-cover" id="pf-cp" role="img" aria-labelledby="pf-cl"></div>
-  <div class="pf-acts"><label class="pf-b">${SVG(IC_UP)}<span id="pf-cu">Upload</span><input type="file" accept="image/*" id="pf-cf" aria-label="Upload cover image"></label><button type="button" class="pf-b" data-pf="cover-rm" id="pf-cr">Remove</button></div>
-  <p class="pf-h"><span>Wide images work best, and animated GIFs up to 3 MB are supported. Edges may be cropped on narrow screens.</span></p>
-  <div class="lab" id="pf-al">Profile photo</div>
-  <div class="pf-arow"><div class="pf-av" id="pf-ap" role="img" aria-labelledby="pf-al"></div>
-   <div class="pf-acts"><label class="pf-b">${SVG(IC_UP)}<span id="pf-au">Upload</span><input type="file" accept="image/*" id="pf-af" aria-label="Upload profile photo"></label><button type="button" class="pf-b" data-pf="avatar-rm" id="pf-ar">Remove</button></div></div>
-  <p class="pf-h"><span>Square photos work best. Shown as a circle.</span></p>
-  <label class="lab" for="pf-name">Display name</label>
-  <input type="text" id="pf-name" maxlength="${LIM.name}" autocomplete="off" aria-describedby="pf-name-e">
-  <p class="pf-h err" id="pf-name-e" role="alert" hidden></p>
-  <label class="lab" for="pf-user">Username</label>
-  <div class="pf-at"><b aria-hidden="true">@</b><input type="text" id="pf-user" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="pf-user-h"></div>
-  <p class="pf-h" id="pf-user-h"><span>3 to 20 letters, numbers, periods or underscores.</span></p>
-  <label class="lab" for="pf-bio">Bio</label>
-  <textarea id="pf-bio" maxlength="${LIM.bio}" aria-describedby="pf-bio-c"></textarea>
-  <p class="pf-h" id="pf-bio-c"><span></span><span id="pf-bn"></span></p>
-  <label class="lab" for="pf-loc">Location</label>
-  <input type="text" id="pf-loc" maxlength="${LIM.location}" autocomplete="off">
- </div>
- <div class="pf-ft"><button type="button" class="btn o" data-pf="cancel">Cancel</button><button type="button" class="btn" data-pf="save">Save changes</button></div>`;
+const PP={open:false,y:0,pushed:false,silent:false,t0:''};
+const ppDirty=()=>{const u=$('#ppage .eun');if(u)u.hidden=!(PP.open&&pfDirty())};
+function openPF(){if(!owner)return;PD=Object.assign({},PF);closeMenu();
+ if(!PP.open){PP.y=scrollY;PP.t0=document.title}
+ const pg=$('#ppage');
+ pg.innerHTML=`<div class="wpg-in"><header class="wpg-hd"><button class="wpg-bk" data-pf="cancel" aria-label="Back">${wic(WI.back,20)}<span>Back</span></button><span aria-hidden="true"></span><span class="eun" aria-live="polite" hidden>Unsaved</span></header>
+ <div class="epg-bd"><h1 class="mghd" id="pf-t">Edit profile</h1>
+ <div class="epg-grid pp-grid">
+  <section class="pp-sec" aria-labelledby="pp-s1"><h2 class="pp-h" id="pp-s1">Photos</h2>
+   <div class="lab" id="pf-cl">Cover image</div>
+   <div class="pf-cover" id="pf-cp" role="img" aria-labelledby="pf-cl"></div>
+   <div class="pf-acts"><label class="pf-b">${SVG(IC_UP)}<span id="pf-cu">Upload</span><input type="file" accept="image/*" id="pf-cf" aria-label="Upload cover image"></label><button type="button" class="pf-b" data-pf="cover-rm" id="pf-cr">Remove</button></div>
+   <p class="pf-h"><span>Wide images work best, and animated GIFs up to 3 MB are supported. Edges may be cropped on narrow screens.</span></p>
+   <div class="lab" id="pf-al">Profile photo</div>
+   <div class="pf-arow"><div class="pf-av" id="pf-ap" role="img" aria-labelledby="pf-al"></div>
+    <div class="pf-acts"><label class="pf-b">${SVG(IC_UP)}<span id="pf-au">Upload</span><input type="file" accept="image/*" id="pf-af" aria-label="Upload profile photo"></label><button type="button" class="pf-b" data-pf="avatar-rm" id="pf-ar">Remove</button></div></div>
+   <p class="pf-h"><span>Square photos work best. Shown as a circle.</span></p>
+  </section>
+  <div class="pp-col">
+   <section class="pp-sec" aria-labelledby="pp-s2"><h2 class="pp-h" id="pp-s2">About you</h2>
+    <label class="lab" for="pf-name">Display name</label>
+    <input type="text" id="pf-name" maxlength="${LIM.name}" autocomplete="off" aria-describedby="pf-name-e">
+    <p class="pf-h err" id="pf-name-e" role="alert" hidden></p>
+    <label class="lab" for="pf-user">Username</label>
+    <div class="pf-at"><b aria-hidden="true">@</b><input type="text" id="pf-user" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="pf-user-h"></div>
+    <p class="pf-h" id="pf-user-h"><span>3 to 20 letters, numbers, periods or underscores.</span></p>
+    <label class="lab" for="pf-bio">Bio</label>
+    <textarea id="pf-bio" maxlength="${LIM.bio}" aria-describedby="pf-bio-c"></textarea>
+    <p class="pf-h" id="pf-bio-c"><span></span><span id="pf-bn"></span></p>
+    <label class="lab" for="pf-loc">Location</label>
+    <input type="text" id="pf-loc" maxlength="${LIM.location}" autocomplete="off">
+   </section>
+   <section class="pp-sec" aria-labelledby="pp-s3"><h2 class="pp-h" id="pp-s3">Status</h2>
+    <div class="prs" role="radiogroup" aria-label="Presence status">${PKEYS.map(k=>`<button type="button" role="radio" data-pp-pr="${k}" aria-checked="${PD.presence===k}" tabindex="${PD.presence===k?0:-1}">${presDot(k)}<span><b>${PRES[k].l}</b><small>${PRES[k].d}</small></span><i class="rd"></i></button>`).join('')}</div>
+    <p class="pf-h"><span>Shown on your profile photo. Applied when you save.</span></p>
+   </section>
+  </div>
+ </div></div>
+ <div class="epg-bar"><button type="button" class="btn" data-pf="save">Save changes</button></div></div>`;
  $('#pf-name').value=PD.name;$('#pf-user').value=PD.username;$('#pf-bio').value=PD.bio;$('#pf-loc').value=PD.location;
- $('#ov').setAttribute('aria-label','Edit profile');$('#ov').classList.add('on');pfPrev();$('#pf-name').focus()}
+ document.body.classList.add('epg');$('.col').hidden=true;$('#wpage').hidden=true;$('#epage').hidden=true;pg.hidden=false;PP.open=true;
+ document.title='Edit profile · CLIQUE';
+ if(!PP.pushed){try{history.pushState({p:1},'',location.href);PP.pushed=true}catch(_){}}
+ pfPrev();scrollTo({top:0,behavior:'instant'});pg.focus({preventScroll:true})}
+function ppClose(){if(!PP.open)return;PP.open=false;PD=null;
+ if(PP.pushed){PP.pushed=false;PP.silent=true;try{history.back()}catch(_){PP.silent=false}}
+ const pg=$('#ppage');pg.hidden=true;pg.innerHTML='';document.body.classList.remove('epg');$('.col').hidden=false;
+ if(PP.t0){document.title=PP.t0;PP.t0=''}
+ fit();scrollTo({top:PP.y,behavior:'instant'});$('#bMore')?.focus({preventScroll:true})}
+function ppBack(){if(!PP.open)return;if(pfDirty()){if(ucm.hidden)ucOpen('pp');return}ppClose()}
 function pfPrev(){const cp=$('#pf-cp'),ap=$('#pf-ap');if(!cp||!PD)return;
  cp.classList.toggle('has-img',!!PD.cover);cp.textContent='';if(PD.cover){const im=new Image();im.alt='';im.src=PD.cover;cp.appendChild(im)}
  ap.textContent='';if(PD.avatar){const im=new Image();im.alt='';im.src=PD.avatar;ap.appendChild(im)}else ap.textContent=initial(PD.name||'?');
  $('#pf-cr').hidden=!PD.cover;$('#pf-ar').hidden=!PD.avatar;
  $('#pf-cu').textContent=PD.cover?'Replace':'Upload';$('#pf-au').textContent=PD.avatar?'Replace':'Upload';
  $('#pf-bn').textContent=PD.bio.length+'/'+LIM.bio;}
-new MutationObserver(()=>{if(!$('#ov').classList.contains('on')&&PD){PD=null;$('#ov').removeAttribute('aria-label')}}).observe($('#ov'),{attributes:true,attributeFilter:['class']});
-function closePF(){$('#ov').classList.remove('on');$('#ov').removeAttribute('aria-label');PD=null;$('#bMore')?.focus()}
+new MutationObserver(()=>{if(!$('#ov').classList.contains('on')&&PD&&!PP.open){PD=null;$('#ov').removeAttribute('aria-label')}}).observe($('#ov'),{attributes:true,attributeFilter:['class']});
+function closePF(){ppClose()}
 function pfErr(id,msg){const e=$('#pf-'+id+'-e'),i=$('#pf-'+(id==='name'?'name':'user'));if(e){e.hidden=!msg;e.textContent=msg||''}if(i)i.setAttribute('aria-invalid',!!msg)}
 function pfSave(){if(!owner||!PD)return;const d=pfClean(PD);let bad=null;
  if(!d.name){pfErr('name','Enter a display name.');bad=bad||'#pf-name'}else pfErr('name','');
@@ -985,12 +1017,15 @@ document.addEventListener('input',e=>{const t=e.target;if(!PD||!t.id||t.id.index
   PD.username=n;const uh=$('#pf-user-h');uh.classList.remove('err');uh.firstElementChild.textContent='3 to 20 letters, numbers, periods or underscores.';t.setAttribute('aria-invalid','false')}
  else if(t.id==='pf-bio'){PD.bio=t.value;pfPrev()}
  else if(t.id==='pf-loc')PD.location=t.value;});
-$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b||!PD)return;const a=b.dataset.pf;
+$('#ppage').addEventListener('click',e=>{const q=e.target.closest('[data-pp-pr]');if(q&&PD){PD.presence=q.dataset.ppPr;$$('#ppage [data-pp-pr]').forEach(r=>{const on=r===q;r.setAttribute('aria-checked',on);r.tabIndex=on?0:-1});return}
+ const b=e.target.closest('[data-pf]');if(!b||!PD)return;const a=b.dataset.pf;
  if(a==='save')pfSave();
- else if(a==='cancel')closePF();
+ else if(a==='cancel')ppBack();
  else if(a==='cover-rm'){PD.cover='';pfPrev()}
  else if(a==='avatar-rm'){PD.avatar='';pfPrev()}});
-$('#sheet').addEventListener('keydown',e=>{if(!PD||e.key!=='Enter'||e.target.tagName!=='INPUT'||e.target.type!=='text')return;e.preventDefault();pfSave()});
+$('#ppage').addEventListener('keydown',e=>{const q=e.target.closest&&e.target.closest('[data-pp-pr]');if(q&&PD&&/^Arrow(Up|Down|Left|Right)$/.test(e.key)){e.preventDefault();const rs=[...$$('#ppage [data-pp-pr]')],i=rs.indexOf(q),n=rs[(i+(/Down|Right/.test(e.key)?1:-1)+rs.length)%rs.length];n.click();n.focus();return}
+ if(!PD||e.key!=='Enter'||e.target.tagName!=='INPUT'||e.target.type!=='text')return;e.preventDefault();pfSave()});
+['input','change','click'].forEach(t=>document.addEventListener(t,()=>{if(PP.open)setTimeout(ppDirty,0)}));
 /* a stray backdrop tap or Escape must not throw away unsaved edits: only Cancel discards */
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&pfOpen()&&pfDirty()){e.stopPropagation();toast('Unsaved changes. Use Cancel to discard them.')}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pfOpen()&&pfDirty()){e.stopPropagation();toast('Unsaved changes. Use Cancel to discard them.')}},true);
@@ -2271,20 +2306,22 @@ function edSave(){if(!cur)return;
  const o=EP.orig,c=cur;o.d=c.d;if(c.th)o.th=c.th;else delete o.th;persist();edClose();sync();toast('Saved')}
 /* unsaved changes: Keep editing, Discard, or Save */
 const ucm=document.createElement('div');ucm.className='qrm';ucm.id='ucm';ucm.hidden=true;ucm.innerHTML='<div class="qrc cfc" id="ucc" role="alertdialog" aria-modal="true" aria-labelledby="uct" aria-describedby="ucd" tabindex="-1"></div>';document.body.appendChild(ucm);
-function ucOpen(){$('#ucc').innerHTML=`<h3 id="uct">Unsaved changes</h3><p id="ucd">${isNew?'This element hasn’t been added to your SPACE yet.':'Your edits to this element haven’t been saved.'} Leave without saving?</p><div class="cfa c3"><button type="button" class="btn" data-uc="save">${isNew?'Add to SPACE':'Save changes'}</button><button type="button" class="btn o" data-uc="discard">Discard changes</button><button type="button" class="btn o" data-uc="keep">Keep editing</button></div>`;
+let UCM='ed';
+function ucOpen(m){UCM=m||'ed';const pp=UCM==='pp';$('#ucc').innerHTML=`<h3 id="uct">Unsaved changes</h3><p id="ucd">${pp?'Your profile edits haven’t been saved.':isNew?'This element hasn’t been added to your SPACE yet.':'Your edits to this element haven’t been saved.'} Leave without saving?</p><div class="cfa c3"><button type="button" class="btn" data-uc="save">${pp||!isNew?'Save changes':'Add to SPACE'}</button><button type="button" class="btn o" data-uc="discard">Discard changes</button><button type="button" class="btn o" data-uc="keep">Keep editing</button></div>`;
  ucm.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>ucm.classList.add('in')));$('#ucc [data-uc=keep]').focus({preventScroll:true})}
 function ucClose(){ucm.classList.remove('in');setTimeout(()=>{if(!ucm.classList.contains('in')){ucm.hidden=true;$('#ucc').innerHTML=''}},200)}
 function edBack(){if(!EP.open)return;if(eIsDirty()){if(ucm.hidden)ucOpen();return}edClose()}
 ucm.addEventListener('click',e=>{const b=e.target.closest('[data-uc]');if(e.target===ucm){ucClose();return}if(!b)return;e.stopPropagation();const a=b.dataset.uc;ucClose();
- if(a==='save')edSave();else if(a==='discard')edClose();else{const k=$('#epage [data-k]');if(k)k.focus({preventScroll:true})}});
-document.addEventListener('keydown',e=>{if(!EP.open)return;
+ const pp=UCM==='pp';if(a==='save')pp?pfSave():edSave();else if(a==='discard')pp?ppClose():edClose();else{const k=pp?$('#pf-name'):$('#epage [data-k]');if(k)k.focus({preventScroll:true})}});
+document.addEventListener('keydown',e=>{if(!EP.open&&!PP.open)return;
  if(!ucm.hidden){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();ucClose()}else if(e.key==='Tab'){const f=[...ucm.querySelectorAll('button')],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}return}
- if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();edBack()}},true);
+ if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();PP.open?ppBack():edBack()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#epage [data-ed]');if(!b||!cur)return;if(b.dataset.ed==='back')edBack();else if(b.dataset.ed==='save')edSave()});
 /* the browser/phone Back gesture behaves like the Back button */
-addEventListener('popstate',()=>{if(EP.silent){EP.silent=false;return}if(!EP.open)return;
+addEventListener('popstate',()=>{if(PP.silent){PP.silent=false;return}if(PP.open){PP.pushed=false;if(pfDirty()){try{history.pushState({p:1},'',location.href);PP.pushed=true}catch(_){}if(ucm.hidden)ucOpen('pp');return}ppClose();return}
+if(EP.silent){EP.silent=false;return}if(!EP.open)return;
  EP.pushed=false;if(eIsDirty()){try{history.pushState({e:1},'',location.href);EP.pushed=true}catch(_){}if(ucm.hidden)ucOpen();return}edClose()});
-addEventListener('beforeunload',e=>{if(eIsDirty()){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(eIsDirty()||(PP.open&&pfDirty())){e.preventDefault();e.returnValue=''}});
 addEventListener('resize',()=>{if(EP.open){eZoom();pvUpdate()}});
 function readImg(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.75))};im.onerror=()=>toast('That file could not be read as an image');im.src=r.result};r.readAsDataURL(f)}
 document.addEventListener('click',e=>{
