@@ -306,8 +306,8 @@ h1{font-size:1.75rem;margin:0;letter-spacing:-.035em;line-height:1.1;font-weight
 .vr .ra{display:flex;gap:8px;margin-top:10px}
 .pill2{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid var(--line);background:none;border-radius:999px;padding:9px 14px;font:700 .82rem Manrope,sans-serif;color:var(--ink);cursor:pointer;transition:background .15s,transform .12s;flex:1;min-height:42px}
 .pill2:hover{background:var(--soft)}.pill2:active{transform:scale(.97)}
-.qv{text-align:center}.qv .prov{font-size:1.15rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.qv .simtag{display:inline-block;margin-top:10px}.qv .who{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin:16px 0 2px}.qv .mk{color:var(--mid);font-variant-numeric:tabular-nums}
-.qbox{position:relative;width:min(300px,100%,52vh);margin:14px auto 0;background:#fff;border-radius:22px;padding:14px;border:1px solid var(--line)}
+.qv{text-align:center}.qv .prov{font-size:1.15rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.qv .simtag{display:inline-block;margin-top:10px}.qv .who{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;margin:14px 0 2px}.qv .mk{font-size:1rem;font-weight:600;color:var(--mid);font-variant-numeric:tabular-nums}
+.qbox{position:relative;width:min(300px,100%,52vh);margin:8px auto 0;background:#fff;border-radius:22px;padding:14px;border:1px solid var(--line)}
 .qbox .qr{display:block;width:100%;height:auto;margin:0;padding:0;border:0;border-radius:0}
 .simtag{display:inline-block;margin-top:14px;border:1px solid var(--line);color:var(--mid);border-radius:999px;font-size:.72rem;font-weight:700;padding:5px 12px}
 .ok-wrap{text-align:center;padding:26px 0 8px}
@@ -503,7 +503,7 @@ h1{font-size:1.75rem;margin:0;letter-spacing:-.035em;line-height:1.1;font-weight
 .qrc{position:relative;width:100%;max-width:380px;max-height:100%;overflow:auto;background:var(--bg);color:var(--ink);border-radius:28px;padding:30px 22px 26px;transform:translateY(10px) scale(.98);transition:transform .25s cubic-bezier(.2,.8,.2,1);outline:none;overscroll-behavior:contain}
 .qrm.in .qrc{transform:none}
 .qrx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .15s}.qrx:hover{background:var(--line)}
-.qrc .qv .prov{padding:0 40px}
+.qrc .qv .prov{padding:0}
 @media(max-width:600px){.qrm{align-items:flex-end;padding:0}.qrc{max-width:none;max-height:92dvh;border-radius:28px 28px 0 0;padding-bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateY(40px)}}
 /* add payment method: centered modal on desktop, full screen on phones */
 .wsteps{display:block;text-align:center;font-size:.74rem;font-weight:700;color:var(--mid);padding:0 20px 8px}
@@ -931,10 +931,10 @@ $('#eng').addEventListener('click',e=>{if(e.target.closest('[data-pf=like]'))tog
 let PD=null;
 const pfOpen=()=>$('#ov').classList.contains('on')&&$('#sheet').classList.contains('pf');
 const pfClean=d=>({name:d.name.replace(/\s+/g,' ').trim(),username:d.username,bio:d.bio.trim(),location:d.location.replace(/\s+/g,' ').trim(),presence:d.presence,avatar:d.avatar,cover:d.cover});
-const pfDirty=()=>!!PD&&JSON.stringify(pfClean(PD))!==JSON.stringify(PF);
-const PP={open:false,y:0,pushed:false,silent:false,t0:''};
+const pfDirty=()=>!!PD&&(JSON.stringify(pfClean(PD))!==JSON.stringify(PF)||(PP.set&&JSON.stringify(PP.set)!==JSON.stringify(SET)));
+const PP={set:null,open:false,y:0,pushed:false,silent:false,t0:''};
 const ppDirty=()=>{const u=$('#ppage .eun');if(u)u.hidden=!(PP.open&&pfDirty())};
-function openPF(){if(!owner)return;PD=Object.assign({},PF);closeMenu();
+function openPF(){if(!owner)return;PD=Object.assign({},PF);PP.set={...SET};closeMenu();
  if(!PP.open){PP.y=scrollY;PP.t0=document.title}
  const pg=$('#ppage');
  pg.innerHTML=`<div class="wpg-in"><header class="wpg-hd"><button class="wpg-bk" data-pf="cancel" aria-label="Back">${wic(WI.back,20)}<span>Back</span></button><span aria-hidden="true"></span><span class="eun" aria-live="polite" hidden>Unsaved</span></header>
@@ -968,6 +968,10 @@ function openPF(){if(!owner)return;PD=Object.assign({},PF);closeMenu();
     <div class="prs" role="radiogroup" aria-label="Presence status">${PKEYS.map(k=>`<button type="button" role="radio" data-pp-pr="${k}" aria-checked="${PD.presence===k}" tabindex="${PD.presence===k?0:-1}">${presDot(k)}<span><b>${PRES[k].l}</b><small>${PRES[k].d}</small></span><i class="rd"></i></button>`).join('')}</div>
     <p class="pf-h"><span>Shown on your profile photo. Applied when you save.</span></p>
    </section>
+   <section class="pp-sec" aria-labelledby="pp-s4"><h2 class="pp-h" id="pp-s4">Visible to visitors</h2>
+    ${SROWS.map(r=>`<button type="button" class="asw" role="switch" data-pp-sw="${r[0]}" aria-checked="${PP.set[r[0]]}" style="margin-top:10px"><span><b>${r[1]}</b><small>${r[2]}</small></span><i></i></button>`).join('')}
+    <p class="pf-h"><span>You always see your own counts and location. Payment methods and linked accounts are set Public or Private in their own sections.</span></p>
+   </section>
   </div>
  </div></div>
  <div class="epg-bar"><button type="button" class="btn" data-pf="save">Save changes</button></div></div>`;
@@ -976,7 +980,7 @@ function openPF(){if(!owner)return;PD=Object.assign({},PF);closeMenu();
  document.title='Edit profile · CLIQUE';
  if(!PP.pushed){try{history.pushState({p:1},'',location.href);PP.pushed=true}catch(_){}}
  pfPrev();scrollTo({top:0,behavior:'instant'});pg.focus({preventScroll:true})}
-function ppClose(){if(!PP.open)return;PP.open=false;PD=null;
+function ppClose(){if(!PP.open)return;PP.open=false;PD=null;PP.set=null;
  if(PP.pushed){PP.pushed=false;PP.silent=true;try{history.back()}catch(_){PP.silent=false}}
  const pg=$('#ppage');pg.hidden=true;pg.innerHTML='';document.body.classList.remove('epg');$('.col').hidden=false;
  if(PP.t0){document.title=PP.t0;PP.t0=''}
@@ -997,7 +1001,8 @@ function pfSave(){if(!owner||!PD)return;const d=pfClean(PD);let bad=null;
  const uh=$('#pf-user-h');uh.classList.toggle('err',!!um);uh.firstElementChild.textContent=um||'3 to 20 letters, numbers, periods or underscores.';$('#pf-user').setAttribute('aria-invalid',!!um);if(um)bad=bad||'#pf-user';
  if(bad){$(bad).focus();return}
  try{localStorage.setItem(PKEY,JSON.stringify(d))}catch(e){toast('Could not save. Storage is full or blocked. Try a smaller image.');return}
- PF=d;P.username=d.username;URL_='clique.com/@'+d.username;closePF();renderHead();toast('Profile updated')}
+ const ns={...PP.set};try{localStorage.setItem(PSKEY,JSON.stringify(ns))}catch(e){toast('Could not save. Storage is full or blocked.');return}
+ SET=ns;PF=d;P.username=d.username;URL_='clique.com/@'+d.username;closePF();renderHead();engVis();toast('Profile updated')}
 /* images are downscaled and re-encoded in the browser so they fit in localStorage; aspect ratio is kept (avatars are center-cropped square) */
 function pfImg(file,kind,cb){if(!file)return;if(!/^image\//.test(file.type)){toast('Please choose an image file');return}if(file.size>12*1024*1024){toast('That image is over 12 MB. Choose a smaller one.');return}
  if(kind==='cover'&&file.type==='image/gif'){ /* GIF banners are kept as-is: re-encoding through a canvas would flatten the animation */
@@ -1017,7 +1022,8 @@ document.addEventListener('input',e=>{const t=e.target;if(!PD||!t.id||t.id.index
   PD.username=n;const uh=$('#pf-user-h');uh.classList.remove('err');uh.firstElementChild.textContent='3 to 20 letters, numbers, periods or underscores.';t.setAttribute('aria-invalid','false')}
  else if(t.id==='pf-bio'){PD.bio=t.value;pfPrev()}
  else if(t.id==='pf-loc')PD.location=t.value;});
-$('#ppage').addEventListener('click',e=>{const q=e.target.closest('[data-pp-pr]');if(q&&PD){PD.presence=q.dataset.ppPr;$$('#ppage [data-pp-pr]').forEach(r=>{const on=r===q;r.setAttribute('aria-checked',on);r.tabIndex=on?0:-1});return}
+$('#ppage').addEventListener('click',e=>{const sw=e.target.closest('[data-pp-sw]');if(sw&&PP.set){const k=sw.dataset.ppSw;PP.set[k]=!PP.set[k];sw.setAttribute('aria-checked',PP.set[k]);return}
+ const q=e.target.closest('[data-pp-pr]');if(q&&PD){PD.presence=q.dataset.ppPr;$$('#ppage [data-pp-pr]').forEach(r=>{const on=r===q;r.setAttribute('aria-checked',on);r.tabIndex=on?0:-1});return}
  const b=e.target.closest('[data-pf]');if(!b||!PD)return;const a=b.dataset.pf;
  if(a==='save')pfSave();
  else if(a==='cancel')ppBack();
@@ -1032,18 +1038,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pfOpen()&&pfDirty()
 
 /* ---- profile settings (owner only): what visitors can see. Saved in this browser. ---- */
 const SROWS=[['views','Show profile views','Visitors see the view count.'],['likes','Allow likes','Visitors can like your profile and see the count.'],['location','Show location','Your location appears on your public profile.']];
-function openSettings(){if(!owner)return;const sh=$('#sheet');sh.className='sheet pf';
- sh.innerHTML=`<div class="pf-hd"><h3>Profile settings</h3><button type="button" class="wic" data-ps="done" aria-label="Close">${SVG('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>','width="20" height="20"')}</button></div>
- <div class="pf-bd"><div class="lab">Presence status</div>
- <div class="prs" role="radiogroup" aria-label="Presence status">${PKEYS.map(k=>`<button type="button" role="radio" data-pr="${k}" aria-checked="${PF.presence===k}" tabindex="${PF.presence===k?0:-1}">${presDot(k)}<span><b>${PRES[k].l}</b><small>${PRES[k].d}</small></span><i class="rd"></i></button>`).join('')}</div>
- <p class="pf-h"><span>Shown on your profile photo. Only you can change it.</span></p>
- <div class="lab">Visible to visitors</div>${SROWS.map(r=>`<button type="button" class="asw" role="switch" data-ps="${r[0]}" aria-checked="${SET[r[0]]}" style="margin-top:8px"><span><b>${r[1]}</b><small>${r[2]}</small></span><i></i></button>`).join('')}
- <p class="pf-h"><span>You always see your own counts and location. Payment methods and linked accounts are set Public or Private in their own sections.</span></p></div>
- <div class="pf-ft"><button type="button" class="btn" data-ps="done">Done</button></div>`;
- $('#ov').setAttribute('aria-label','Profile settings');$('#ov').classList.add('on');(sh.querySelector('[data-pr][aria-checked=true]')||sh.querySelector('.asw')).focus()}
-$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(!b||!owner)return;const k=b.dataset.ps;
- if(k==='done'){$('#ov').classList.remove('on');$('#ov').removeAttribute('aria-label');$('#bMore')?.focus();return}
- if(!(k in SET))return;SET[k]=!SET[k];b.setAttribute('aria-checked',SET[k]);try{localStorage.setItem(PSKEY,JSON.stringify(SET))}catch(_){toast('Could not save settings on this device')}renderHead()});
 function setPresence(k,focus){if(!owner||!PKEYS.includes(k)||k===PF.presence)return;const prev=PF.presence;PF={...PF,presence:k};
  try{localStorage.setItem(PKEY,JSON.stringify(PF))}catch(_){PF={...PF,presence:prev};toast('Could not save your status on this device');return}
  $$('#sheet [data-pr]').forEach(b=>{const on=b.dataset.pr===k;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus()});renderHead()}
@@ -1117,7 +1111,7 @@ $('#sheet').addEventListener('keydown',e=>{if(e.target.id==='nt-in'&&e.key==='En
 $('#note').addEventListener('click',()=>{if(owner)openNote()});
 $('#note').addEventListener('keydown',e=>{if(owner&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openNote()}});
 /* ---- owner / visitor view: top buttons and menu follow who is looking ---- */
-const MENUS={owner:[['edit','Edit Profile'],['copy','Copy Profile Link'],['visitor','View as Visitor'],['settings','Profile Settings']],visitor:[['copy','Copy Profile Link'],['save','Save Profile'],['report','Report Profile']]};
+const MENUS={owner:[['edit','Edit Profile'],['copy','Copy Profile Link'],['visitor','View as Visitor']],visitor:[['copy','Copy Profile Link'],['save','Save Profile'],['report','Report Profile']]};
 function renderTop(){$('#bShare').hidden=owner;$('#bQr').hidden=owner;
  const items=MENUS[owner?'owner':'visitor'].slice();if(!owner&&!REAL_VISITOR)items.push(['owner','Back to Owner View']);
  $('#menu').innerHTML=items.map(m=>`<button type="button" role="menuitem" data-a="${m[0]}">${m[1]}</button>`).join('')}
@@ -1443,7 +1437,7 @@ function qrBody(m){const mine=popOwner(),isCard=PV(m.pid).fk==='card';
  const box=m.qr?`<div class="qbox ${m.qrSample?'':'nos'}"><img class="qr" src="${m.qr}" alt="Payment QR for ${esc(holderOf(m))}"></div>`
   :`<div class="qnone">${wic(WI.qr,40)}<span>${isCard?'QR isn’t available for cards':'No QR added yet'}</span></div>`;
  const note=m.qr?(mine?(m.qrSample?'':'Uploaded by you'):('QR provided by '+esc(wfirst())+'. Check the name before paying.')):'';
- return `<div class="qv"><div class="prov">${esc(brandName(m))}</div>${box}${note?`<span class="simtag">${note}</span>`:''}<div class="who">${esc(holderOf(m))}</div><div class="mk">${esc((mine||canShare(m))&&m.ident&&!isCard?m.ident:mask(m))}</div>
+ return `<div class="qv"><div class="prov">${esc(brandName(m))}</div>${box}
   ${!m.qr&&mine&&!isCard?`<button class="pill2" data-w="pgedit" style="margin-top:16px;flex:none">${wic(WI.upload,17)}Add your QR image</button>`:''}</div>`}
 /* re-draw the open page in place, keeping scroll position and focus */
 function refreshPage(){const pg=$('#wpage');if(PG.manage&&!pg.hidden){renderManage();return}if(!PG.id||pg.hidden)return;const m=popMethod();if(!m){pageBack();return}
@@ -1555,7 +1549,7 @@ let QRO=null,qrDown=false;
 function qrModalHTML(m){const mine=popOwner(),isCard=PV(m.pid).fk==='card';
  const box=m.qr?`<div class="qbox"><img class="qr" src="${m.qr}" alt="Payment QR for ${esc(holderOf(m))}"></div>`:`<div class="qnone"><span>${isCard?'QR codes aren’t available for cards':'No QR code has been added yet'}</span></div>`;
  const note=m.qr&&!mine?'QR provided by '+esc(wfirst())+'. Check the name before paying.':'';
- return `<button class="qrx" data-w="qrclose" aria-label="Close">${wic(WI.x,20)}</button><div class="qv"><div class="prov" id="qrt">${esc(brandName(m))}</div>${box}<div class="who">${esc(holderOf(m))}</div><div class="mk">${esc(((mine||canShare(m))&&m.ident&&!isCard)?m.ident:mask(m))}</div>${note?`<span class="simtag">${note}</span>`:''}${!m.qr&&mine&&!isCard?`<button class="pill2" data-w="qredit" style="margin-top:16px;flex:none">${wic(WI.upload,17)}Add your QR image</button>`:''}</div>`}
+ return `<div class="qv"><div class="prov" id="qrt">${esc(brandName(m))}</div>${box}${!m.qr&&mine&&!isCard?`<button class="pill2" data-w="qredit" style="margin-top:16px;flex:none">${wic(WI.upload,17)}Add your QR image</button>`:''}</div>`}
 function openQR(m,btn){QRO=btn||document.activeElement;$('#qrc').innerHTML=qrModalHTML(m);qrm.hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>requestAnimationFrame(()=>qrm.classList.add('in')));$('#qrc').focus({preventScroll:true})}
 function closeQR(){if(qrm.hidden)return;qrm.classList.remove('in');if(wov.hidden)document.body.style.overflow='';setTimeout(()=>{if(!qrm.classList.contains('in')){qrm.hidden=true;$('#qrc').innerHTML=''}},200);const o=QRO;QRO=null;if(o&&document.contains(o))try{o.focus({preventScroll:true})}catch(e){}}
 qrm.addEventListener('pointerdown',e=>{qrDown=e.target===qrm});qrm.addEventListener('click',e=>{if(e.target===qrm&&qrDown)closeQR()});
@@ -2354,7 +2348,7 @@ function closeMenu(){$('#menu').classList.remove('on');$('#bMore').setAttribute(
 $('#bMore').onclick=()=>{const o=$('#menu').classList.toggle('on');$('#bMore').setAttribute('aria-expanded',o)};
 $('#menu').onclick=e=>{const a=e.target.closest('button');if(!a)return;closeMenu();const k=a.dataset.a;
  if(k==='copy')copy('https://'+URL_,'Profile link');
- else if(owner){if(k==='edit')openPF();else if(k==='settings')openSettings();else if(k==='visitor')setView(false)}
+ else if(owner){if(k==='edit')openPF();else if(k==='visitor')setView(false)}
  else{if(k==='owner'&&!REAL_VISITOR)setView(true);else if(k==='save')toast('Saved to your device (simulated)');else if(k==='report')toast('Report sent (simulated)')}};
 $('#bQr').onclick=()=>sheet(`<h3>@${P.username}</h3><p>${URL_}</p>${qrSvg(URL_)}<p>Simulated QR for preview.</p><button class="btn" data-close>Done</button>`);
 $('#bShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:PF.name+' on CLIQUE',url:'https://'+URL_});return}}catch(e){if(e.name==='AbortError')return}copy('https://'+URL_,'Profile link')};
