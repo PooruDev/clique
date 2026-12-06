@@ -881,6 +881,16 @@ a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:act
 .mu-more>div{overflow:hidden;min-height:0}
 .prs button>span.mu-logo{flex:none;width:28px;height:28px}
 .mu-tx-wrap{min-width:0}
+.mu-conn{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:16px}
+.mu-cs{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.86rem}
+.mu-cs i{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.mu-cs[data-s=connected] i{background:var(--ink)}.mu-cs[data-s=expired] i{background:transparent;box-shadow:inset 0 0 0 2px var(--ink)}
+.mu-conn p{margin:5px 0 0;color:var(--mid);font-size:.76rem;font-weight:600;line-height:1.4}
+.mu-ca{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.mu-cbtn{border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:8px 14px;font:800 .8rem Manrope,sans-serif;cursor:pointer;min-height:36px}
+.mu-cbtn.pri{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.mu-cbtn:disabled{opacity:.5;cursor:default}
+.mu-empty .mu-cbtn{margin-top:12px}
 @media(prefers-reduced-motion:reduce){.mu-more,.mu-more.open{transition:none}.mu-sk,.mu-sk-row i{animation:none}}
 </style>
 </head>
@@ -910,6 +920,7 @@ a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:act
 <div class="wpage" id="wpage" role="region" aria-label="Payment method" tabindex="-1" hidden></div>
 <div class="wpage epage" id="epage" role="region" aria-label="Edit element" tabindex="-1" hidden></div>
 <div class="wpage epage" id="ppage" role="region" aria-label="Edit profile" tabindex="-1" hidden></div>
+<div class="wpage epage" id="spage" role="region" aria-label="Profile settings" tabindex="-1" hidden></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -989,10 +1000,10 @@ $('#eng').addEventListener('click',e=>{if(e.target.closest('[data-pf=like]'))tog
 let PD=null;
 const pfOpen=()=>$('#ov').classList.contains('on')&&$('#sheet').classList.contains('pf');
 const pfClean=d=>({name:d.name.replace(/\s+/g,' ').trim(),username:d.username,bio:d.bio.trim(),location:d.location.replace(/\s+/g,' ').trim(),presence:d.presence,avatar:d.avatar,cover:d.cover});
-const pfDirty=()=>!!PD&&(JSON.stringify(pfClean(PD))!==JSON.stringify(PF)||(PP.set&&JSON.stringify(PP.set)!==JSON.stringify(SET)));
+const pfDirty=()=>!!PD&&JSON.stringify(pfClean(PD))!==JSON.stringify(PF);
 const PP={set:null,open:false,y:0,pushed:false,silent:false,t0:''};
 const ppDirty=()=>{const u=$('#ppage .eun');if(u)u.hidden=!(PP.open&&pfDirty())};
-function openPF(){if(!owner)return;PD=Object.assign({},PF);PP.set={...SET};closeMenu();
+function openPF(){if(!owner)return;PD=Object.assign({},PF);closeMenu();
  if(!PP.open){PP.y=scrollY;PP.t0=document.title}
  const pg=$('#ppage');
  pg.innerHTML=`<div class="wpg-in"><header class="wpg-hd"><button class="wpg-bk" data-pf="cancel" aria-label="Back">${wic(WI.back,20)}<span>Back</span></button><span aria-hidden="true"></span><span class="eun" aria-live="polite" hidden>Unsaved</span></header>
@@ -1026,15 +1037,6 @@ function openPF(){if(!owner)return;PD=Object.assign({},PF);PP.set={...SET};close
     <div class="prs" role="radiogroup" aria-label="Presence status">${PKEYS.map(k=>`<button type="button" role="radio" data-pp-pr="${k}" aria-checked="${PD.presence===k}" tabindex="${PD.presence===k?0:-1}">${presDot(k)}<span><b>${PRES[k].l}</b><small>${PRES[k].d}</small></span><i class="rd"></i></button>`).join('')}</div>
     <p class="pf-h"><span>Shown on your profile photo. Applied when you save.</span></p>
    </section>
-   <section class="pp-sec" aria-labelledby="pp-s4"><h2 class="pp-h" id="pp-s4">Visible to visitors</h2>
-    ${SROWS.map(r=>`<button type="button" class="asw" role="switch" data-pp-sw="${r[0]}" aria-checked="${PP.set[r[0]]}" style="margin-top:10px"><span><b>${r[1]}</b><small>${r[2]}</small></span><i></i></button>`).join('')}
-    <p class="pf-h"><span>You always see your own counts and location. Payment methods and linked accounts are set Public or Private in their own sections.</span></p>
-   </section>
-    <section class="pp-sec" aria-labelledby="pp-s5"><h2 class="pp-h" id="pp-s5">Music</h2>
-     <div class="prs" role="radiogroup" aria-label="Music provider">${MUKEYS.map(k=>`<button type="button" role="radio" data-pp-mp="${k}" aria-checked="${PP.set.musicProvider===k}" tabindex="${PP.set.musicProvider===k?0:-1}">${muLogo(k)}<span><b>${MUP[k].name}</b></span><i class="rd"></i></button>`).join('')}</div>
-     ${MROWS.map(r=>`<button type="button" class="asw${r[3]?' nest':''}" role="switch" data-pp-sw="${r[0]}" aria-checked="${PP.set[r[0]]}"${muOn(r[0])?'':' aria-disabled="true"'} style="margin-top:10px"><span><b>${r[1]}</b><small>${r[2]}</small></span><i></i></button>`).join('')}
-     <p class="pf-h"><span id="pp-mnote">${muNote(PP.set.musicProvider)}</span></p>
-    </section>
   </div>
  </div></div>
  <div class="epg-bar"><button type="button" class="btn" data-pf="save">Save changes</button></div></div>`;
@@ -1064,8 +1066,7 @@ function pfSave(){if(!owner||!PD)return;const d=pfClean(PD);let bad=null;
  const uh=$('#pf-user-h');uh.classList.toggle('err',!!um);uh.firstElementChild.textContent=um||'3 to 20 letters, numbers, periods or underscores.';$('#pf-user').setAttribute('aria-invalid',!!um);if(um)bad=bad||'#pf-user';
  if(bad){$(bad).focus();return}
  try{localStorage.setItem(PKEY,JSON.stringify(d))}catch(e){toast('Could not save. Storage is full or blocked. Try a smaller image.');return}
- const ns={...PP.set};try{localStorage.setItem(PSKEY,JSON.stringify(ns))}catch(e){toast('Could not save. Storage is full or blocked.');return}
- const mpc=SET.musicProvider!==ns.musicProvider;SET=ns;PF=d;P.username=d.username;URL_='clique.com/@'+d.username;closePF();renderHead();engVis();(mpc?muLoad(true):renderMusic());toast('Profile updated')}
+ PF=d;P.username=d.username;URL_='clique.com/@'+d.username;closePF();renderHead();engVis();toast('Profile updated')}
 /* images are downscaled and re-encoded in the browser so they fit in localStorage; aspect ratio is kept (avatars are center-cropped square) */
 function pfImg(file,kind,cb){if(!file)return;if(!/^image\//.test(file.type)){toast('Please choose an image file');return}if(file.size>12*1024*1024){toast('That image is over 12 MB. Choose a smaller one.');return}
  if(kind==='cover'&&file.type==='image/gif'){ /* GIF banners are kept as-is: re-encoding through a canvas would flatten the animation */
@@ -1085,15 +1086,14 @@ document.addEventListener('input',e=>{const t=e.target;if(!PD||!t.id||t.id.index
   PD.username=n;const uh=$('#pf-user-h');uh.classList.remove('err');uh.firstElementChild.textContent='3 to 20 letters, numbers, periods or underscores.';t.setAttribute('aria-invalid','false')}
  else if(t.id==='pf-bio'){PD.bio=t.value;pfPrev()}
  else if(t.id==='pf-loc')PD.location=t.value;});
-$('#ppage').addEventListener('click',e=>{const sw=e.target.closest('[data-pp-sw]');if(sw&&PP.set){if(sw.getAttribute('aria-disabled')==='true')return;const k=sw.dataset.ppSw;PP.set[k]=!PP.set[k];sw.setAttribute('aria-checked',PP.set[k]);if(k==='music')$$('#ppage [data-pp-sw^=music]').forEach(b=>{if(b!==sw){if(PP.set.music)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled','true')}});return}
- const mp=e.target.closest('[data-pp-mp]');if(mp&&PP.set){PP.set.musicProvider=mp.dataset.ppMp;$$('#ppage [data-pp-mp]').forEach(r=>{const on=r===mp;r.setAttribute('aria-checked',on);r.tabIndex=on?0:-1});const nt=$('#pp-mnote');if(nt)nt.textContent=muNote(PP.set.musicProvider);return}
+$('#ppage').addEventListener('click',e=>{
  const q=e.target.closest('[data-pp-pr]');if(q&&PD){PD.presence=q.dataset.ppPr;$$('#ppage [data-pp-pr]').forEach(r=>{const on=r===q;r.setAttribute('aria-checked',on);r.tabIndex=on?0:-1});return}
  const b=e.target.closest('[data-pf]');if(!b||!PD)return;const a=b.dataset.pf;
  if(a==='save')pfSave();
  else if(a==='cancel')ppBack();
  else if(a==='cover-rm'){PD.cover='';pfPrev()}
  else if(a==='avatar-rm'){PD.avatar='';pfPrev()}});
-$('#ppage').addEventListener('keydown',e=>{const mq=e.target.closest&&e.target.closest('[data-pp-mp]');if(mq&&PP.set&&/^Arrow(Up|Down|Left|Right)$/.test(e.key)){e.preventDefault();const rs=[...$$('#ppage [data-pp-mp]')],i=rs.indexOf(mq),n=rs[(i+(/Down|Right/.test(e.key)?1:-1)+rs.length)%rs.length];n.click();n.focus();return}
+$('#ppage').addEventListener('keydown',e=>{
  const q=e.target.closest&&e.target.closest('[data-pp-pr]');if(q&&PD&&/^Arrow(Up|Down|Left|Right)$/.test(e.key)){e.preventDefault();const rs=[...$$('#ppage [data-pp-pr]')],i=rs.indexOf(q),n=rs[(i+(/Down|Right/.test(e.key)?1:-1)+rs.length)%rs.length];n.click();n.focus();return}
  if(!PD||e.key!=='Enter'||e.target.tagName!=='INPUT'||e.target.type!=='text')return;e.preventDefault();pfSave()});
 ['input','change','click'].forEach(t=>document.addEventListener(t,()=>{if(PP.open)setTimeout(ppDirty,0)}));
@@ -1104,7 +1104,55 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pfOpen()&&pfDirty()
 /* ---- profile settings (owner only): what visitors can see. Saved in this browser. ---- */
 const SROWS=[['views','Show profile views','Visitors see the view count.'],['likes','Allow likes','Visitors can like your profile and see the count.'],['location','Show location','Your location appears on your public profile.']];
 const MROWS=[['music','Show Music section','Show your listening activity above Socials on your public profile.',0],['musicRecent','Recently played','Visitors can see your latest tracks.',1],['musicNow','Currently listening','Visitors can see what you are listening to right now.',1]];
-const muOn=k=>!!PP.set&&(k==='music'||PP.set.music);
+const muOn=k=>!!PS.set&&(k==='music'||PS.set.music);
+/* ---- Profile settings screen (owner only): what visitors can see + music connection. Saved with its own button. ----
+   Edit profile edits profile information only. Visibility (SROWS, MROWS) and the music provider live here; connecting an
+   account is applied immediately (MU_AUTH) and is never part of the saved draft. */
+const PS={set:null,open:false,y:0,pushed:false,silent:false,t0:''};
+const psDirty=()=>!!PS.set&&JSON.stringify(PS.set)!==JSON.stringify(SET);
+const psFlag=()=>{const u=$('#spage .eun');if(u)u.hidden=!(PS.open&&psDirty())};
+const psSw=(r,nest)=>`<button type="button" class="asw${nest?' nest':''}" role="switch" data-ps-sw="${r[0]}" aria-checked="${PS.set[r[0]]}"${nest&&!muOn(r[0])?' aria-disabled="true"':''} style="margin-top:10px"><span><b>${r[1]}</b><small>${r[2]}</small></span><i></i></button>`;
+function openPS(){if(!owner)return;PS.set={...SET};closeMenu();
+ if(!PS.open){PS.y=scrollY;PS.t0=document.title}
+ const pg=$('#spage');
+ pg.innerHTML=`<div class="wpg-in"><header class="wpg-hd"><button class="wpg-bk" data-ps="cancel" aria-label="Back">${wic(WI.back,20)}<span>Back</span></button><span aria-hidden="true"></span><span class="eun" aria-live="polite" hidden>Unsaved</span></header>
+ <div class="epg-bd"><h1 class="mghd" id="ps-t">Profile settings</h1>
+ <div class="epg-grid pp-grid">
+  <section class="pp-sec" aria-labelledby="ps-s1"><h2 class="pp-h" id="ps-s1">Visible to visitors</h2>
+   ${SROWS.map(r=>psSw(r,0)).join('')}
+   ${MROWS.map(r=>psSw(r,r[3])).join('')}
+   <p class="pf-h"><span>You always see your own counts and location. Payment methods and linked accounts are set Public or Private in their own sections.</span></p>
+  </section>
+  <section class="pp-sec" aria-labelledby="ps-s2"><h2 class="pp-h" id="ps-s2">Music connection</h2>
+   <div class="prs" role="radiogroup" aria-label="Music provider">${MUKEYS.map(k=>`<button type="button" role="radio" data-ps-mp="${k}" aria-checked="${PS.set.musicProvider===k}" tabindex="${PS.set.musicProvider===k?0:-1}">${muLogo(k)}<span><b>${MUP[k].name}</b></span><i class="rd"></i></button>`).join('')}</div>
+   <div class="mu-conn" id="ps-mconn">${muConnHTML(PS.set.musicProvider)}</div>
+   <p class="pf-h"><span>Connecting your account and showing Music to visitors are separate. Visitors only see Music when your account is connected and Music is switched on above.</span></p>
+  </section>
+ </div></div>
+ <div class="epg-bar"><button type="button" class="btn" data-ps="save">Save changes</button></div></div>`;
+ document.body.classList.add('epg');$('.col').hidden=true;$('#wpage').hidden=true;$('#epage').hidden=true;$('#ppage').hidden=true;pg.hidden=false;PS.open=true;
+ document.title='Profile settings · CLIQUE';
+ if(!PS.pushed){try{history.pushState({s:1},'',location.href);PS.pushed=true}catch(_){}}
+ scrollTo({top:0,behavior:'instant'});pg.focus({preventScroll:true})}
+function psClose(){if(!PS.open)return;PS.open=false;PS.set=null;
+ if(PS.pushed){PS.pushed=false;PS.silent=true;try{history.back()}catch(_){PS.silent=false}}
+ const pg=$('#spage');pg.hidden=true;pg.innerHTML='';document.body.classList.remove('epg');$('.col').hidden=false;
+ if(PS.t0){document.title=PS.t0;PS.t0=''}
+ fit();scrollTo({top:PS.y,behavior:'instant'});$('#bMore')?.focus({preventScroll:true})}
+function psBack(){if(!PS.open)return;if(psDirty()){if(ucm.hidden)ucOpen('ps');return}psClose()}
+function psSave(){if(!owner||!PS.set)return;const ns={...PS.set};
+ try{localStorage.setItem(PSKEY,JSON.stringify(ns))}catch(e){toast('Could not save. Storage is full or blocked.');return}
+ const mpc=SET.musicProvider!==ns.musicProvider;SET=ns;psClose();renderHead();engVis();(mpc?muLoad(true):renderMusic());toast('Settings saved')}
+$('#spage').addEventListener('click',e=>{if(!PS.set)return;
+ const sw=e.target.closest('[data-ps-sw]');if(sw){if(sw.getAttribute('aria-disabled')==='true')return;const k=sw.dataset.psSw;PS.set[k]=!PS.set[k];sw.setAttribute('aria-checked',PS.set[k]);
+  if(k==='music')$$('#spage [data-ps-sw^=music]').forEach(b=>{if(b!==sw){if(PS.set.music)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled','true')}});return}
+ const mp=e.target.closest('[data-ps-mp]');if(mp){PS.set.musicProvider=mp.dataset.psMp;$$('#spage [data-ps-mp]').forEach(r=>{const on=r===mp;r.setAttribute('aria-checked',on);r.tabIndex=on?0:-1});const mc=$('#ps-mconn');if(mc)mc.innerHTML=muConnHTML(PS.set.musicProvider);return}
+ const mca=e.target.closest('[data-ps-mc]');if(mca){muConnAct(mca.dataset.psMc,PS.set.musicProvider);return}
+ const b=e.target.closest('[data-ps]');if(!b)return;if(b.dataset.ps==='save')psSave();else if(b.dataset.ps==='cancel')psBack()});
+$('#spage').addEventListener('keydown',e=>{const mq=e.target.closest&&e.target.closest('[data-ps-mp]');if(!mq||!PS.set||!/^Arrow(Up|Down|Left|Right)$/.test(e.key))return;
+ e.preventDefault();const rs=[...$$('#spage [data-ps-mp]')],i=rs.indexOf(mq),n=rs[(i+(/Down|Right/.test(e.key)?1:-1)+rs.length)%rs.length];n.click();n.focus()});
+['input','change','click'].forEach(t=>document.addEventListener(t,()=>{if(PS.open)setTimeout(psFlag,0)}));
+
 function setPresence(k,focus){if(!owner||!PKEYS.includes(k)||k===PF.presence)return;const prev=PF.presence;PF={...PF,presence:k};
  try{localStorage.setItem(PKEY,JSON.stringify(PF))}catch(_){PF={...PF,presence:prev};toast('Could not save your status on this device');return}
  $$('#sheet [data-pr]').forEach(b=>{const on=b.dataset.pr===k;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus()});renderHead()}
@@ -1178,7 +1226,7 @@ $('#sheet').addEventListener('keydown',e=>{if(e.target.id==='nt-in'&&e.key==='En
 $('#note').addEventListener('click',()=>{if(owner)openNote()});
 $('#note').addEventListener('keydown',e=>{if(owner&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openNote()}});
 /* ---- owner / visitor view: top buttons and menu follow who is looking ---- */
-const MENUS={owner:[['edit','Edit Profile'],['copy','Copy Profile Link'],['visitor','View as Visitor']],visitor:[['copy','Copy Profile Link'],['save','Save Profile'],['report','Report Profile']]};
+const MENUS={owner:[['edit','Edit Profile'],['settings','Profile Settings'],['copy','Copy Profile Link'],['visitor','View as Visitor']],visitor:[['copy','Copy Profile Link'],['save','Save Profile'],['report','Report Profile']]};
 function renderTop(){$('#bShare').hidden=owner;$('#bQr').hidden=owner;
  const items=MENUS[owner?'owner':'visitor'].slice();if(!owner&&!REAL_VISITOR)items.push(['owner','Back to Owner View']);
  $('#menu').innerHTML=items.map(m=>`<button type="button" role="menuitem" data-a="${m[0]}">${m[1]}</button>`).join('')}
@@ -1850,15 +1898,28 @@ function renderAccts(){closeAM();if(!owner){AE=null;closeDel();if(AD)closeEditor
    playedAt 0 means the provider gave no timestamp: the row simply shows no time (nothing is invented).
    recent keeps the FULL history from the provider; the profile only draws the first MU_MAX (6) of it.
    Links and artwork are only used when their host is on that provider's allow-list (MUP[p].hosts).
-   PUBLIC PROFILES: data with source 'sample' is MOCK data. It is only drawn in the owner's own browser (owner view and
-   "View as Visitor" preview). A real visitor (?as=visitor) never sees it, and the profile never shows a preview message;
-   the Edit profile page says the data is mock. Preview states: ?music=idle, empty, loading, error.
+   FOUR SEPARATE THINGS: (1) selected provider = SET.musicProvider, (2) account connection = MUS[provider]
+   ('not_connected'|'connected'|'expired'|'connecting'), (3) available listening data = MU, (4) public visibility = SET.music.
+   Selecting a provider never connects it. Disconnecting never changes visibility. Visitors see Music only when the account
+   is connected AND visibility is on; otherwise the whole section is hidden for them.
+   Connection state belongs to the backend (OAuth / MusicKit tokens never live in the browser). MU_AUTH is the seam:
+   connect(p) must start the provider's authorization, disconnect(p) must revoke it, and a 401/expired response from a
+   data call must set MUS[p]='expired'. In this frontend-only phase connect() always fails honestly and nothing is saved.
+   MOCK data (source 'sample') exists only for development previews: ?music=connected (also idle, empty, loading, error,
+   expired) simulates a connection for the saved provider, in this tab only. It is never drawn for a real visitor
+   (?as=visitor) and the profile never shows a preview message; Edit profile labels the simulation.
    Nothing here connects to any provider. Real data needs approved, authorized integrations on a backend:
      Spotify      OAuth + Web API (recently-played, currently-playing). Mapper below.
      Apple Music  MusicKit with the user's authorization (recently-played). Mapper below; it has no timestamps.
      YouTube Music  no official API for personal listening history or live playback was assumed. Until an approved
                   option exists this provider must report 'unavailable'; do not scrape or use private endpoints. */
 const MUQ=(location.search.match(/[?&]music=(\w+)/)||[])[1]||'';
+const MU_PREVIEW=['connected','idle','empty','loading','error','unavailable','expired'].includes(MUQ);
+const MUS={spotify:'not_connected',apple:'not_connected',youtube:'not_connected'};
+if(MU_PREVIEW)MUS[SET.musicProvider]=MUQ==='expired'?'expired':'connected'; /* dev simulation only, this tab only */
+const MU_AUTH={
+  connect:p=>Promise.reject(Object.assign(new Error('not implemented'),{code:'not_implemented'})), /* real: redirect to the backend authorize URL */
+  disconnect:p=>{MUS[p]='not_connected';return Promise.resolve()}}; /* real: revoke on the backend, then refresh status */
 const MU_SHOW=3,MU_MAX=6;
 const MUKEYS=['spotify','apple','youtube'];
 const MUP={
@@ -1871,7 +1932,21 @@ const MULOGO={
   apple:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.4" fill="#FA243C"/><path d="M9.5 16.4V7.2l7.3-1.6v9.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="7.7" cy="16.7" rx="2.3" ry="1.9" fill="#fff"/><ellipse cx="14.9" cy="15.1" rx="2.3" ry="1.9" fill="#fff"/></svg>',
   youtube:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#FF0000"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M10.1 8.9v6.2l5.2-3.1z" fill="#fff"/></svg>'};
 const muLogo=p=>`<span class="mu-logo" role="img" aria-label="${MUP[p].name}">${MULOGO[p]}</span>`;
-const muNote=p=>MU&&MU.source!=='sample'?'Only what you switch on is shown to visitors.':`${MUP[p].name} isn’t connected yet. Previews use mock listening data that only you can see, so visitors won’t see any listening activity until a real connection exists.`;
+const MUCS={not_connected:'Not connected',connected:'Connected',expired:'Connection expired',connecting:'Connecting…'};
+function muConnHTML(k){const P=MUP[k],s=MUS[k],sim=MU_PREVIEW&&k===SET.musicProvider&&s!=='not_connected';
+  const txt=s==='connected'?`Authorized. Your listening activity comes from ${P.name}.`
+   :s==='expired'?`Your ${P.name} authorization expired or was revoked. Reconnect to show your activity again.`
+   :s==='connecting'?'Waiting for authorization.'
+   :`Choosing ${P.name} doesn’t connect it. Connect your account to share what you listen to.`;
+  const yt=k==='youtube'&&s!=='connected'?'<p>YouTube Music has no approved way to share listening activity yet, so there may be nothing to show even after connecting.</p>':'';
+  const btns=s==='connected'?'<button type="button" class="mu-cbtn" data-ps-mc="disconnect">Disconnect</button>'
+   :`<button type="button" class="mu-cbtn pri" data-ps-mc="connect"${s==='connecting'?' disabled':''}>${s==='expired'?'Reconnect':'Connect account'}</button>${s==='expired'?'<button type="button" class="mu-cbtn" data-ps-mc="disconnect">Disconnect</button>':''}`;
+  return`<div class="mu-cs" data-s="${s}"><i></i><span>${MUCS[s]}</span></div><p>${txt}</p>${sim?'<p><b>Preview only.</b> Mock data and a simulated connection, in this tab. Nothing is connected to a real account.</p>':''}${yt}<div class="mu-ca">${btns}</div>`}
+function muConnAct(act,p){const P=MUP[p],box=$('#ps-mconn');const refresh=()=>{const b=$('#ps-mconn');if(b&&PS.set)b.innerHTML=muConnHTML(PS.set.musicProvider)};
+  if(act==='connect'){box&&box.querySelectorAll('button').forEach(x=>x.disabled=true);
+    MU_AUTH.connect(p).then(()=>{if(p===SET.musicProvider)muLoad(true);refresh();toast(P.name+' connected')})
+     .catch(()=>{refresh();toast(`Connecting ${P.name} isn’t available in this preview yet. Nothing was connected.`)})}
+  else MU_AUTH.disconnect(p).then(()=>{refresh();if(p===SET.musicProvider)muLoad(true);toast(P.name+' disconnected')})}
 const muUrl=(u,hosts)=>{try{const x=new URL(u);return x.protocol==='https:'&&hosts.some(h=>x.hostname===h||x.hostname.endsWith('.'+h))?x.href:''}catch(e){return''}};
 /* Spotify: maps GET /v1/me/player/recently-played and /v1/me/player/currently-playing. Unused until an approved integration exists. */
 const muSpotifyTrack=(t,playedAt)=>{if(!t||typeof t!=='object'||!t.name)return null;
@@ -1906,6 +1981,7 @@ function muSample(p){const now=Date.now(),m=60000;
 /* The one place real integrations plug in: return fromSpotifyApi(...) / fromAppleMusicApi(...) from a backend call per provider. */
 let MU={status:'loading',provider:SET.musicProvider,source:'sample',nowPlaying:null,recent:[]},MUX=false,MUT=0;
 function muLoad(render){const p=SET.musicProvider,t=++MUT;MUX=false;
+  if(MUS[p]!=='connected'){MU={status:'disconnected',provider:p,source:'live',nowPlaying:null,recent:[]};if(render)renderMusic();return}
   MU={status:'loading',provider:p,source:'sample',nowPlaying:null,recent:[]};if(render)renderMusic();
   const run=MUQ==='loading'?new Promise(()=>{}):(MUQ==='error'||MUQ==='unavailable')?Promise.reject(new Error('unavailable')):Promise.resolve(muSample(p));
   run.then(d=>{if(t!==MUT)return;MU=Object.assign({status:'ready'},d);renderMusic()})
@@ -1945,21 +2021,24 @@ const muTitle=(x,menu)=>`<div class="sech"><div class="mu-hd"><h2 id="mu-title">
 const muSkel=`<div class="mu-block" aria-hidden="true"><span class="mu-sk mu-sk-now"></span></div><div class="mu-block" aria-hidden="true">${[0,1,2].map(()=>'<div class="mu-sk-row"><span class="mu-art mu-sk"></span><span style="flex:1"><i style="width:55%"></i><i style="width:35%;margin-top:7px"></i></span></div>').join('')}</div>`;
 function renderMusic(){const el=$('#sec-music');if(!el)return;
   const rOn=owner||SET.musicRecent,nOn=owner||SET.musicNow,showSet=owner||SET.music;
-  /* real visitors never get mock data; the owner's own previews do */
-  const mock=MU.source==='sample',P=MUP[MU.provider]||MUP.spotify;
-  const hide=!showSet||(!rOn&&!nOn)||(REAL_VISITOR&&mock);
+  const p=SET.musicProvider,P=MUP[p],cs=MUS[p],mock=MU.source==='sample';
+  /* visitors: nothing unless the account is connected AND Music is switched on; mock data never reaches a real visitor */
+  const hide=!showSet||(!owner&&cs!=='connected')||(cs==='connected'&&(!rOn&&!nOn))||(REAL_VISITOR&&(mock||cs!=='connected'));
   if(hide){el.hidden=true;el.innerHTML='';return}
-  el.hidden=false;el.setAttribute('role','region');el.setAttribute('aria-labelledby','mu-title');el.removeAttribute('aria-label');el.setAttribute('aria-busy',MU.status==='loading');
+  el.hidden=false;el.setAttribute('role','region');el.setAttribute('aria-labelledby','mu-title');el.removeAttribute('aria-label');el.setAttribute('aria-busy',cs==='connected'&&MU.status==='loading');
   const offAll=owner&&!SET.music,allPill=offAll?'<span class="mu-pill">Hidden from visitors</span>':'';
-  if(MU.status==='loading'){el.innerHTML=muTitle('',owner)+muSkel;return}
+  /* owner only: not connected or expired. The section is not shown to visitors in this state. */
+  if(cs!=='connected'){const ex=cs==='expired';
+    el.innerHTML=muTitle(allPill,false)+`<div class="mu-empty"><b>${ex?'Reconnect '+P.name:'Connect '+P.name}</b><p>${ex?'Your authorization expired or was revoked.':'Your account isn’t connected.'} Visitors won’t see Music until it is connected.</p><button type="button" class="mu-cbtn pri" data-mu="connect">${ex?'Reconnect':'Connect account'}</button></div>`;return}
+  if(MU.status==='loading'){el.innerHTML=muTitle(allPill,owner)+muSkel;return}
   if(MU.status==='unavailable'){el.innerHTML=owner?muTitle(allPill,true)+`<div class="mu-empty"><b>${P.name} activity is unavailable</b><p>We couldn’t load it right now. Try again later.</p></div>`:'';el.hidden=!owner;return}
   const rOff=owner&&(offAll||!SET.musicRecent),nOff=owner&&(offAll||!SET.musicNow),pill=owner&&!offAll?'<span class="mu-pill">Hidden from visitors</span>':'';
-  const liveNow=mock||P.caps.now,liveRecent=mock||P.caps.recent;
+  const liveNow=P.caps.now,liveRecent=P.caps.recent; /* a provider that can't supply a feature shows 'unavailable', even for mock data */
   const shown=MU.recent.slice(0,MU_MAX),head=shown.slice(0,MU_SHOW),extra=shown.slice(MU_SHOW),n=liveNow?MU.nowPlaying:null;
   let h=muTitle(allPill,owner);
   if(nOn)h+=`<div class="mu-block${nOff?' off':''}" id="mu-now"><div class="mu-lab"><div class="mu-hd"><h3 id="mu-h0">Currently listening</h3>${nOff?pill:''}</div></div>${muNowHTML(n,liveNow)}</div>`;
   if(rOn){
-    h+=`<div class="mu-block${rOff?' off':''}" id="mu-recent"><div class="mu-lab"><div class="mu-hd"><h3 id="mu-h1">Recently played</h3>${rOff?pill:''}</div>${extra.length?`<button type="button" class="mu-btn" data-mu="more" aria-expanded="${MUX}" aria-controls="mu-more">${MUX?'See less':'See more'}</button>`:''}</div>`;
+    h+=`<div class="mu-block${rOff?' off':''}" id="mu-recent"><div class="mu-lab"><div class="mu-hd"><h3 id="mu-h1">Recently played</h3>${rOff?pill:''}</div>${liveRecent&&extra.length?`<button type="button" class="mu-btn" data-mu="more" aria-expanded="${MUX}" aria-controls="mu-more">${MUX?'See less':'See more'}</button>`:''}</div>`;
     if(!liveRecent)h+=`<div class="mu-empty"><b>Recently played isn’t available</b><p>${P.name} doesn’t share listening history with CLIQUE yet.</p></div>`;
     else if(!shown.length)h+=`<div class="mu-empty"><b>No recent listening yet</b><p>Tracks played on ${P.name} will show up here.</p></div>`;
     else h+=`<ul class="mu-list" id="mu-list" aria-labelledby="mu-h1">${head.map(muRow).join('')}</ul>`+(extra.length?`<div class="mu-more${MUX?' open':''}" id="mu-more"${MUX?'':' inert'}><div><ul class="mu-list" aria-labelledby="mu-h1">${extra.map(muRow).join('')}</ul></div></div>`:'');
@@ -1971,6 +2050,7 @@ function muToggleVis(){if(!owner)return;const prev=SET.music;SET={...SET,music:!
 $('#sec-music').addEventListener('click',e=>{const b=e.target.closest('[data-mu]');if(!b)return;
   if(b.dataset.mu==='more'){MUX=!MUX;const m=$('#mu-more');if(m){m.classList.toggle('open',MUX);if(MUX)m.removeAttribute('inert');else m.setAttribute('inert','')}
     b.setAttribute('aria-expanded',MUX);b.textContent=MUX?'See less':'See more'}
+  else if(b.dataset.mu==='connect'&&owner){openPS();setTimeout(()=>{const s=$('#spage [data-ps-mc=connect]');if(s){s.scrollIntoView({block:'center'});s.focus({preventScroll:true})}},0)}
   else if(b.dataset.mu==='menu'&&owner){if(AMB===b)closeAM(true);else{closeAM();openAM(b)}}});
 /* relative times stay accurate while the page is open */
 setInterval(()=>$$('#sec-music [data-ago]').forEach(t=>{const v=muAgo(+t.dataset.ago);if(t.textContent!==v)t.textContent=v}),30000);
@@ -2504,21 +2584,22 @@ function edSave(){if(!cur)return;
 /* unsaved changes: Keep editing, Discard, or Save */
 const ucm=document.createElement('div');ucm.className='qrm';ucm.id='ucm';ucm.hidden=true;ucm.innerHTML='<div class="qrc cfc" id="ucc" role="alertdialog" aria-modal="true" aria-labelledby="uct" aria-describedby="ucd" tabindex="-1"></div>';document.body.appendChild(ucm);
 let UCM='ed';
-function ucOpen(m){UCM=m||'ed';const pp=UCM==='pp';$('#ucc').innerHTML=`<h3 id="uct">Unsaved changes</h3><p id="ucd">${pp?'Your profile edits haven’t been saved.':isNew?'This element hasn’t been added to your SPACE yet.':'Your edits to this element haven’t been saved.'} Leave without saving?</p><div class="cfa c3"><button type="button" class="btn" data-uc="save">${pp||!isNew?'Save changes':'Add to SPACE'}</button><button type="button" class="btn o" data-uc="discard">Discard changes</button><button type="button" class="btn o" data-uc="keep">Keep editing</button></div>`;
+function ucOpen(m){UCM=m||'ed';const pp=UCM==='pp',ps=UCM==='ps';$('#ucc').innerHTML=`<h3 id="uct">Unsaved changes</h3><p id="ucd">${ps?'Your settings changes haven’t been saved.':pp?'Your profile edits haven’t been saved.':isNew?'This element hasn’t been added to your SPACE yet.':'Your edits to this element haven’t been saved.'} Leave without saving?</p><div class="cfa c3"><button type="button" class="btn" data-uc="save">${pp||ps||!isNew?'Save changes':'Add to SPACE'}</button><button type="button" class="btn o" data-uc="discard">Discard changes</button><button type="button" class="btn o" data-uc="keep">Keep editing</button></div>`;
  ucm.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>ucm.classList.add('in')));$('#ucc [data-uc=keep]').focus({preventScroll:true})}
 function ucClose(){ucm.classList.remove('in');setTimeout(()=>{if(!ucm.classList.contains('in')){ucm.hidden=true;$('#ucc').innerHTML=''}},200)}
 function edBack(){if(!EP.open)return;if(eIsDirty()){if(ucm.hidden)ucOpen();return}edClose()}
 ucm.addEventListener('click',e=>{const b=e.target.closest('[data-uc]');if(e.target===ucm){ucClose();return}if(!b)return;e.stopPropagation();const a=b.dataset.uc;ucClose();
- const pp=UCM==='pp';if(a==='save')pp?pfSave():edSave();else if(a==='discard')pp?ppClose():edClose();else{const k=pp?$('#pf-name'):$('#epage [data-k]');if(k)k.focus({preventScroll:true})}});
-document.addEventListener('keydown',e=>{if(!EP.open&&!PP.open)return;
+ const pp=UCM==='pp',ps=UCM==='ps';if(a==='save')ps?psSave():pp?pfSave():edSave();else if(a==='discard')ps?psClose():pp?ppClose():edClose();else{const k=ps?$('#spage .asw'):pp?$('#pf-name'):$('#epage [data-k]');if(k)k.focus({preventScroll:true})}});
+document.addEventListener('keydown',e=>{if(!EP.open&&!PP.open&&!PS.open)return;
  if(!ucm.hidden){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();ucClose()}else if(e.key==='Tab'){const f=[...ucm.querySelectorAll('button')],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}return}
- if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();PP.open?ppBack():edBack()}},true);
+ if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();PS.open?psBack():PP.open?ppBack():edBack()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#epage [data-ed]');if(!b||!cur)return;if(b.dataset.ed==='back')edBack();else if(b.dataset.ed==='save')edSave()});
 /* the browser/phone Back gesture behaves like the Back button */
-addEventListener('popstate',()=>{if(PP.silent){PP.silent=false;return}if(PP.open){PP.pushed=false;if(pfDirty()){try{history.pushState({p:1},'',location.href);PP.pushed=true}catch(_){}if(ucm.hidden)ucOpen('pp');return}ppClose();return}
+addEventListener('popstate',()=>{if(PS.silent){PS.silent=false;return}if(PS.open){PS.pushed=false;if(psDirty()){try{history.pushState({s:1},'',location.href);PS.pushed=true}catch(_){}if(ucm.hidden)ucOpen('ps');return}psClose();return}
+if(PP.silent){PP.silent=false;return}if(PP.open){PP.pushed=false;if(pfDirty()){try{history.pushState({p:1},'',location.href);PP.pushed=true}catch(_){}if(ucm.hidden)ucOpen('pp');return}ppClose();return}
 if(EP.silent){EP.silent=false;return}if(!EP.open)return;
  EP.pushed=false;if(eIsDirty()){try{history.pushState({e:1},'',location.href);EP.pushed=true}catch(_){}if(ucm.hidden)ucOpen();return}edClose()});
-addEventListener('beforeunload',e=>{if(eIsDirty()||(PP.open&&pfDirty())){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(eIsDirty()||(PP.open&&pfDirty())||(PS.open&&psDirty())){e.preventDefault();e.returnValue=''}});
 addEventListener('resize',()=>{if(EP.open){eZoom();pvUpdate()}});
 function readImg(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.75))};im.onerror=()=>toast('That file could not be read as an image');im.src=r.result};r.readAsDataURL(f)}
 document.addEventListener('click',e=>{
@@ -2551,7 +2632,7 @@ function closeMenu(){$('#menu').classList.remove('on');$('#bMore').setAttribute(
 $('#bMore').onclick=()=>{const o=$('#menu').classList.toggle('on');$('#bMore').setAttribute('aria-expanded',o)};
 $('#menu').onclick=e=>{const a=e.target.closest('button');if(!a)return;closeMenu();const k=a.dataset.a;
  if(k==='copy')copy('https://'+URL_,'Profile link');
- else if(owner){if(k==='edit')openPF();else if(k==='visitor')setView(false)}
+ else if(owner){if(k==='edit')openPF();else if(k==='settings')openPS();else if(k==='visitor')setView(false)}
  else{if(k==='owner'&&!REAL_VISITOR)setView(true);else if(k==='save')toast('Saved to your device (simulated)');else if(k==='report')toast('Report sent (simulated)')}};
 $('#bQr').onclick=()=>sheet(`<h3>@${P.username}</h3><p>${URL_}</p>${qrSvg(URL_)}<p>Simulated QR for preview.</p><button class="btn" data-close>Done</button>`);
 $('#bShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:PF.name+' on CLIQUE',url:'https://'+URL_});return}}catch(e){if(e.name==='AbortError')return}copy('https://'+URL_,'Profile link')};
