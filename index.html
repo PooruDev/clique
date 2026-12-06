@@ -824,6 +824,64 @@ body.epg #ebar{display:none!important}
 .ppage .prs{margin-top:12px}
 @media(min-width:900px){.pp-grid{align-items:start}.pp-grid>.pp-sec,.pp-col{padding-top:0}.pp-grid>.pp-sec+.pp-sec{border-top:0}}
 .cfa.c3{flex-direction:column}.cfa.c3 .btn{flex:none;width:100%}
+
+/* ---- Music section (frontend-only; sits directly above Socials) ----
+   Order: Currently listening, then Recently played. Monochrome, no card around each track. */
+.music{--sp-gap:20px}
+.mu-block+.mu-block{margin-top:var(--sp-gap)}
+.music>.sech{margin:0 0 2px;min-height:32px}
+.mu-lab{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px;margin:0 0 6px}
+.mu-lab h3{margin:0;font-size:.78rem;font-weight:700;letter-spacing:.01em;color:var(--mid)}
+.mu-hd{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0;flex:1}.mu-hd h2,.mu-hd h3{white-space:nowrap}
+.mu-pill{display:inline-flex;align-items:center;min-height:20px;padding:0 8px;border:1px solid var(--line);border-radius:999px;color:var(--mid);font-size:.64rem;font-weight:800;letter-spacing:.04em;text-transform:none;white-space:nowrap;flex:none}
+.mu-btn{border:0;background:none;color:var(--ink);font:700 .8rem Manrope,sans-serif;padding:6px 0 6px 12px;min-height:32px;cursor:pointer;flex:none;opacity:.8;transition:opacity .15s}
+.mu-btn:hover{opacity:1}.mu-btn:active{opacity:.6}
+/* artwork: one size everywhere in the list */
+.mu-art{width:48px;height:48px;border-radius:10px;flex:none;overflow:hidden;position:relative;background:var(--soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent)}
+.mu-art svg,.mu-art img{display:block;width:100%;height:100%;object-fit:cover}
+.mu-tx{flex:1;min-width:0;display:block}
+.mu-tx b,.mu-tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-tx b{font-size:.94rem;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+.mu-tx small{margin-top:1px;color:var(--mid);font-weight:600;font-size:.8rem;line-height:1.3}
+/* recently played: plain rows, no cards, no separators */
+.mu-list{list-style:none;margin:0 -8px;padding:0;display:flex;flex-direction:column}
+.mu-row{display:flex;align-items:center;gap:12px;min-width:0;padding:7px 8px;border-radius:14px;color:inherit;text-decoration:none;transition:background-color .15s}
+a.mu-row:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+a.mu-row:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.mu-ago{flex:none;margin-left:auto;padding-left:6px;color:var(--mid);font-size:.74rem;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* listening now: compact dark container with a hairline border */
+.mu-now{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 14px 8px 8px;border-radius:18px;background:#1f1f1f;color:#F2F2F2;border:1px solid rgba(255,255,255,.12);text-decoration:none;transition:background-color .15s,border-color .15s}
+a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:active{background:#2c2c2c}
+.mu-now .mu-art{width:54px;height:54px;border-radius:12px;background:#333;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.mu-now .mu-tx b{font-size:1rem}
+.mu-now .mu-tx small{color:rgba(242,242,242,.62);font-size:.84rem}
+.mu-logo{flex:none;width:28px;height:28px;display:block}.mu-logo svg{display:block;width:100%;height:100%}
+.mu-now.idle{background:transparent;color:var(--mid);border:1px dashed var(--line);padding:10px 14px 10px 10px}
+.mu-now.idle .mu-art{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--mid)}
+.mu-now.idle .mu-art svg{width:18px;height:18px}
+.mu-now.idle .mu-tx b{font-size:.9rem;font-weight:700;color:var(--mid)}
+.mu-now.idle .mu-logo{opacity:.55;filter:grayscale(1);width:24px;height:24px}
+.mu-ic{width:13px;height:13px;flex:none}
+/* states */
+.mu-block.off{opacity:.55}
+.mu-empty{border:1.5px dashed var(--line);border-radius:18px;padding:20px 16px;text-align:center}
+.mu-empty b{display:block;font-size:.9rem}.mu-empty p{margin:2px 0 0;color:var(--mid);font-size:.8rem}
+.mu-sk{display:block;border-radius:8px;background:var(--soft);animation:muPulse 1.4s ease-in-out infinite}
+@keyframes muPulse{50%{opacity:.5}}
+.mu-sk-now{height:70px;border-radius:18px}
+.mu-sk-row{display:flex;align-items:center;gap:12px;padding:7px 0}.mu-sk-row .mu-art{box-shadow:none}
+.mu-sk-row i{display:block;height:10px;border-radius:6px;background:var(--soft);animation:muPulse 1.4s ease-in-out infinite}
+.asw.nest{margin-left:16px;width:calc(100% - 16px)}
+.asw[aria-disabled=true]{opacity:.45;cursor:default}
+@media(max-width:360px){.mu-art{width:42px;height:42px}.mu-now .mu-art{width:48px;height:48px}.mu-ago{font-size:.7rem}.mu-now{padding-right:10px}.mu-logo{width:24px;height:24px}}
+.mu-st{margin-left:auto;padding-left:14px;font-style:normal;font-weight:700;font-size:.74rem;color:var(--mid)}
+/* tracks 4 to 6 live in a collapsible region: smooth open/close, no re-render, no page change */
+.mu-more{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .3s ease,opacity .2s ease,visibility 0s .3s}
+.mu-more.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .3s ease,opacity .25s ease .05s,visibility 0s}
+.mu-more>div{overflow:hidden;min-height:0}
+.prs button>span.mu-logo{flex:none;width:28px;height:28px}
+.mu-tx-wrap{min-width:0}
+@media(prefers-reduced-motion:reduce){.mu-more,.mu-more.open{transition:none}.mu-sk,.mu-sk-row i{animation:none}}
 </style>
 </head>
 <body>
@@ -870,7 +928,7 @@ async function copy(txt,label){try{await navigator.clipboard.writeText(txt);toas
    per-browser previews, not real analytics, and are not shared across devices. */
 const REAL_VISITOR=/[?&]as=visitor\b/.test(location.search);
 const PSKEY='clique.settings.v1';
-let SET=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(PSKEY))}catch(e){}r=r&&typeof r==='object'?r:{};return{views:r.views!==false,likes:r.likes!==false,location:r.location!==false}})();
+let SET=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(PSKEY))}catch(e){}r=r&&typeof r==='object'?r:{};return{views:r.views!==false,likes:r.likes!==false,location:r.location!==false,music:(r.music??r.spotify)!==false,musicRecent:(r.musicRecent??r.spotifyRecent)!==false,musicNow:(r.musicNow??r.spotifyNow)!==false,musicProvider:['spotify','apple','youtube'].includes(r.musicProvider)?r.musicProvider:'spotify'}})();
 const PKEY='clique.profile.v1',EKEY='clique.engage.v1',VIEW_GAP=30*60*1000;
 const PDEF={name:'Paul Calang',username:'mika',bio:'Product designer from Davao. Building small things, collecting records, always up for ube coffee.',location:'Davao City, Philippines',presence:'online',avatar:'',cover:''};
 const PRES={online:{l:'Online',d:'A green dot on your photo.'},idle:{l:'Idle',d:'A yellow crescent moon. You may be away.'},dnd:{l:'Do Not Disturb',d:'A red dot with a bar. Please don’t interrupt.'},invisible:{l:'Invisible',d:'Shown as offline to visitors.'}};
@@ -972,6 +1030,11 @@ function openPF(){if(!owner)return;PD=Object.assign({},PF);PP.set={...SET};close
     ${SROWS.map(r=>`<button type="button" class="asw" role="switch" data-pp-sw="${r[0]}" aria-checked="${PP.set[r[0]]}" style="margin-top:10px"><span><b>${r[1]}</b><small>${r[2]}</small></span><i></i></button>`).join('')}
     <p class="pf-h"><span>You always see your own counts and location. Payment methods and linked accounts are set Public or Private in their own sections.</span></p>
    </section>
+    <section class="pp-sec" aria-labelledby="pp-s5"><h2 class="pp-h" id="pp-s5">Music</h2>
+     <div class="prs" role="radiogroup" aria-label="Music provider">${MUKEYS.map(k=>`<button type="button" role="radio" data-pp-mp="${k}" aria-checked="${PP.set.musicProvider===k}" tabindex="${PP.set.musicProvider===k?0:-1}">${muLogo(k)}<span><b>${MUP[k].name}</b></span><i class="rd"></i></button>`).join('')}</div>
+     ${MROWS.map(r=>`<button type="button" class="asw${r[3]?' nest':''}" role="switch" data-pp-sw="${r[0]}" aria-checked="${PP.set[r[0]]}"${muOn(r[0])?'':' aria-disabled="true"'} style="margin-top:10px"><span><b>${r[1]}</b><small>${r[2]}</small></span><i></i></button>`).join('')}
+     <p class="pf-h"><span id="pp-mnote">${muNote(PP.set.musicProvider)}</span></p>
+    </section>
   </div>
  </div></div>
  <div class="epg-bar"><button type="button" class="btn" data-pf="save">Save changes</button></div></div>`;
@@ -1002,7 +1065,7 @@ function pfSave(){if(!owner||!PD)return;const d=pfClean(PD);let bad=null;
  if(bad){$(bad).focus();return}
  try{localStorage.setItem(PKEY,JSON.stringify(d))}catch(e){toast('Could not save. Storage is full or blocked. Try a smaller image.');return}
  const ns={...PP.set};try{localStorage.setItem(PSKEY,JSON.stringify(ns))}catch(e){toast('Could not save. Storage is full or blocked.');return}
- SET=ns;PF=d;P.username=d.username;URL_='clique.com/@'+d.username;closePF();renderHead();engVis();toast('Profile updated')}
+ const mpc=SET.musicProvider!==ns.musicProvider;SET=ns;PF=d;P.username=d.username;URL_='clique.com/@'+d.username;closePF();renderHead();engVis();(mpc?muLoad(true):renderMusic());toast('Profile updated')}
 /* images are downscaled and re-encoded in the browser so they fit in localStorage; aspect ratio is kept (avatars are center-cropped square) */
 function pfImg(file,kind,cb){if(!file)return;if(!/^image\//.test(file.type)){toast('Please choose an image file');return}if(file.size>12*1024*1024){toast('That image is over 12 MB. Choose a smaller one.');return}
  if(kind==='cover'&&file.type==='image/gif'){ /* GIF banners are kept as-is: re-encoding through a canvas would flatten the animation */
@@ -1022,14 +1085,16 @@ document.addEventListener('input',e=>{const t=e.target;if(!PD||!t.id||t.id.index
   PD.username=n;const uh=$('#pf-user-h');uh.classList.remove('err');uh.firstElementChild.textContent='3 to 20 letters, numbers, periods or underscores.';t.setAttribute('aria-invalid','false')}
  else if(t.id==='pf-bio'){PD.bio=t.value;pfPrev()}
  else if(t.id==='pf-loc')PD.location=t.value;});
-$('#ppage').addEventListener('click',e=>{const sw=e.target.closest('[data-pp-sw]');if(sw&&PP.set){const k=sw.dataset.ppSw;PP.set[k]=!PP.set[k];sw.setAttribute('aria-checked',PP.set[k]);return}
+$('#ppage').addEventListener('click',e=>{const sw=e.target.closest('[data-pp-sw]');if(sw&&PP.set){if(sw.getAttribute('aria-disabled')==='true')return;const k=sw.dataset.ppSw;PP.set[k]=!PP.set[k];sw.setAttribute('aria-checked',PP.set[k]);if(k==='music')$$('#ppage [data-pp-sw^=music]').forEach(b=>{if(b!==sw){if(PP.set.music)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled','true')}});return}
+ const mp=e.target.closest('[data-pp-mp]');if(mp&&PP.set){PP.set.musicProvider=mp.dataset.ppMp;$$('#ppage [data-pp-mp]').forEach(r=>{const on=r===mp;r.setAttribute('aria-checked',on);r.tabIndex=on?0:-1});const nt=$('#pp-mnote');if(nt)nt.textContent=muNote(PP.set.musicProvider);return}
  const q=e.target.closest('[data-pp-pr]');if(q&&PD){PD.presence=q.dataset.ppPr;$$('#ppage [data-pp-pr]').forEach(r=>{const on=r===q;r.setAttribute('aria-checked',on);r.tabIndex=on?0:-1});return}
  const b=e.target.closest('[data-pf]');if(!b||!PD)return;const a=b.dataset.pf;
  if(a==='save')pfSave();
  else if(a==='cancel')ppBack();
  else if(a==='cover-rm'){PD.cover='';pfPrev()}
  else if(a==='avatar-rm'){PD.avatar='';pfPrev()}});
-$('#ppage').addEventListener('keydown',e=>{const q=e.target.closest&&e.target.closest('[data-pp-pr]');if(q&&PD&&/^Arrow(Up|Down|Left|Right)$/.test(e.key)){e.preventDefault();const rs=[...$$('#ppage [data-pp-pr]')],i=rs.indexOf(q),n=rs[(i+(/Down|Right/.test(e.key)?1:-1)+rs.length)%rs.length];n.click();n.focus();return}
+$('#ppage').addEventListener('keydown',e=>{const mq=e.target.closest&&e.target.closest('[data-pp-mp]');if(mq&&PP.set&&/^Arrow(Up|Down|Left|Right)$/.test(e.key)){e.preventDefault();const rs=[...$$('#ppage [data-pp-mp]')],i=rs.indexOf(mq),n=rs[(i+(/Down|Right/.test(e.key)?1:-1)+rs.length)%rs.length];n.click();n.focus();return}
+ const q=e.target.closest&&e.target.closest('[data-pp-pr]');if(q&&PD&&/^Arrow(Up|Down|Left|Right)$/.test(e.key)){e.preventDefault();const rs=[...$$('#ppage [data-pp-pr]')],i=rs.indexOf(q),n=rs[(i+(/Down|Right/.test(e.key)?1:-1)+rs.length)%rs.length];n.click();n.focus();return}
  if(!PD||e.key!=='Enter'||e.target.tagName!=='INPUT'||e.target.type!=='text')return;e.preventDefault();pfSave()});
 ['input','change','click'].forEach(t=>document.addEventListener(t,()=>{if(PP.open)setTimeout(ppDirty,0)}));
 /* a stray backdrop tap or Escape must not throw away unsaved edits: only Cancel discards */
@@ -1038,6 +1103,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pfOpen()&&pfDirty()
 
 /* ---- profile settings (owner only): what visitors can see. Saved in this browser. ---- */
 const SROWS=[['views','Show profile views','Visitors see the view count.'],['likes','Allow likes','Visitors can like your profile and see the count.'],['location','Show location','Your location appears on your public profile.']];
+const MROWS=[['music','Show Music section','Show your listening activity above Socials on your public profile.',0],['musicRecent','Recently played','Visitors can see your latest tracks.',1],['musicNow','Currently listening','Visitors can see what you are listening to right now.',1]];
+const muOn=k=>!!PP.set&&(k==='music'||PP.set.music);
 function setPresence(k,focus){if(!owner||!PKEYS.includes(k)||k===PF.presence)return;const prev=PF.presence;PF={...PF,presence:k};
  try{localStorage.setItem(PKEY,JSON.stringify(PF))}catch(_){PF={...PF,presence:prev};toast('Could not save your status on this device');return}
  $$('#sheet [data-pr]').forEach(b=>{const on=b.dataset.pr===k;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus()});renderHead()}
@@ -1125,6 +1192,7 @@ function qrSvg(seed){let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))>>>0;co
  return `<svg class="qr" viewBox="-1 -1 ${n+2} ${n+2}" fill="#111111" role="img" aria-label="Simulated QR code">${d}</svg>`}
 /* ---- render ---- */
 $('#identity').innerHTML=`
+<div class="sec music" id="sec-music" hidden></div>
 <div class="sec acs" id="sec-socials"></div>
 <div class="sec acs" id="sec-games"></div>
 <div class="sec"><h2>PAYMENTS</h2><div id="wallet"></div></div>`;
@@ -1737,14 +1805,15 @@ function setMode(k,on){const prev=AE;AE=on?k:null;if(prev&&prev!==k)renderSec(pr
 let AMB=null /* trigger while open */,AMY=0;
 const amenu=document.createElement('div');amenu.className='pmenu';amenu.id='amenu';amenu.setAttribute('role','menu');document.body.appendChild(amenu);
 function closeAM(focus){if(!AMB)return;const b=AMB;AMB=null;amenu.classList.remove('on');b.setAttribute('aria-expanded','false');if(focus&&document.contains(b))b.focus({preventScroll:true})}
-function openAM(btn){const k=btn.closest('.acs').id.slice(4),none=!ACC[k].length;
+function openAM(btn){const mu=!!btn.dataset.mu,k=mu?'':btn.closest('.acs').id.slice(4),none=mu?false:!ACC[k].length;
  const it=(a,ic,t,off)=>`<button type="button" role="menuitem" data-am="${a}"${off?' aria-disabled="true"':''}>${lu(ic)}<span>${t}</span></button>`;
- amenu.innerHTML=it('add','plus','Add')+it('edit','pencil','Edit',none);
+ amenu.innerHTML=mu?`<button type="button" role="menuitemcheckbox" aria-checked="${SET.music}" data-am="vis">${lu(SET.music?'eye':'eye-off')}<span>Edit Visibility</span><em class="mu-st">${SET.music?'On':'Off'}</em></button>`:it('add','plus','Add')+it('edit','pencil','Edit',none);
  amenu.setAttribute('aria-label',btn.getAttribute('aria-label'));AMB=btn;AMY=scrollY;btn.setAttribute('aria-expanded','true');
  const r=btn.getBoundingClientRect(),w=amenu.offsetWidth,h=amenu.offsetHeight,vw=document.documentElement.clientWidth;
  let y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);
  amenu.style.left=Math.min(Math.max(8,r.right-w),vw-w-8)+'px';amenu.style.top=y+'px';amenu.classList.add('on');amenu.querySelector('button').focus({preventScroll:true})}
 amenu.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b||!AMB)return;e.stopPropagation();if(b.getAttribute('aria-disabled'))return;
+ if(AMB.dataset.mu){closeAM();muToggleVis();return}
  const a=b.dataset.am,btn=AMB,k=btn.closest('.acs').id.slice(4);closeAM();if(!owner)return;
  if(a==='add'){if(ACC[k].length>=AMAX){toast(`You can keep up to ${AMAX} entries here`);return}AOP=btn;pickSheet(k);return}
  setMode(k,true);focusIn(k,'[data-acc=done]')});
@@ -1772,6 +1841,140 @@ addEventListener('popstate',cancelDel);
 /* Escape leaves edit / remove mode */
 addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!AE||AD||ARM||AMB||$('#ov').classList.contains('on'))return;const k=AE;setMode(k,false);focusIn(k,'[data-acc=menu]')});
 function renderAccts(){closeAM();if(!owner){AE=null;closeDel();if(AD)closeEditor()}renderSec('socials');renderSec('games')}
+/* ---- Music section (frontend-only) ----
+   One preferred provider: Spotify, Apple Music or YouTube Music (SET.musicProvider, saved with the profile settings).
+   DATA CONTRACT. The UI draws one normalized object, so each real integration only has to produce this shape:
+     { status:'loading'|'ready'|'unavailable', provider:'spotify'|'apple'|'youtube', source:'sample'|'live',
+       nowPlaying:Track|null, recent:Track[] }
+     Track = { id, title, artists:[string], album, art:'https://…'|'', url:'https://…'|'', playedAt:ms|0 }
+   playedAt 0 means the provider gave no timestamp: the row simply shows no time (nothing is invented).
+   recent keeps the FULL history from the provider; the profile only draws the first MU_MAX (6) of it.
+   Links and artwork are only used when their host is on that provider's allow-list (MUP[p].hosts).
+   PUBLIC PROFILES: data with source 'sample' is MOCK data. It is only drawn in the owner's own browser (owner view and
+   "View as Visitor" preview). A real visitor (?as=visitor) never sees it, and the profile never shows a preview message;
+   the Edit profile page says the data is mock. Preview states: ?music=idle, empty, loading, error.
+   Nothing here connects to any provider. Real data needs approved, authorized integrations on a backend:
+     Spotify      OAuth + Web API (recently-played, currently-playing). Mapper below.
+     Apple Music  MusicKit with the user's authorization (recently-played). Mapper below; it has no timestamps.
+     YouTube Music  no official API for personal listening history or live playback was assumed. Until an approved
+                  option exists this provider must report 'unavailable'; do not scrape or use private endpoints. */
+const MUQ=(location.search.match(/[?&]music=(\w+)/)||[])[1]||'';
+const MU_SHOW=3,MU_MAX=6;
+const MUKEYS=['spotify','apple','youtube'];
+const MUP={
+  spotify:{name:'Spotify',hosts:{link:['open.spotify.com'],art:['scdn.co']},caps:{now:true,recent:true}},
+  apple:{name:'Apple Music',hosts:{link:['music.apple.com'],art:['mzstatic.com']},caps:{now:false,recent:true}},
+  youtube:{name:'YouTube Music',hosts:{link:['music.youtube.com'],art:['ytimg.com','googleusercontent.com']},caps:{now:false,recent:false}}};
+/* caps describe what a LIVE integration may supply; mock data ignores them so every layout can be previewed */
+const MULOGO={
+  spotify:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1DB954" d="${BRANDS.spotify}"/></svg>`,
+  apple:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.4" fill="#FA243C"/><path d="M9.5 16.4V7.2l7.3-1.6v9.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="7.7" cy="16.7" rx="2.3" ry="1.9" fill="#fff"/><ellipse cx="14.9" cy="15.1" rx="2.3" ry="1.9" fill="#fff"/></svg>',
+  youtube:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#FF0000"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M10.1 8.9v6.2l5.2-3.1z" fill="#fff"/></svg>'};
+const muLogo=p=>`<span class="mu-logo" role="img" aria-label="${MUP[p].name}">${MULOGO[p]}</span>`;
+const muNote=p=>MU&&MU.source!=='sample'?'Only what you switch on is shown to visitors.':`${MUP[p].name} isn’t connected yet. Previews use mock listening data that only you can see, so visitors won’t see any listening activity until a real connection exists.`;
+const muUrl=(u,hosts)=>{try{const x=new URL(u);return x.protocol==='https:'&&hosts.some(h=>x.hostname===h||x.hostname.endsWith('.'+h))?x.href:''}catch(e){return''}};
+/* Spotify: maps GET /v1/me/player/recently-played and /v1/me/player/currently-playing. Unused until an approved integration exists. */
+const muSpotifyTrack=(t,playedAt)=>{if(!t||typeof t!=='object'||!t.name)return null;
+  const ims=(t.album&&t.album.images)||[],im=ims.slice().sort((a,b)=>(a.width||0)-(b.width||0)).find(i=>(i.width||0)>=96)||ims[0];
+  return{id:String(t.id||t.name),title:String(t.name),artists:(t.artists||[]).map(a=>String(a.name||'')).filter(Boolean),album:String((t.album&&t.album.name)||''),
+   art:im?muUrl(im.url,MUP.spotify.hosts.art):'',url:muUrl(t.external_urls&&t.external_urls.spotify,MUP.spotify.hosts.link),playedAt:Number.isFinite(playedAt)?playedAt:0}};
+function fromSpotifyApi(recentJson,currentJson){
+  const recent=((recentJson&&recentJson.items)||[]).map(i=>muSpotifyTrack(i&&i.track,Date.parse(i&&i.played_at))).filter(Boolean);
+  const cur=currentJson&&currentJson.is_playing&&currentJson.currently_playing_type==='track'?muSpotifyTrack(currentJson.item,Date.now()):null;
+  return{status:'ready',provider:'spotify',source:'live',nowPlaying:cur,recent}}
+/* Apple Music: maps MusicKit recently-played song resources ({id, attributes:{name, artistName, albumName, artwork:{url:'…{w}x{h}…'}, url}}).
+   The resources carry no play time, so playedAt stays 0 and no time is shown. Unused until an approved integration exists. */
+function fromAppleMusicApi(songs){
+  const recent=((songs&&songs.data)||[]).map(s=>{const a=s&&s.attributes;if(!a||!a.name)return null;
+   return{id:String(s.id||a.name),title:String(a.name),artists:a.artistName?[String(a.artistName)]:[],album:String(a.albumName||''),
+    art:muUrl(String((a.artwork&&a.artwork.url)||'').replace('{w}','192').replace('{h}','192'),MUP.apple.hosts.art),url:muUrl(a.url,MUP.apple.hosts.link),playedAt:0}}).filter(Boolean);
+  return{status:'ready',provider:'apple',source:'live',nowPlaying:null,recent}}
+/* MOCK listening history: placeholders, not anyone's real activity. */
+function muSample(p){const now=Date.now(),m=60000;
+  const T=(id,title,artists,album,min)=>({id,title,artists,album,art:'',url:'',playedAt:now-min*m});
+  const recent=[
+   T('s1','Pantropiko',['BINI'],'Pantropiko',3),
+   T('s2','Die With A Smile',['Lady Gaga','Bruno Mars'],'Die With A Smile',7),
+   T('s3','Nights',['Frank Ocean'],'Blonde',11),
+   T('s4','Kathang Isip',['Ben&Ben'],'Limasawa Street',19),
+   T('s5','The Less I Know The Better',['Tame Impala'],'Currents',34),
+   T('s6','Redbone',['Childish Gambino'],'“Awaken, My Love!”',52),
+   T('s7','Sunflower - Spider-Man: Into the Spider-Verse',['Post Malone','Swae Lee'],'Hollywood’s Bleeding',78),
+   T('s8','Everything In Its Right Place',['Radiohead'],'Kid A',125)];
+  if(MUQ==='empty')return{provider:p,source:'sample',nowPlaying:null,recent:[]};
+  return{provider:p,source:'sample',nowPlaying:MUQ==='idle'?null:{id:'n1',title:'Multo',artists:['Cup of Joe'],album:'Silakbo',art:'',url:'',playedAt:now},recent}}
+/* The one place real integrations plug in: return fromSpotifyApi(...) / fromAppleMusicApi(...) from a backend call per provider. */
+let MU={status:'loading',provider:SET.musicProvider,source:'sample',nowPlaying:null,recent:[]},MUX=false,MUT=0;
+function muLoad(render){const p=SET.musicProvider,t=++MUT;MUX=false;
+  MU={status:'loading',provider:p,source:'sample',nowPlaying:null,recent:[]};if(render)renderMusic();
+  const run=MUQ==='loading'?new Promise(()=>{}):(MUQ==='error'||MUQ==='unavailable')?Promise.reject(new Error('unavailable')):Promise.resolve(muSample(p));
+  run.then(d=>{if(t!==MUT)return;MU=Object.assign({status:'ready'},d);renderMusic()})
+   .catch(()=>{if(t!==MUT)return;MU={status:'unavailable',provider:p,source:'sample',nowPlaying:null,recent:[]};renderMusic()})}
+muLoad(false);
+function muAgo(ms){const d=Math.max(0,Date.now()-ms),mi=Math.floor(d/60000);
+  if(mi<1)return'Just now';if(mi<60)return mi+(mi===1?' minute ago':' minutes ago');
+  const h=Math.floor(mi/60);if(h<24)return h+(h===1?' hour ago':' hours ago');
+  const dd=Math.floor(h/24);if(dd<7)return dd+(dd===1?' day ago':' days ago');
+  try{return new Date(ms).toLocaleDateString('en',{month:'short',day:'numeric'})}catch(e){return''}}
+/* Fallback artwork (only when a track has no cover): quiet monochrome pattern seeded by the track, so it is stable. */
+function muGen(t){
+  let h=2166136261;for(const c of t.id+t.title){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+  const r=n=>{h=(Math.imul(h,1664525)+1013904223)>>>0;return(h>>>8)%n};
+  const bgs=['#1b1b1b','#2c2c2c','#e8e8e8','#929292','#3a3a3a','#f2f2f2'],bg=bgs[r(bgs.length)],dark=['#1b1b1b','#2c2c2c','#3a3a3a'].includes(bg),fg=dark?'#d9d9d9':'#1b1b1b',mid=dark?'#7a7a7a':'#6e6e6e';
+  let g='';switch(r(5)){
+   case 0:g=[14,24,34,44].map((x,i)=>`<circle cx="${20+r(20)}" cy="${20+r(20)}" r="${x-i*4}" fill="none" stroke="${i%2?mid:fg}" stroke-width="3"/>`).join('');break;
+   case 1:g=Array.from({length:7},(_,i)=>`<path d="M${-10+i*12} 60 L${14+i*12} -4" stroke="${i%3?mid:fg}" stroke-width="${3+r(3)}"/>`).join('');break;
+   case 2:g=Array.from({length:25},(_,i)=>`<circle cx="${6+(i%5)*12}" cy="${6+Math.floor(i/5)*12}" r="${1.5+r(3)}" fill="${i%4?mid:fg}"/>`).join('');break;
+   case 3:g=`<circle cx="30" cy="${30+r(14)}" r="${18+r(8)}" fill="${fg}"/><rect x="0" y="${34+r(10)}" width="60" height="30" fill="${bg}" opacity=".9"/><circle cx="${14+r(30)}" cy="${12+r(10)}" r="5" fill="${mid}"/>`;break;
+   default:g=Array.from({length:6},(_,i)=>`<rect x="${4+i*9}" y="${60-(10+r(44))}" width="6" height="60" rx="3" fill="${i%2?mid:fg}"/>`).join('')}
+  return`<svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="60" fill="${bg}"/>${g}</svg>`}
+/* Real cover art when the data has an allowed one; if it fails to load, the pattern takes over. */
+const muArt=t=>{const src=muUrl(t.art,MUP[MU.provider].hosts.art);return src?`<span class="mu-art" data-fb="${esc(t.id)}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>`:`<span class="mu-art" aria-hidden="true">${muGen(t)}</span>`};
+document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG'||!im.closest)return;const box=im.closest('#sec-music .mu-art[data-fb]');if(!box)return;
+  const t=[MU.nowPlaying,...MU.recent].find(x=>x&&x.id===box.dataset.fb);box.removeAttribute('data-fb');box.setAttribute('aria-hidden','true');if(t)box.innerHTML=muGen(t)},true);
+const MU_HEAD='<svg class="mu-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15.5a2 2 0 0 1-2 2h-1a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3z"/><path d="M3 15.5a2 2 0 0 0 2 2h1a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H3z"/></svg>';
+const muNames=t=>t.artists.join(', ');
+const muText=t=>`<span class="mu-tx"><b title="${esc(t.title)}">${esc(t.title)}</b><small title="${esc(muNames(t))}">${esc(muNames(t))}</small></span>`;
+/* a link only when the data carries a valid URL for the selected provider; otherwise a plain, non-interactive element */
+const muWrap=(cls,t,inner,label)=>{const u=muUrl(t.url,MUP[MU.provider].hosts.link);return u?`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}">${inner}</a>`:`<div class="${cls}">${inner}</div>`};
+const muRow=t=>`<li class="mu-li">${muWrap('mu-row',t,`${muArt(t)}${muText(t)}${t.playedAt?`<time class="mu-ago" datetime="${new Date(t.playedAt).toISOString()}" data-ago="${t.playedAt}">${muAgo(t.playedAt)}</time>`:''}`,`${t.title} by ${muNames(t)}${t.playedAt?', played '+muAgo(t.playedAt):''}. Open in ${MUP[MU.provider].name}`)}</li>`;
+const muNowHTML=(n,live)=>{const P=MUP[MU.provider];
+  if(n)return muWrap('mu-now',n,`${muArt(n)}${muText(n)}${muLogo(MU.provider)}`,`Currently listening: ${n.title} by ${muNames(n)}. Open in ${P.name}`);
+  return`<div class="mu-now idle"><span class="mu-art" aria-hidden="true">${MU_HEAD}</span><span class="mu-tx"><b>${live===false?`Not available on ${P.name}`:'Not listening right now'}</b></span>${muLogo(MU.provider)}</div>`};
+const muTitle=(x,menu)=>`<div class="sech"><div class="mu-hd"><h2 id="mu-title">MUSIC</h2>${x||''}</div>${menu?`<button type="button" class="amore" data-mu="menu" aria-label="Music options" aria-haspopup="menu" aria-expanded="false">${WDOTS}</button>`:''}</div>`;
+const muSkel=`<div class="mu-block" aria-hidden="true"><span class="mu-sk mu-sk-now"></span></div><div class="mu-block" aria-hidden="true">${[0,1,2].map(()=>'<div class="mu-sk-row"><span class="mu-art mu-sk"></span><span style="flex:1"><i style="width:55%"></i><i style="width:35%;margin-top:7px"></i></span></div>').join('')}</div>`;
+function renderMusic(){const el=$('#sec-music');if(!el)return;
+  const rOn=owner||SET.musicRecent,nOn=owner||SET.musicNow,showSet=owner||SET.music;
+  /* real visitors never get mock data; the owner's own previews do */
+  const mock=MU.source==='sample',P=MUP[MU.provider]||MUP.spotify;
+  const hide=!showSet||(!rOn&&!nOn)||(REAL_VISITOR&&mock);
+  if(hide){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;el.setAttribute('role','region');el.setAttribute('aria-labelledby','mu-title');el.removeAttribute('aria-label');el.setAttribute('aria-busy',MU.status==='loading');
+  const offAll=owner&&!SET.music,allPill=offAll?'<span class="mu-pill">Hidden from visitors</span>':'';
+  if(MU.status==='loading'){el.innerHTML=muTitle('',owner)+muSkel;return}
+  if(MU.status==='unavailable'){el.innerHTML=owner?muTitle(allPill,true)+`<div class="mu-empty"><b>${P.name} activity is unavailable</b><p>We couldn’t load it right now. Try again later.</p></div>`:'';el.hidden=!owner;return}
+  const rOff=owner&&(offAll||!SET.musicRecent),nOff=owner&&(offAll||!SET.musicNow),pill=owner&&!offAll?'<span class="mu-pill">Hidden from visitors</span>':'';
+  const liveNow=mock||P.caps.now,liveRecent=mock||P.caps.recent;
+  const shown=MU.recent.slice(0,MU_MAX),head=shown.slice(0,MU_SHOW),extra=shown.slice(MU_SHOW),n=liveNow?MU.nowPlaying:null;
+  let h=muTitle(allPill,owner);
+  if(nOn)h+=`<div class="mu-block${nOff?' off':''}" id="mu-now"><div class="mu-lab"><div class="mu-hd"><h3 id="mu-h0">Currently listening</h3>${nOff?pill:''}</div></div>${muNowHTML(n,liveNow)}</div>`;
+  if(rOn){
+    h+=`<div class="mu-block${rOff?' off':''}" id="mu-recent"><div class="mu-lab"><div class="mu-hd"><h3 id="mu-h1">Recently played</h3>${rOff?pill:''}</div>${extra.length?`<button type="button" class="mu-btn" data-mu="more" aria-expanded="${MUX}" aria-controls="mu-more">${MUX?'See less':'See more'}</button>`:''}</div>`;
+    if(!liveRecent)h+=`<div class="mu-empty"><b>Recently played isn’t available</b><p>${P.name} doesn’t share listening history with CLIQUE yet.</p></div>`;
+    else if(!shown.length)h+=`<div class="mu-empty"><b>No recent listening yet</b><p>Tracks played on ${P.name} will show up here.</p></div>`;
+    else h+=`<ul class="mu-list" id="mu-list" aria-labelledby="mu-h1">${head.map(muRow).join('')}</ul>`+(extra.length?`<div class="mu-more${MUX?' open':''}" id="mu-more"${MUX?'':' inert'}><div><ul class="mu-list" aria-labelledby="mu-h1">${extra.map(muRow).join('')}</ul></div></div>`:'');
+    h+='</div>'}
+  el.innerHTML=h}
+function muToggleVis(){if(!owner)return;const prev=SET.music;SET={...SET,music:!prev};
+  try{localStorage.setItem(PSKEY,JSON.stringify(SET))}catch(e){SET={...SET,music:prev};toast('Could not save. Storage is full or blocked.');return}
+  renderMusic();$('#sec-music [data-mu=menu]')?.focus({preventScroll:true});toast(SET.music?'Music is visible on your profile':'Music is hidden from visitors')}
+$('#sec-music').addEventListener('click',e=>{const b=e.target.closest('[data-mu]');if(!b)return;
+  if(b.dataset.mu==='more'){MUX=!MUX;const m=$('#mu-more');if(m){m.classList.toggle('open',MUX);if(MUX)m.removeAttribute('inert');else m.setAttribute('inert','')}
+    b.setAttribute('aria-expanded',MUX);b.textContent=MUX?'See less':'See more'}
+  else if(b.dataset.mu==='menu'&&owner){if(AMB===b)closeAM(true);else{closeAM();openAM(b)}}});
+/* relative times stay accurate while the page is open */
+setInterval(()=>$$('#sec-music [data-ago]').forEach(t=>{const v=muAgo(+t.dataset.ago);if(t.textContent!==v)t.textContent=v}),30000);
+
 const focusIn=(k,sel)=>{const b=$(`#sec-${k} ${sel}`);if(b&&!b.disabled)b.focus({preventScroll:true});return b&&!b.disabled};
 /* ---- editor sheet ---- */
 function closeEditor(){AD=null;$('#ov').classList.remove('on')}
@@ -1990,7 +2193,7 @@ function bar(){const b=$('#ebar'),on=document.body.classList.contains('space');b
  b.innerHTML=editing?`<button data-b="theme" aria-label="Theme and colours">${ic(I.pal)}<span>Theme</span></button><button class="big" data-b="add" aria-label="Add content">${ic(I.plus)}</button><button class="dn" data-b="done">Done</button>`:`<button data-b="add">${ic(I.plus)}<span>Add</span></button><button data-b="edit">${ic(I.pen)}<span>Edit</span></button>`}
 let sst=0;addEventListener('scroll',()=>{const b=$('#ebar');if(!b||!b.classList.contains('pub'))return;b.classList.add('away');clearTimeout(sst);sst=setTimeout(()=>b.classList.remove('away'),220)},{passive:true});
 function head(){$('#emp').hidden=TILES.length>0;$('#space').classList.toggle('editing',editing)}
-function draw(){head();fit();renderWallet();renderAccts();renderHead()}
+function draw(){head();fit();renderWallet();renderMusic();renderAccts();renderHead()}
 function select(id){if(sel===id)return;sel=id;sync();bar()}
 addEventListener('resize',fit);cv.addEventListener('contextmenu',e=>{if(editing)e.preventDefault()});
 function reveal(it){const r=cv.getBoundingClientRect(),top=r.top+it.y*sc,bot=top+it.h*sc;if(bot>innerHeight-130||top<90)scrollTo({top:scrollY+top-innerHeight/3,behavior:'smooth'})}
