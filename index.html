@@ -19,9 +19,9 @@ button{font-family:inherit;color:inherit}
 .col{max-width:560px;margin:0 auto;min-height:100vh;position:relative;overflow-x:hidden}
 @media(min-width:600px){body{background:var(--soft)}body.space{background:#000}.col{background:var(--bg);box-shadow:0 0 0 1px var(--line);transition:background .5s}}
 /* header */
-.cover{height:268px;position:relative;background:var(--ink);overflow:hidden}
+.cover{height:var(--cov,268px);position:relative;background:var(--ink);overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 60px),transparent);mask-image:linear-gradient(#000 calc(100% - 60px),transparent)}
 .cover::before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(146,146,146,.35) 22px 24px,transparent 24px 60px,rgba(146,146,146,.18) 60px 62px)}
-.cover::after{content:"";position:absolute;inset:auto 0 0;height:60px;background:linear-gradient(transparent,var(--bg))}
+/* the bottom fade is a mask, not an overlay: an overlay and the cover edge rasterise separately on fractional-DPR screens and leave a 1-device-px seam */
 .topbtns{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;display:flex;gap:8px;z-index:3}
 .ib{width:40px;height:40px;border-radius:50%;border:0;background:rgba(17,17,17,.6);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px)}
 .ib svg{width:19px;height:19px}
@@ -46,18 +46,18 @@ button{font-family:inherit;color:inherit}
 .rpt-r .prs{margin-top:10px}.rpt-r .prs button{padding:12px 14px}.sheet .rpt-a{display:flex;gap:8px;margin-top:16px}.sheet .rpt-a .btn{flex:1;width:auto;min-height:48px;border-radius:999px}
 .menu button:hover{background:var(--soft)}
 @keyframes pop{from{opacity:0;transform:translateY(-6px)}}
-.head{padding:0 20px;margin-top:-164px;position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;gap:0}
-.av{width:168px;height:168px;border-radius:50%;background:var(--ink);color:var(--inv);display:grid;place-items:center;font-weight:800;font-size:4.2rem;border:5px solid var(--bg);letter-spacing:-.04em;transition:border-color .5s;flex:none;overflow:hidden}
+.head{padding:0 var(--pad,20px);margin-top:calc(-164px*var(--k,1));position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;gap:0}
+.av{width:calc(168px*var(--k,1));height:calc(168px*var(--k,1));border-radius:50%;background:var(--ink);color:var(--inv);display:grid;place-items:center;font-weight:800;font-size:calc(4.2rem*var(--k,1));border:5px solid var(--bg);letter-spacing:-.04em;transition:border-color .5s;flex:none;overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 /* name stack: display name first, username directly underneath, both centered */
 .nm{display:flex;flex-direction:column;align-items:center;gap:3px;max-width:100%;min-width:0;margin-top:14px}
 .nm h1{max-width:100%;overflow-wrap:anywhere}
 h1{font-size:1.75rem;margin:0;letter-spacing:-.035em;line-height:1.1;font-weight:800}
 .un{color:var(--mid);font-weight:600;font-size:1rem;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
-.avw{position:relative;width:168px;height:168px;flex:none}
+.avw{position:relative;width:calc(168px*var(--k,1));height:calc(168px*var(--k,1));flex:none}
 /* presence: a small badge on the avatar's bottom-right edge (45° point of the circle). The ring is the page background so it reads on any photo. */
-.pres{position:absolute;right:7px;bottom:7px;width:38px;height:38px;border-radius:50%;background:var(--bg);display:grid;place-items:center;transition:background-color .5s}
-.pi{position:relative;display:block;width:28px;height:28px;border-radius:50%;background:#23a55a;flex:none;transition:background-color .3s ease}
+.pres{position:absolute;right:calc(7px*var(--k,1));bottom:calc(7px*var(--k,1));width:calc(38px*var(--k,1));height:calc(38px*var(--k,1));border-radius:50%;background:var(--bg);display:grid;place-items:center;transition:background-color .5s}
+.pi{position:relative;display:block;width:calc(28px*var(--k,1));height:calc(28px*var(--k,1));border-radius:50%;background:#23a55a;flex:none;transition:background-color .3s ease}
 .pi svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .pi g{opacity:0;transform:scale(.55);transform-box:fill-box;transform-origin:center;transition:opacity .22s ease,transform .3s cubic-bezier(.2,.9,.3,1.2)}
 .pi[data-s=idle]{background:#f0b232}.pi[data-s=dnd]{background:#f23f43}.pi[data-s=invisible]{background:var(--bg)}
@@ -99,7 +99,7 @@ h1{font-size:1.75rem;margin:0;letter-spacing:-.035em;line-height:1.1;font-weight
 .tabrow button[aria-selected=true]{color:var(--ink)}
 .bar{position:absolute;bottom:-1px;left:0;width:50%;height:3px;background:var(--ink);border-radius:3px 3px 0 0;transition:transform .35s cubic-bezier(.5,0,.2,1)}
 .space .bar{transform:translateX(100%)}
-.panel{padding:22px 20px 56px;display:none}
+.panel{padding:22px var(--pad,20px) 56px;display:none}
 .panel.on{display:block;animation:in .4s ease}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
 /* sections */
@@ -121,7 +121,7 @@ h1{font-size:1.75rem;margin:0;letter-spacing:-.035em;line-height:1.1;font-weight
 .sq{width:46px;height:46px;border-radius:12px;background:var(--soft);position:relative;overflow:hidden;flex:none}
 .sq::before,.tile::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(var(--a,135deg),transparent 0 7px,rgba(146,146,146,.5) 7px 9px)}
 .trk b{display:block;font-size:.92rem}.trk small{color:var(--mid)}.trk em{margin-left:auto;color:var(--mid);font-size:.78rem;font-style:normal}
-.hs{display:flex;gap:14px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.hs{display:flex;gap:14px;overflow-x:auto;margin:0 calc(-1*var(--pad,20px));padding:0 var(--pad,20px) 4px;scrollbar-width:none;scroll-snap-type:x mandatory}
 .hs::-webkit-scrollbar{display:none}
 .art{flex:none;width:92px;text-align:center;font-size:.8rem;font-weight:700;scroll-snap-align:start}
 .art .c{width:92px;height:92px;border-radius:50%;background:var(--soft);margin-bottom:8px;position:relative;overflow:hidden}
@@ -171,7 +171,7 @@ h1{font-size:1.75rem;margin:0;letter-spacing:-.035em;line-height:1.1;font-weight
 /* display modes: each has its own container and positioning; they share only the card */
 .wbody-in{animation:wmode .25s ease}@keyframes wmode{from{opacity:0}}
 /* SWIPE: one centered card, the edges of its neighbors peeking in, moved horizontally by JS. No indicators or arrows. */
-.wsw{--sw:min(400px,100% - 56px);overflow:hidden;overflow:clip;margin:0 -20px;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain;cursor:grab;user-select:none;-webkit-user-select:none}
+.wsw{--sw:min(400px,100% - 56px);overflow:hidden;overflow:clip;margin:0 calc(-1*var(--pad,20px));touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain;cursor:grab;user-select:none;-webkit-user-select:none}
 .wsw.drag,.wsw.drag .pc{cursor:grabbing}
 .wsw-track{display:flex;gap:12px;transition:transform .38s cubic-bezier(.25,.8,.25,1)}.wsw.drag .wsw-track{transition:none}
 .wsw-slide{flex:0 0 var(--sw);min-width:0;padding:4px 0 34px}.wsw-slide.s0{margin-left:calc((100% - var(--sw)) / 2)}
@@ -909,6 +909,29 @@ a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:act
 .mu-cbtn:disabled{opacity:.5;cursor:default}
 .mu-empty .mu-cbtn{margin-top:12px}
 @media(prefers-reduced-motion:reduce){.mu-more,.mu-more.open{transition:none}.mu-sk,.mu-sk-row i{animation:none}}
+
+/* ---- tablet layouts (phones <600px and desktop mice >=1200px keep the original layout) ----
+   --k scales avatar+presence, --cov is the banner height, --pad the page gutter; the header offset is derived from --k so the avatar keeps its overlap. */
+@media(min-width:600px) and (max-width:899px) and (min-height:560px){
+ :root{--k:1.1;--cov:300px;--pad:28px}
+ .col{max-width:680px}
+ .topbtns{right:20px;gap:10px;top:calc(18px + env(safe-area-inset-top,0px))}.ib{width:44px;height:44px}
+ h1{font-size:2rem}.un{font-size:1.05rem}.bio{max-width:52ch;font-size:1.02rem}.loc{font-size:.9rem}
+ #space{max-width:calc(520px + 2*var(--pad));margin-inline:auto}
+}
+@media(min-width:900px) and (max-width:1199px) and (min-height:560px),(min-width:1200px) and (pointer:coarse) and (min-height:560px){
+ :root{--k:1.1;--cov:340px;--pad:36px}
+ .col{max-width:min(920px,100%)}
+ .topbtns{right:28px;gap:10px;top:calc(22px + env(safe-area-inset-top,0px))}.ib{width:44px;height:44px}
+ .head{align-items:flex-start;text-align:left}
+ .nm{align-items:flex-start;margin-top:18px}h1{font-size:2.25rem}.un{font-size:1.1rem}
+ .bio{max-width:64ch;font-size:1.05rem;text-wrap:pretty}
+ .loc,.eng{justify-content:flex-start}
+ #identity.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;align-items:start}
+ #identity>.sec{min-width:0}#sec-music{grid-column:1/-1}#sec-socials{grid-row:span 2}
+ #identity .wsw{margin-inline:0}
+ #space{max-width:calc(520px + 2*var(--pad));margin-inline:auto}
+}
 </style>
 </head>
 <body>
