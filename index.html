@@ -30,6 +30,7 @@ button{font-family:inherit;color:inherit}
 .menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:12px;font-weight:600;font-size:.9rem;cursor:pointer;white-space:nowrap}
 .menu button svg{flex:none;width:18px;height:18px}
 .rpt-r{margin-top:6px;text-align:left}.rpt-r textarea{width:100%;min-height:84px;border:1.5px solid var(--line);background:var(--soft);border-radius:14px;padding:11px 13px;font:inherit;font-size:.95rem;color:var(--ink);resize:vertical}.dnl{position:absolute;left:0;right:0;top:0;height:104px;overflow:hidden;container-type:inline-size;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.dnw{position:absolute;left:0;top:0;width:100%;pointer-events:none;will-change:transform}
 .dnb{position:absolute;left:0;top:0;width:max-content;max-width:min(168px,50%);padding:3px 9px;border-radius:12px;background:rgba(34,34,36,.56);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:rgba(246,246,246,.92);border:1px solid rgba(255,255,255,.16);font-size:.68rem;font-weight:500;line-height:1.3;letter-spacing:.005em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;will-change:transform,opacity;opacity:.82}
 .dnb.still{left:50%;transform:translateX(-50%);max-width:min(220px,70%);text-align:center}
 .dn-sec{grid-column:1/-1}
@@ -826,7 +827,7 @@ body.epg #ebar{display:none!important}
 .epage .tgk{top:-5px;right:-5px;width:22px;height:22px}
 .epg-bar{display:flex;justify-content:center;padding:8px 20px 0}
 .epg-bar .btn{width:100%;max-width:520px;min-height:52px;border-radius:999px;font:700 1rem Manrope,sans-serif}
-@media(min-width:900px){
+@media(min-width:720px){
  .epg-bd{padding:10px 32px 24px}
  .epg-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:start}
  .epg-pv{position:sticky;top:calc(84px + env(safe-area-inset-top,0px))}
@@ -839,7 +840,7 @@ body.epg #ebar{display:none!important}
 .ppage .pf-cover{border-radius:18px}
 .ppage .pf-av{width:96px;height:96px}
 .ppage .prs{margin-top:12px}
-@media(min-width:900px){.pp-grid{align-items:start}.pp-grid>.pp-sec,.pp-col{padding-top:0}.pp-grid>.pp-sec+.pp-sec{border-top:0}}
+@media(min-width:720px){.pp-grid{align-items:start}.pp-grid>.pp-sec,.pp-col{padding-top:0}.pp-grid>.pp-sec+.pp-sec{border-top:0}}
 .cfa.c3{flex-direction:column}.cfa.c3 .btn{flex:none;width:100%}
 
 /* ---- Music section (frontend-only; sits directly above Socials) ----
@@ -910,27 +911,57 @@ a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:act
 .mu-empty .mu-cbtn{margin-top:12px}
 @media(prefers-reduced-motion:reduce){.mu-more,.mu-more.open{transition:none}.mu-sk,.mu-sk-row i{animation:none}}
 
-/* ---- tablet layouts (phones <600px and desktop mice >=1200px keep the original layout) ----
-   --k scales avatar+presence, --cov is the banner height, --pad the page gutter; the header offset is derived from --k so the avatar keeps its overlap. */
-@media(min-width:600px) and (max-width:899px) and (min-height:560px){
- :root{--k:1.1;--cov:300px;--pad:28px}
- .col{max-width:680px}
- .topbtns{right:20px;gap:10px;top:calc(18px + env(safe-area-inset-top,0px))}.ib{width:44px;height:44px}
- h1{font-size:2rem}.un{font-size:1.05rem}.bio{max-width:52ch;font-size:1.02rem}.loc{font-size:.9rem}
- #space{max-width:calc(520px + 2*var(--pad));margin-inline:auto}
+/* mini phones: the same compact header, scaled so avatar + banner do not take half of a 568px-high screen */
+@media(max-width:359px){:root{--k:.88;--cov:242px}}
+/* edit/settings pages: two columns from 720px (gap eases from 32px), one centred column below it so a form never stretches across a tablet */
+@media(min-width:600px) and (max-width:719px){.epg-bd{max-width:640px;margin-inline:auto}}
+@media(min-width:720px) and (max-width:899px){.epg-grid{gap:32px}.epg-bd{padding-inline:28px}}
+@media(min-width:600px) and (min-height:560px){.tabrow button{padding:18px 0;font-size:.88rem}}
+/* ---- tablet & wide-phone layout system ----
+   Phones (<600px) and desktop mice (>=1200px, pointer:fine) keep the original centred column.
+   Everything between uses ONE set of tokens so banner, header, tabs and panels share the same edges:
+     --pad  page gutter. It grows into side margins once the viewport passes --wmax, so content fills a 10-12" tablet
+            but never spreads edge to edge on a 12.9" iPad Pro in landscape.
+     --k    avatar scale;  --cb  banner visible above the avatar;  --cov  banner height derived from both,
+            so the avatar keeps the same overlap at every size. */
+@media(min-width:600px) and (max-width:1199px),(min-width:1200px) and (pointer:coarse){
+ :root{--k:1.08;--cb:116px;--cov:calc(164px*var(--k) + var(--cb));--wmax:1160px;--pad:max(clamp(24px,4.2vw,44px),calc((100vw - var(--wmax))/2))}
+ .col{max-width:none;box-shadow:none}
+ .topbtns{right:var(--pad);top:calc(18px + env(safe-area-inset-top,0px));gap:10px}.ib{width:44px;height:44px}
+ h1{font-size:2rem}.un{font-size:1.05rem}.bio{max-width:54ch;font-size:1.02rem}.loc{font-size:.9rem}
+ .tabrow{margin-inline:var(--pad)}
+ .panel{padding-top:28px;padding-bottom:64px}
+ .sec{margin-bottom:36px}
+ .alist,.alist.editing{gap:10px}
+ .wgrid-in{gap:12px}
+ @container (min-width:640px){.wgrid-in{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ #space{max-width:calc(640px + 2*var(--pad));margin-inline:auto}
 }
-@media(min-width:900px) and (max-width:1199px) and (min-height:560px),(min-width:1200px) and (pointer:coarse) and (min-height:560px){
- :root{--k:1.1;--cov:340px;--pad:36px}
- .col{max-width:min(920px,100%)}
- .topbtns{right:28px;gap:10px;top:calc(22px + env(safe-area-inset-top,0px))}.ib{width:44px;height:44px}
+/* music: with both blocks present, sit them side by side instead of one long stack */
+@media(min-width:720px) and (max-width:1199px),(min-width:1200px) and (pointer:coarse){
+ #sec-music:has(.mu-block+.mu-block){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(24px,4vw,48px);align-items:start}
+ #sec-music:has(.mu-block+.mu-block)>*{grid-column:1/-1}
+ #sec-music:has(.mu-block+.mu-block)>.mu-block{grid-column:auto}
+ #sec-music:has(.mu-block+.mu-block)>.mu-block+.mu-block{margin-top:0}
+}
+/* >=900px: left-aligned header and a two-column identity page (socials | gaming + payments) */
+@media(min-width:900px) and (max-width:1199px),(min-width:1200px) and (pointer:coarse){
+ :root{--k:1.2;--cb:128px;--wmax:1180px;--pad:max(clamp(32px,3.8vw,48px),calc((100vw - var(--wmax))/2))}
  .head{align-items:flex-start;text-align:left}
  .nm{align-items:flex-start;margin-top:18px}h1{font-size:2.25rem}.un{font-size:1.1rem}
  .bio{max-width:64ch;font-size:1.05rem;text-wrap:pretty}
  .loc,.eng{justify-content:flex-start}
- #identity.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;align-items:start}
+ #identity.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,4vw,56px);align-items:start}
  #identity>.sec{min-width:0}#sec-music{grid-column:1/-1}#sec-socials{grid-row:span 2}
+ #identity .alist,#identity .alist.editing{grid-template-columns:minmax(0,1fr)}
  #identity .wsw{margin-inline:0}
- #space{max-width:calc(520px + 2*var(--pad));margin-inline:auto}
+ #space{max-width:calc(680px + 2*var(--pad))}
+}
+/* short landscape screens (phones turned sideways, split-view tablets): compact banner and avatar so the profile is not all header */
+@media(min-width:600px) and (max-height:559px) and (max-width:1199px),(min-width:1200px) and (max-height:559px) and (pointer:coarse){
+ :root{--k:.9;--cb:84px}
+ .tabrow button{padding:12px 0}
+ .panel{padding-top:20px}
 }
 </style>
 </head>
@@ -993,6 +1024,65 @@ function loadPF(){let r=null;try{r=JSON.parse(localStorage.getItem(PKEY))}catch(
 let PF=loadPF();
 P.username=PF.username;URL_='clique.com/@'+PF.username;
 function loadENG(){let r=null;try{r=JSON.parse(localStorage.getItem(EKEY))}catch(e){}const n=v=>Number.isFinite(v)&&v>0?Math.floor(v):0;r=r&&typeof r==='object'?r:{};return{views:n(r.views),likes:n(r.likes),liked:r.liked===true,last:n(r.last)}}
+/* ---- animated banner player ----
+   A browser can leave an animated GIF on frame 1 even though the file is animated (iOS "Auto-Play Animated Images" off, Low Power / data-saver modes), and a page cannot detect that. So a GIF cover is decoded here from the stored bytes and its original frames, delays and disposal rules are drawn on a canvas. Nothing is re-encoded or resized and the stored file is untouched; GIFs too large to hold in memory stay a plain <img>. */
+function gifParse(u8){
+ let p=6;const W=u8[p]|u8[p+1]<<8,H=u8[p+2]|u8[p+3]<<8,fl=u8[p+4];p+=7;let gct=null;
+ if(fl&128){const n=3<<((fl&7)+1);gct=u8.subarray(p,p+n);p+=n}
+ const frames=[];let g={d:100,disp:0,tr:-1};
+ const skip=()=>{while(u8[p]){p+=u8[p]+1}p++};
+ while(p<u8.length){const b=u8[p++];
+  if(b===0x3B)break;
+  if(b===0x21){const l=u8[p++];if(l===0xF9){const f=u8[p+1];g={disp:(f>>2)&7,tr:f&1?u8[p+4]:-1,d:(u8[p+2]|u8[p+3]<<8)*10};if(g.d<20)g.d=100}skip();continue}
+  if(b!==0x2C)break;
+  const x=u8[p]|u8[p+1]<<8,y=u8[p+2]|u8[p+3]<<8,w=u8[p+4]|u8[p+5]<<8,h=u8[p+6]|u8[p+7]<<8,pk=u8[p+8];p+=9;
+  let ct=gct;if(pk&128){const n=3<<((pk&7)+1);ct=u8.subarray(p,p+n);p+=n}
+  const mc=u8[p++];const chunks=[];let tot=0;while(u8[p]){chunks.push(u8.subarray(p+1,p+1+u8[p]));tot+=u8[p];p+=u8[p]+1}p++;
+  const data=new Uint8Array(tot);let o=0;for(const c of chunks){data.set(c,o);o+=c.length}
+  const n=w*h,idx=new Uint8Array(n),clear=1<<mc,eoi=clear+1,pre=new Uint16Array(4096),suf=new Uint8Array(4096),st=new Uint8Array(4097);
+  let size=mc+1,mask=(1<<size)-1,next=eoi+1,old=-1,first=0,bits=0,datum=0,pos=0,op=0;
+  while(op<n){while(bits<size){if(pos>=data.length){op=n;break}datum|=data[pos++]<<bits;bits+=8}if(op>=n)break;
+   let code=datum&mask;datum>>=size;bits-=size;
+   if(code===clear){size=mc+1;mask=(1<<size)-1;next=eoi+1;old=-1;continue}
+   if(code===eoi)break;
+   if(old===-1){idx[op++]=code;first=code;old=code;continue}
+   const inC=code;let top=0;if(code>=next){st[top++]=first;code=old}
+   while(code>=clear){st[top++]=suf[code];code=pre[code]}
+   first=code;st[top++]=first;
+   if(next<4096){pre[next]=old;suf[next]=first;next++;if((next&mask)===0&&next<4096){size++;mask=(1<<size)-1}}
+   old=inC;while(top>0&&op<n)idx[op++]=st[--top]}
+  let rows=null;if(pk&64){rows=[];for(const[s0,st0]of[[0,8],[4,8],[2,4],[1,2]])for(let r=s0;r<h;r+=st0)rows.push(r)}
+  const px=new Uint8ClampedArray(n*4);
+  for(let i=0;i<n;i++){const c=idx[i];if(c===g.tr||!ct)continue;const r=rows?rows[Math.floor(i/w)]:Math.floor(i/w),q=(r*w+i%w)*4;px[q]=ct[c*3];px[q+1]=ct[c*3+1];px[q+2]=ct[c*3+2];px[q+3]=255}
+  frames.push({x,y,w,h,px,d:g.d,disp:g.disp});g={d:100,disp:0,tr:-1}}
+ return{w:W,h:H,frames}}
+function gifBytes(src){const m=/^data:image\/gif;base64,(.*)$/.exec(src);if(!m)return null;const b=atob(m[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function gifCanvas(gf){
+ const cv=document.createElement('canvas');cv.width=gf.w;cv.height=gf.h;cv.className='cimg';cv.setAttribute('role','presentation');
+ const x=cv.getContext('2d'),tmp=document.createElement('canvas'),tx=tmp.getContext('2d');
+ let i=0,t=0,raf=0,prev=null,snap=null,run=true,last=0;
+ const draw=()=>{const f=gf.frames[i];
+  if(prev){if(prev.disp===2)x.clearRect(prev.x,prev.y,prev.w,prev.h);else if(prev.disp===3&&snap)x.putImageData(snap,0,0)}
+  if(f.disp===3)snap=x.getImageData(0,0,gf.w,gf.h);
+  tmp.width=f.w;tmp.height=f.h;tx.putImageData(new ImageData(f.px,f.w,f.h),0,0);x.drawImage(tmp,f.x,f.y);prev=f};
+ const step=ts=>{raf=0;if(!run)return;if(!last)last=ts;
+  if(ts-last>=gf.frames[i].d){last=ts-((ts-last)%gf.frames[i].d||0);i=(i+1)%gf.frames.length;if(i===0){prev=null;x.clearRect(0,0,gf.w,gf.h)}draw()}
+  raf=requestAnimationFrame(step)};
+ draw();
+ cv._play=()=>{if(run&&raf)return;run=true;last=0;if(!raf)raf=requestAnimationFrame(step)};
+ cv._stop=()=>{run=false;if(raf)cancelAnimationFrame(raf);raf=0};
+ let vis=true;const sync=()=>{(vis&&!document.hidden)?cv._play():cv._pause()};cv._pause=()=>{run=false;if(raf)cancelAnimationFrame(raf);raf=0};
+ if('IntersectionObserver' in window){const io=new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;sync()});io.observe(cv);cv._io=io}
+ document.addEventListener('visibilitychange',cv._vc=sync);
+ const stop=cv._stop;cv._stop=()=>{stop();cv._io&&cv._io.disconnect();document.removeEventListener('visibilitychange',cv._vc)};
+ cv._play();return cv}
+/* swap the still <img> for the canvas player; returns true when it swapped */
+function gifFallback(im){const u=gifBytes(im.src);if(!u)return false;let gf;try{gf=gifParse(u)}catch(e){return false}
+ if(gf.frames.length<2||gf.frames.reduce((a,f)=>a+f.w*f.h*4,0)>64e6)return false;
+ if(!im.isConnected)return false;const cv=gifCanvas(gf);im.replaceWith(cv);return true}
+function gifGuard(im){if(!/^data:image\/gif/.test(im.src))return;
+ const go=()=>setTimeout(()=>{if(im.isConnected)gifFallback(im)},0);/* after first paint, so the still frame shows instantly and the player takes over */
+ im.complete&&im.naturalWidth?go():im.addEventListener('load',go,{once:true})}
 let ENG=loadENG();
 const engSave=()=>{try{localStorage.setItem(EKEY,JSON.stringify(ENG))}catch(e){}};
 const fmtN=n=>{try{return new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(n)}catch(e){return String(n)}};
@@ -1014,8 +1104,8 @@ function renderHead(){
  const bio=$('#bio');bio.hidden=!d.bio;bio.textContent=d.bio;
  const lc=$('#loc');lc.hidden=!d.location||(!owner&&!SET.location);lc.querySelector('span').textContent=d.location;
  const cv=$('.cover'),ck=d.cover?'i'+d.cover.length+d.cover.slice(-24):'';
- if(cv.dataset.k!==ck){cv.dataset.k=ck;cv.querySelector('.cimg')?.remove();cv.classList.toggle('has-img',!!d.cover);cv.setAttribute('aria-label',d.cover?'Cover image':'Cover pattern');
-  if(d.cover){const im=new Image();im.className='cimg';im.alt='';im.draggable=false;im.src=d.cover;cv.prepend(im)}}
+ if(cv.dataset.k!==ck){cv.dataset.k=ck;{const o=cv.querySelector('.cimg');o&&o._stop&&o._stop();o&&o.remove()}cv.classList.toggle('has-img',!!d.cover);cv.setAttribute('aria-label',d.cover?'Cover image':'Cover pattern');
+  if(d.cover){const im=new Image();im.className='cimg';im.alt='';im.draggable=false;im.src=d.cover;cv.prepend(im);gifGuard(im)}}
  renderEng();noteRender();
  }
 function renderEng(){const el=$('#eng'),mode=owner?'o':'v';
@@ -2713,21 +2803,21 @@ const dnLayer=document.createElement('div');dnLayer.className='dnl';dnLayer.setA
 const dnVisible=()=>SET.notes&&SET.notesShow?NS.all().filter(n=>!n.hidden&&n.status==='ok'):[];
 const dnRand=(a,b)=>a+Math.random()*(b-a);
 function dnPrune(vis){const ids=new Set(vis.map(n=>n.id));[...dnLayer.children].forEach(e=>{if(!ids.has(e.dataset.id)){e._a&&e._a.cancel();e.remove()}})}
-function dnMake(n){const e=document.createElement('div');e.className='dnb';e.dataset.id=n.id;e.textContent=n.text;return e}
+/* each note rides in a lane wrapper that is exactly as wide as the layer, so translateX(%) is a percentage of the layer: it needs no container units (older iOS Safari ignores those inside Web Animations) and re-resolves on resize or rotation */
+function dnMake(n){const l=document.createElement('div');l.className='dnw';l.dataset.id=n.id;const e=document.createElement('div');e.className='dnb';e.textContent=n.text;l.appendChild(e);return l}
 function dnTick(){clearTimeout(DN.timer);const vis=dnVisible();dnPrune(vis);[...dnLayer.children].forEach(e=>{if(e._a&&e._a.playState==='idle')e.remove()});
  if(!vis.length||document.hidden||$('.col').hidden){DN.timer=setTimeout(dnTick,1500);return}
  const pick=()=>{let n=null;while(DN.queue.length&&!n)n=vis.find(x=>x.id===DN.queue.shift());
   while(!n){if(!DN.bag.length)DN.bag=vis.map(x=>x.id).sort(()=>Math.random()-.5);const id=DN.bag.pop();n=vis.find(x=>x.id===id);if(!n&&!DN.bag.length)break}return n};
- if(DN.reduce.matches){const n=pick();if(n){dnLayer.textContent='';const e=dnMake(n);e.classList.add('still');e.style.top='38px';dnLayer.appendChild(e)}DN.timer=setTimeout(dnTick,6500);return}
  const now=Date.now(),lane=DN.lanes.filter(l=>l.u<=now).sort(()=>Math.random()-.5)[0];
- if(!lane||dnLayer.children.length>=2){DN.timer=setTimeout(dnTick,1200);return}
+ const calm=DN.reduce.matches,SP=calm?DN.SPEED*.6:DN.SPEED;/* Reduce Motion: same gentle drift, just slower and one note at a time, never frozen in place */
+ if(!lane||dnLayer.children.length>=(calm?1:2)){DN.timer=setTimeout(dnTick,1200);return}
  const n=pick();if(!n){DN.timer=setTimeout(dnTick,1500);return}
  if([...dnLayer.children].some(e=>e.dataset.id===n.id)){DN.timer=setTimeout(dnTick,900);return}
- const W=dnLayer.clientWidth;if(!W){DN.timer=setTimeout(dnTick,1000);return}const e=dnMake(n);dnLayer.appendChild(e);const w=e.offsetWidth,h=e.offsetHeight;
- e.style.top=Math.max(0,lane.t+Math.random()*Math.max(0,DN.H-h))+'px';
- const dur=(W+w)/DN.SPEED*1000;lane.u=now+(w+190)/DN.SPEED*1000;
- /* travel is expressed in container units (100cqw = the layer's current width, -100% = the note's own width), so the path re-resolves on every resize or rotation and a note can never be stranded outside the layer */
- e._a=e.animate([{transform:'translate3d(100cqw,0,0)',opacity:0,offset:0},{opacity:.82,offset:.14},{opacity:.82,offset:.86},{transform:'translate3d(-100%,0,0)',opacity:0,offset:1}],{duration:dur,easing:'linear'});
+ const W=dnLayer.clientWidth;if(!W){DN.timer=setTimeout(dnTick,1000);return}const e=dnMake(n);dnLayer.appendChild(e);const nb=e.firstChild,w=nb.offsetWidth,h=nb.offsetHeight;
+ e.style.top=Math.max(0,lane.t+Math.random()*Math.max(0,DN.H-h))+'px';e.style.height=h+'px';
+ const dur=(W+w)/SP*1000;lane.u=now+(w+190)/SP*1000;
+ e._a=e.animate([{transform:'translate3d(100%,0,0)',opacity:0,offset:0},{opacity:.82,offset:.14},{opacity:.82,offset:.86},{transform:`translate3d(${-(w/W*100).toFixed(3)}%,0,0)`,opacity:0,offset:1}],{duration:dur,easing:'linear'});
  e._a.onfinish=e._a.oncancel=()=>e.remove();
  if(!DN.on)e._a.pause();
  DN.timer=setTimeout(dnTick,dnRand(6500,10500))}
