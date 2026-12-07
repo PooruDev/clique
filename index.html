@@ -29,7 +29,7 @@ button{font-family:inherit;color:inherit}
 .menu.on{display:block;animation:pop .2s ease}
 .menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:12px;font-weight:600;font-size:.9rem;cursor:pointer;white-space:nowrap}
 .menu button svg{flex:none;width:18px;height:18px}
-.rpt-r{margin-top:6px;text-align:left}.rpt-r textarea{width:100%;min-height:84px;border:1.5px solid var(--line);background:var(--soft);border-radius:14px;padding:11px 13px;font:inherit;font-size:.95rem;color:var(--ink);resize:vertical}.dnl{position:absolute;left:0;right:0;top:0;height:104px;overflow:hidden;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.rpt-r{margin-top:6px;text-align:left}.rpt-r textarea{width:100%;min-height:84px;border:1.5px solid var(--line);background:var(--soft);border-radius:14px;padding:11px 13px;font:inherit;font-size:.95rem;color:var(--ink);resize:vertical}.dnl{position:absolute;left:0;right:0;top:0;height:104px;overflow:hidden;container-type:inline-size;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .dnb{position:absolute;left:0;top:0;width:max-content;max-width:min(168px,50%);padding:3px 9px;border-radius:12px;background:rgba(34,34,36,.56);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:rgba(246,246,246,.92);border:1px solid rgba(255,255,255,.16);font-size:.68rem;font-weight:500;line-height:1.3;letter-spacing:.005em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;will-change:transform,opacity;opacity:.82}
 .dnb.still{left:50%;transform:translateX(-50%);max-width:min(220px,70%);text-align:center}
 .dn-sec{grid-column:1/-1}
@@ -171,7 +171,7 @@ h1{font-size:1.75rem;margin:0;letter-spacing:-.035em;line-height:1.1;font-weight
 /* display modes: each has its own container and positioning; they share only the card */
 .wbody-in{animation:wmode .25s ease}@keyframes wmode{from{opacity:0}}
 /* SWIPE: one centered card, the edges of its neighbors peeking in, moved horizontally by JS. No indicators or arrows. */
-.wsw{--sw:min(400px,100% - 56px);overflow:hidden;overflow:clip;margin:0 -20px;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
+.wsw{--sw:min(400px,100% - 56px);overflow:hidden;overflow:clip;margin:0 -20px;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain;cursor:grab;user-select:none;-webkit-user-select:none}
 .wsw.drag,.wsw.drag .pc{cursor:grabbing}
 .wsw-track{display:flex;gap:12px;transition:transform .38s cubic-bezier(.25,.8,.25,1)}.wsw.drag .wsw-track{transition:none}
 .wsw-slide{flex:0 0 var(--sw);min-width:0;padding:4px 0 34px}.wsw-slide.s0{margin-left:calc((100% - var(--sw)) / 2)}
@@ -186,10 +186,10 @@ h1{font-size:1.75rem;margin:0;letter-spacing:-.035em;line-height:1.1;font-weight
  .wgrid .pc-val small,.wgrid .pc-br small{font-size:max(8.5px,3.3cqw)}.wgrid .pc-logo:not(.vz){font-size:max(10px,4.3cqw)}}
 @container (min-width:440px){.wgrid-in{gap:12px}}
 /* STACK: all cards share one grid cell in a centered column; --k is the slot (0 = furthest back, top) */
-.stk{container-type:inline-size;width:100%;max-width:400px;margin:0 auto;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stk{container-type:inline-size;width:100%;max-width:400px;margin:0 auto;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none}
 .stk-deck{--pk:max(58px,19cqw);display:grid;padding:4px 0 calc((var(--n) - 1) * var(--pk))}
 .stk .pc,.stk .pc:active{grid-area:1/1;max-width:none;z-index:var(--z);transform:translate(var(--dx,0px),calc(var(--k) * var(--pk)));scroll-margin:90px 0 16px}
-.stk .pc{transition:transform .4s cubic-bezier(.25,.8,.25,1),filter .25s;box-shadow:0 -8px 18px -10px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.08)}
+.stk .pc{transition:transform .4s cubic-bezier(.25,.8,.25,1),filter .25s,z-index 0s .16s;box-shadow:0 -8px 18px -10px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.08)}
 .stk .pc.front{box-shadow:0 -12px 24px -10px rgba(0,0,0,.75),0 18px 34px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1.5px rgba(255,255,255,.3)}
 .stk.drag .pc{transition:none}
 .stk .pc-tag{display:block}.stk .pc.front .pc-tag{display:none}
@@ -753,6 +753,7 @@ button.ei.on{background:var(--ink);color:var(--inv);border-color:var(--ink)}
 .it.nt,.ctl.nt,.it.lift,.slot.nt{transition:none}
 .ctl{--eo:5px;--ei:14px}
 @media(pointer:coarse){.ctl{--eo:8px}}
+@media(pointer:coarse){.lay button,.aib{position:relative}.lay button::after{content:'';position:absolute;inset:-7px -2px}.aib::after{content:'';position:absolute;inset:-4px -3px}}
 .ctl .hd i{display:none}
 .ctl .hd{position:absolute;display:block;touch-action:none;z-index:3;margin:0;padding:0;background:none;border:0}
 .ctl .hd.h{left:0;right:0;width:auto;height:calc(var(--eo) + var(--ei))}
@@ -991,7 +992,7 @@ function renderHead(){
  const lc=$('#loc');lc.hidden=!d.location||(!owner&&!SET.location);lc.querySelector('span').textContent=d.location;
  const cv=$('.cover'),ck=d.cover?'i'+d.cover.length+d.cover.slice(-24):'';
  if(cv.dataset.k!==ck){cv.dataset.k=ck;cv.querySelector('.cimg')?.remove();cv.classList.toggle('has-img',!!d.cover);cv.setAttribute('aria-label',d.cover?'Cover image':'Cover pattern');
-  if(d.cover){const im=new Image();im.className='cimg';im.alt='';im.decoding='async';im.draggable=false;im.src=d.cover;cv.prepend(im)}}
+  if(d.cover){const im=new Image();im.className='cimg';im.alt='';im.draggable=false;im.src=d.cover;cv.prepend(im)}}
  renderEng();noteRender();
  }
 function renderEng(){const el=$('#eng'),mode=owner?'o':'v';
@@ -1084,10 +1085,13 @@ function pfSave(){if(!owner||!PD)return;const d=pfClean(PD);let bad=null;
  try{localStorage.setItem(PKEY,JSON.stringify(d))}catch(e){toast('Could not save. Storage is full or blocked. Try a smaller image.');return}
  PF=d;P.username=d.username;URL_='clique.com/@'+d.username;closePF();renderHead();engVis();toast('Profile updated')}
 /* images are downscaled and re-encoded in the browser so they fit in localStorage; aspect ratio is kept (avatars are center-cropped square) */
+function keepAnimated(file,cb){if(file.size>3*1024*1024){toast('That animated image is over 3 MB. Choose a smaller one so it can be saved.');return}
+ const g=new FileReader();g.onerror=()=>toast('That file could not be read');g.onload=()=>{isImg(g.result)?cb(g.result):toast('That file could not be read as an image')};g.readAsDataURL(file)}
 function pfImg(file,kind,cb){if(!file)return;if(!/^image\//.test(file.type)){toast('Please choose an image file');return}if(file.size>12*1024*1024){toast('That image is over 12 MB. Choose a smaller one.');return}
- if(kind==='cover'&&file.type==='image/gif'){ /* GIF banners are kept as-is: re-encoding through a canvas would flatten the animation */
-  if(file.size>3*1024*1024){toast('That GIF is over 3 MB. Choose a smaller one so it can be saved.');return}
-  const g=new FileReader();g.onerror=()=>toast('That file could not be read');g.onload=()=>{isImg(g.result)?cb(g.result):toast('That file could not be read as an image')};g.readAsDataURL(file);return}
+ /* Animated covers (GIF, animated WebP, APNG) are stored byte-for-byte. Drawing them through a canvas keeps only the first frame, which is what turns an animated banner into a still one. */
+ if(kind==='cover'&&file.type==='image/gif'){keepAnimated(file,cb);return}
+ if(kind==='cover'&&(file.type==='image/webp'||file.type==='image/png')&&!file._sk){const h=new FileReader();h.onerror=()=>toast('That file could not be read');
+  h.onload=()=>{const t=String.fromCharCode.apply(null,new Uint8Array(h.result,0,Math.min(h.result.byteLength,65536)));file._sk=1;(file.type==='image/webp'?t.includes('ANIM'):t.includes('acTL'))?keepAnimated(file,cb):pfImg(file,kind,cb)};h.readAsArrayBuffer(file);return}
  const r=new FileReader();r.onerror=()=>toast('That file could not be read');
  r.onload=()=>{const im=new Image();im.onerror=()=>toast('That file could not be read as an image');
   im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;if(!W||!H){toast('That file could not be read as an image');return}const c=document.createElement('canvas'),x=c.getContext('2d');
@@ -1374,22 +1378,34 @@ function wireDeck(el,mode,ms){const root=el.querySelector(mode==='stack'?'.stk':
  el.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(e.altKey||!d||!e.target.closest('.wsw,.stk'))return;e.preventDefault();const onCard=e.target.matches('.pc');go(i+d);if(onCard)cards[i].focus({preventScroll:true})};
  let g=null,dragged=false;
  const moving=()=>stack?cards[i]:track;
- root.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||n<2)return;dragged=false;g={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,dx:0}});
+ /* Gesture model. The browser owns vertical scrolling (touch-action:pan-y). A touch that starts out mostly horizontal is claimed:
+    the touchmove below cancels it so the page cannot scroll sideways or drift vertically mid-swipe, while pointer events drive the card.
+    Release decides by distance OR speed (recent velocity), so a slow, short, deliberate swipe still works. */
+ const vel=()=>{const s=g&&g.s;if(!s||s.length<2)return 0;const a=s[0],z=s[s.length-1],dt=z[0]-a[0];return dt>0?(z[1]-a[1])/dt:0};
+ root.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||n<2)return;dragged=false;g={id:e.pointerId,x:e.clientX,y:e.clientY,s:[[e.timeStamp,e.clientX]],dx:0}});
  root.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;if(root.closest('.wro')){g=null;return}if(e.pointerType==='mouse'&&!e.buttons){end(e,true);return}
   const dx=e.clientX-g.x,dy=e.clientY-g.y;
-  if(!dragged){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;dragged=true;root.classList.add('drag');try{root.setPointerCapture(g.id)}catch(_){}}
-  g.dx=dx;
+  if(!dragged){if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy)*.9)return;dragged=true;root.classList.add('drag');try{root.setPointerCapture(g.id)}catch(_){}}
+  g.dx=dx;g.s.push([e.timeStamp,e.clientX]);while(g.s.length>2&&e.timeStamp-g.s[0][0]>110)g.s.shift();
   if(stack)moving().style.setProperty('--dx',dx*.5+'px');
   else{const edge=(i===0&&dx>0)||(i===n-1&&dx<0);track.style.transform=`translateX(${shift(edge?dx*.25:dx)})`}});
- function end(e,cancel){if(!g||e.pointerId!==g.id)return;const {dx,t}=g;g=null;if(!dragged)return;
+ function end(e,cancel){if(!g||e.pointerId!==g.id)return;const dx=g.dx,v=vel();g=null;if(!dragged)return;
   root.classList.remove('drag');if(stack)moving().style.removeProperty('--dx');
-  const far=Math.abs(dx)>Math.min(80,root.offsetWidth*.18),flick=Math.abs(dx)>24&&e.timeStamp-t<250;
-  go(!cancel&&(far||flick)?i+(dx<0?1:-1):i)}
+  setTimeout(()=>{dragged=false},60); /* swallow the click that follows a drag, but never the next real tap */
+  const fast=Math.abs(v)>.3&&Math.abs(dx)>10,need=Math.max(26,Math.min(40,root.offsetWidth*.1)),dir=fast?-Math.sign(v):-Math.sign(dx);
+  go(!cancel&&(fast||Math.abs(dx)>=need)?i+dir:i)}
  root.addEventListener('pointerup',e=>end(e,false));root.addEventListener('pointercancel',e=>end(e,true));
- /* a drag must not also count as a tap on the card */
- root.addEventListener('click',e=>{if(dragged&&e.detail){e.stopPropagation();e.preventDefault()}dragged=false},true);
+ root.addEventListener('click',e=>{if(dragged&&e.detail){e.stopPropagation();e.preventDefault()}},true);
  root.addEventListener('dragstart',e=>e.preventDefault());
- if(!stack){let acc=0,lock=0;root.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();
+ /* claim horizontal touches so the page does not scroll with the swipe (also covers browsers that only partly honour touch-action) */
+ let tx=0,ty=0,tl=0;
+ root.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tl=0},{passive:true});
+ root.addEventListener('touchmove',e=>{if(n<2||e.touches.length>1)return;const t=e.touches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(!tl){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;tl=Math.abs(dx)>Math.abs(dy)*.9?1:-1}
+  if(tl===1&&e.cancelable)e.preventDefault()},{passive:false});
+ /* trackpad / shift+wheel: once a gesture is horizontal, swallow its vertical noise too so the page does not twitch */
+ {let acc=0,lock=0,hz=false,idle=0;root.addEventListener('wheel',e=>{const hor=Math.abs(e.deltaX)>Math.abs(e.deltaY);if(!hz&&!hor)return;if(hor)hz=true;e.preventDefault();
+   clearTimeout(idle);idle=setTimeout(()=>{hz=false;acc=0},160);
    const now=e.timeStamp;if(now<lock){lock=Math.max(lock,now+120);return}acc+=e.deltaX;if(Math.abs(acc)>40){go(i+Math.sign(acc));acc=0;lock=now+400}},{passive:false})}
  place()}
 
@@ -1398,7 +1414,7 @@ function wireDeck(el,mode,ms){const root=el.querySelector(mode==='stack'?'.stk':
 function wireReorder(root,mode,ms){
  const stack=mode==='stack',car=mode==='carousel',n=ms.length;if(n<2)return;
  const host=root.querySelector(stack?'.stk-deck':car?'.wsw-track':'.wgrid-in'),cards=[...root.querySelectorAll('.pc')],ids=ms.map(m=>m.id),R=e=>e.getBoundingClientRect();
- let S=null,block=0;
+ let S=null,block=0,bypass=false;
  const slotCss=(s,p)=>stack?`translateY(${s.slots[p].t-s.slots[0].t}px)`:car?`translate(${s.slots[p].l}px,${s.slots[p].t}px)`:`translate(${s.slots[p].l-s.hl}px,${s.slots[p].t-s.ht}px)`;
  function arm(){const s=S;if(!s||s.armed)return;s.armed=true;root.classList.add('wro');try{root.setPointerCapture(s.pid)}catch(_){}
   if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}
@@ -1429,9 +1445,9 @@ function wireReorder(root,mode,ms){
   else if(id!==s.id){const a=s.slots[s.o[id]],b=s.slots[p];c.style.transform=a.l===b.l&&a.t===b.t?'':`translate(${b.l-a.l}px,${b.t-a.t}px)`}});
   s.ind.style.transform=slotCss(s,s.cur);if(stack)s.ind.style.zIndex=s.cur+1}
  function drop(cancel){const s=S;if(!s)return;S=null;clearTimeout(s.tm);if(!s.armed)return;cancelAnimationFrame(s.raf);try{root.releasePointerCapture(s.pid)}catch(_){}
-  block=performance.now()+450;const changed=!cancel&&s.cur!==s.from,fin=()=>{s.ind.remove();root.classList.remove('wro')};
+  block=performance.now()+450;const changed=!cancel&&s.cur!==s.from,fin=()=>{s.ind.remove();root.classList.remove('wro')},tap=!cancel&&!changed&&Math.hypot(s.x-s.xs,s.y-s.ys)<6; /* held but never dragged: that was a slow tap, so open the card */
   s.card.classList.remove('lift');
-  if(!changed){cards.forEach(c=>{c.style.transform='';if(stack){const p=s.o[c.dataset.card];c.style.setProperty('--k',p);c.style.setProperty('--z',p+1);c.classList.toggle('front',p===n-1)}});setTimeout(fin,360);return}
+  if(!changed){cards.forEach(c=>{c.style.transform='';if(stack){const p=s.o[c.dataset.card];c.style.setProperty('--k',p);c.style.setProperty('--z',p+1);c.classList.toggle('front',p===n-1)}});setTimeout(fin,360);if(tap){bypass=true;try{s.card.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}))}finally{bypass=false}}return}
   if(stack){s.card.style.transform='';s.card.style.setProperty('--k',s.cur);s.card.style.setProperty('--z',s.cur+1)}
   else{const a=s.slots[s.from],b=s.slots[s.cur];s.card.style.transform=`translate(${b.l-a.l}px,${b.t-a.t}px)`}
   setTimeout(()=>{fin();
@@ -1450,12 +1466,24 @@ function wireReorder(root,mode,ms){
  root.addEventListener('contextmenu',e=>{if(S)e.preventDefault()});
  root.addEventListener('dragstart',e=>e.preventDefault());
  /* a drag (or a long press) must never also open the card */
- root.addEventListener('click',e=>{if(performance.now()<block){e.preventDefault();e.stopPropagation()}},true);
+ root.addEventListener('click',e=>{if(!bypass&&performance.now()<block){e.preventDefault();e.stopPropagation()}},true);
  /* keyboard: Alt + arrow keys move the focused card */
  root.addEventListener('keydown',e=>{if(!e.altKey)return;const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key],c=e.target.closest&&e.target.closest('.pc');if(!d||!c)return;e.preventDefault();e.stopPropagation();
   const id=c.dataset.card,i=ids.indexOf(id),j=i+d;if(j<0||j>=n)return;const L=ids.slice();L.splice(j,0,L.splice(i,1)[0]);
   const by={};WL.methods.forEach(m=>by[m.id]=m);WL.methods=L.map(x=>by[x]);wsave();if(car)WCUR=id;renderWalletQuiet();
   const f=$(`#wallet [data-card="${id}"]`);if(f)f.focus({preventScroll:true});toast('Moved to position '+(j+1))})}
+/* Layout switches re-render the wallet, so the old cards are gone. FLIP keeps them continuous: measure each card before, re-render, then animate it
+   from where it was to where it now is. transform with composite:'add' stacks on top of the card's own transform (the stack's translateY) instead of replacing it. */
+const REDUCE_MOTION=matchMedia('(prefers-reduced-motion: reduce)');
+function cardRects(){const m=new Map();$$('#wallet .pc').forEach(c=>{const r=c.getBoundingClientRect();if(r.width&&c.dataset.card)m.set(c.dataset.card,r)});return m}
+function flipCards(before){if(!before||!before.size||REDUCE_MOTION.matches||!Element.prototype.animate)return;
+ $$('#wallet .pc').forEach(c=>{const o=before.get(c.dataset.card);if(!o)return;const r=c.getBoundingClientRect();if(!r.width)return;
+  const dx=o.left-r.left,dy=o.top-r.top,sx=o.width/r.width,sy=o.height/r.height;
+  if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(sx-1)<.01)return;
+  if(Math.abs(dx)>innerWidth*1.5||Math.abs(dy)>innerHeight*1.5)return; /* far off-screen cards just appear */
+  c.style.transformOrigin='0 0';
+  const a=c.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transform:'translate(0px,0px) scale(1,1)'}],{duration:380,easing:'cubic-bezier(.25,.8,.25,1)',composite:'add'});
+  a.onfinish=a.oncancel=()=>{c.style.transformOrigin=''}})}
 const WDOTS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
 function renderWallet(){const el=$('#wallet');if(!el)return;closeWM();const ms=orderedFor(owner),L=WL.layout;
  const n=WL.methods.length,hd=`<div class="whd"><span class="wc">${owner?(n?n+' method'+(n>1?'s':''):'No payment methods yet'):(ms.length?'Choose how to pay':'')}</span>${owner?`<div class="whr"><div class="lay" role="group" aria-label="Wallet layout">${LAYOUTS.map(l=>`<button data-w="layout" data-v="${l[0]}" class="${L===l[0]?'on':''}" aria-pressed="${L===l[0]}">${l[1]}</button>`).join('')}</div><button class="whmore" type="button" data-w="wmenu" aria-label="Wallet options" aria-haspopup="menu" aria-expanded="false">${WDOTS}</button></div>`:''}</div>`;
@@ -1759,7 +1787,7 @@ document.addEventListener('click',e=>{
  if(a==='x'){wclose();return}
  if(a==='back'){const t=BACK[WS.view]&&BACK[WS.view]();if(t)wgo(t,-1);else wclose();return}
  if(a==='add'||a==='add0'){WS.opener=b;WS.from='card';WS.flow='add';WS.cat=null;WS.pick=null;WS.draft=null;WS.draftKey=null;wgo('pick');return}
- if(a==='layout'){WL.layout=b.dataset.v;wsave();$$('[data-w=layout]').forEach(x=>{const on=x.dataset.v===WL.layout;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});renderWalletQuiet();$('#wallet .wmode')?.classList.add('wbody-in');
+ if(a==='layout'){if(WL.layout===b.dataset.v)return;const before=cardRects();WL.layout=b.dataset.v;wsave();$$('[data-w=layout]').forEach(x=>{const on=x.dataset.v===WL.layout;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});renderWalletQuiet();flipCards(before);
   if(b.closest('#wallet'))$(`#wallet [data-w=layout][data-v="${WL.layout}"]`)?.focus({preventScroll:true});return}
  if(a==='cat'){WS.cat=b.dataset.v;b.classList.add('sel');setTimeout(()=>{if(WS.view==='pick')wgo('plist')},110);return}
  if(a==='prov'){const v=b.dataset.v,key=v+'|'+WS.cat;b.classList.add('sel');setTimeout(()=>{if(WS.view!=='plist')return;if(!WS.draft||WS.draftKey!==key){WS.draft=newDraft(v);WS.draftKey=key}WS.flow='add';wgo('form')},110);return} /* Back then the same provider again keeps what was typed */
@@ -2657,13 +2685,13 @@ const NS={k:'clique.notes.v1',items:null,subs:[],
  removeMany(ids){const S=new Set(ids);this.items=this.load().filter(x=>!S.has(x.id));this.save()},
  restore(r){this.load().splice(Math.min(r.i,this.items.length),0,r.it);this.save()}};
 /* display */
-const DN={lanes:[{t:8,u:0},{t:56,u:0}],H:36,SPEED:24,timer:0,bag:[],queue:[],reduce:matchMedia('(prefers-reduced-motion: reduce)')};
+const DN={on:true,lanes:[{t:8,u:0},{t:56,u:0}],H:36,SPEED:24,timer:0,bag:[],queue:[],reduce:matchMedia('(prefers-reduced-motion: reduce)')};
 const dnLayer=document.createElement('div');dnLayer.className='dnl';dnLayer.setAttribute('aria-hidden','true');$('.cover').after(dnLayer);
 const dnVisible=()=>SET.notes&&SET.notesShow?NS.all().filter(n=>!n.hidden&&n.status==='ok'):[];
 const dnRand=(a,b)=>a+Math.random()*(b-a);
 function dnPrune(vis){const ids=new Set(vis.map(n=>n.id));[...dnLayer.children].forEach(e=>{if(!ids.has(e.dataset.id)){e._a&&e._a.cancel();e.remove()}})}
 function dnMake(n){const e=document.createElement('div');e.className='dnb';e.dataset.id=n.id;e.textContent=n.text;return e}
-function dnTick(){clearTimeout(DN.timer);const vis=dnVisible();dnPrune(vis);
+function dnTick(){clearTimeout(DN.timer);const vis=dnVisible();dnPrune(vis);[...dnLayer.children].forEach(e=>{if(e._a&&e._a.playState==='idle')e.remove()});
  if(!vis.length||document.hidden||$('.col').hidden){DN.timer=setTimeout(dnTick,1500);return}
  const pick=()=>{let n=null;while(DN.queue.length&&!n)n=vis.find(x=>x.id===DN.queue.shift());
   while(!n){if(!DN.bag.length)DN.bag=vis.map(x=>x.id).sort(()=>Math.random()-.5);const id=DN.bag.pop();n=vis.find(x=>x.id===id);if(!n&&!DN.bag.length)break}return n};
@@ -2672,15 +2700,18 @@ function dnTick(){clearTimeout(DN.timer);const vis=dnVisible();dnPrune(vis);
  if(!lane||dnLayer.children.length>=2){DN.timer=setTimeout(dnTick,1200);return}
  const n=pick();if(!n){DN.timer=setTimeout(dnTick,1500);return}
  if([...dnLayer.children].some(e=>e.dataset.id===n.id)){DN.timer=setTimeout(dnTick,900);return}
- const W=dnLayer.clientWidth,e=dnMake(n);dnLayer.appendChild(e);const w=e.offsetWidth,h=e.offsetHeight;
+ const W=dnLayer.clientWidth;if(!W){DN.timer=setTimeout(dnTick,1000);return}const e=dnMake(n);dnLayer.appendChild(e);const w=e.offsetWidth,h=e.offsetHeight;
  e.style.top=Math.max(0,lane.t+Math.random()*Math.max(0,DN.H-h))+'px';
  const dur=(W+w)/DN.SPEED*1000;lane.u=now+(w+190)/DN.SPEED*1000;
- e._a=e.animate([{transform:`translate3d(${W}px,0,0)`,opacity:0,offset:0},{opacity:.82,offset:.14},{opacity:.82,offset:.86},{transform:`translate3d(${-w}px,0,0)`,opacity:0,offset:1}],{duration:dur,easing:'linear'});
- e._a.onfinish=()=>e.remove();
+ /* travel is expressed in container units (100cqw = the layer's current width, -100% = the note's own width), so the path re-resolves on every resize or rotation and a note can never be stranded outside the layer */
+ e._a=e.animate([{transform:'translate3d(100cqw,0,0)',opacity:0,offset:0},{opacity:.82,offset:.14},{opacity:.82,offset:.86},{transform:'translate3d(-100%,0,0)',opacity:0,offset:1}],{duration:dur,easing:'linear'});
+ e._a.onfinish=e._a.oncancel=()=>e.remove();
+ if(!DN.on)e._a.pause();
  DN.timer=setTimeout(dnTick,dnRand(6500,10500))}
 function dnRefresh(){dnLayer.textContent='';DN.bag=[];DN.lanes.forEach(l=>l.u=0);clearTimeout(DN.timer);DN.timer=setTimeout(dnTick,400)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dnRefresh()});
 DN.reduce.addEventListener&&DN.reduce.addEventListener('change',dnRefresh);
+if('IntersectionObserver' in window)new IntersectionObserver(en=>{DN.on=en[en.length-1].isIntersecting;[...dnLayer.children].forEach(e=>{if(!e._a)return;DN.on?e._a.play():e._a.pause()});if(DN.on)dnRefresh()}).observe($('.cover'));
 addEventListener('storage',e=>{if(e.key===NS.k){NS.items=null;dnRefresh();if(PS.open)dnList()}});
 /* composer: heading, text area, counter, Send. On success it simply closes. */
 function openDN(){
