@@ -483,7 +483,8 @@ h1{font-size:1.75rem;margin:0;letter-spacing:-.035em;line-height:1.1;font-weight
 .tpv-on .ebar{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.tgt{scroll-behavior:auto}.tgc .tmini,.tmini,.tmini>*{transition:none}}
 .foot{text-align:center;color:var(--mid);font-size:.78rem;font-weight:700;letter-spacing:.14em;padding-bottom:30px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Reduce Motion: pause page animations, but never the loading screen (#cq-load) - it has its own gentler variant (see the cq-css block) */
+@media(prefers-reduced-motion:reduce){*:not(#cq-load):not(#cq-load *){animation:none!important;transition:none!important}}
 
 /* add payment method: three text-only steps */
 .cats .pk.ct{min-height:60px;padding:0 18px;margin-bottom:10px;border-radius:18px}.cats .pk.ct b{font-size:1rem;font-weight:700}
@@ -1134,7 +1135,22 @@ html:not(.cq-loading) .cq-stage{opacity:0;transform:scale(1.05) translateY(-6px)
 @keyframes cqWave{0%,100%{opacity:.25}35%{opacity:1}}
 @keyframes cqShadow{from{transform:scaleX(.92);opacity:.5}to{transform:scaleX(1.05);opacity:.75}}
 @keyframes cqScan{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
-@media(prefers-reduced-motion:reduce){.cq-bar::after{display:none}}
+/* Reduce Motion (set automatically from the device, no toggle): the card stays visible and alive, but the large 3D tilt, travelling sheen and rise-in are swapped for slow, small fades and a barely-there drift. Same timing structure and colours. */
+@media(prefers-reduced-motion:reduce){
+#cq-load.go .cq-card{animation:cqEnterR .95s ease-out backwards}
+#cq-load.go .cq-float{animation:cqFloatR 9s ease-in-out .9s infinite alternate backwards}
+#cq-load.go .cq-card::after{animation:cqSheenR 3.4s ease-in-out 1s infinite backwards}
+#cq-load.go .cq-shadow{animation:cqShadowR 9s ease-in-out .9s infinite alternate backwards}
+.cq-glow{animation-name:cqGlowR}
+.cq-bar::after{animation:cqPulseR 1.8s ease-in-out infinite;transform:none;width:100%}
+html:not(.cq-loading) .cq-stage{transform:none}
+@keyframes cqEnterR{from{opacity:0}}
+@keyframes cqFloatR{from{transform:translateY(calc(var(--u)*2)) rotateX(6deg) rotateY(-4deg)}to{transform:translateY(calc(var(--u)*-2)) rotateX(4deg) rotateY(4deg)}}
+@keyframes cqSheenR{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes cqShadowR{from{opacity:.55}to{opacity:.72}}
+@keyframes cqGlowR{from{opacity:.65}to{opacity:1}}
+@keyframes cqPulseR{0%,100%{opacity:.15}50%{opacity:.8}}
+}
 </style>
 </head>
 <body>
