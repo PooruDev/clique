@@ -1,11 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="cq-loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Paul Calang · CLIQUE</title>
+<script>/* loading screen fail-safe: whatever happens, the profile is shown after 9s */
+setTimeout(function(){var d=document.documentElement;if(d.classList.contains('cq-loading')){d.classList.remove('cq-loading');d.classList.add('cq-done')}},9000)</script>
+<noscript><style>html.cq-loading .col{visibility:visible!important}#cq-load{display:none!important}</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;700&family=Space+Mono:wght@400;700&family=Caveat:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts load without blocking the first paint, so the loading screen can show even on a slow connection -->
+<link data-cq-fonts href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;700&family=Space+Mono:wght@400;700&family=Caveat:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;700&family=Space+Mono:wght@400;700&family=Caveat:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--ink:#111111;--bg:#FFFFFF;--soft:#F2F2F2;--mid:#929292;--line:#e6e6e6;--inv:#FFFFFF;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#F2F2F2;--bg:#111111;--soft:#1c1c1c;--line:#2a2a2a;--inv:#111111;color-scheme:dark}}
@@ -1074,6 +1080,7 @@ a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:act
 #edpage input.ef-big{min-height:48px;font-size:1rem;font-weight:500;letter-spacing:0}
 #edpage textarea{min-height:96px;border-radius:12px}
 #edpage .eyrs{gap:12px}
+.eyl{display:block;margin:0 0 6px;font-size:.76rem;font-weight:600;color:var(--mid)}
 #edpage .ef-vis{margin-top:30px;padding-top:8px;border-top:1px solid var(--line)}
 #edpage .asw{padding:12px 0}
 #edpage .edel{display:block;margin-top:26px;padding:20px 0 0;border-top:1px solid var(--line)}
@@ -1082,8 +1089,99 @@ a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:act
 #edpage .epg-bar{position:sticky;bottom:0;z-index:4;margin-top:auto;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
 #edpage .epg-bar .btn{max-width:560px}
 </style>
+<style id="cq-css">
+/* ---- loading screen (Clique Card) ----
+   Shown while html has .cq-loading. Removing that class fades the screen out and reveals the profile.
+   Base styles are the finished look, so with reduced motion (animation/transition off) everything is simply static. */
+html.cq-loading .col{visibility:hidden}
+#cq-load{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,4.5vh,38px);padding:max(20px,env(safe-area-inset-top,0px)) 20px max(20px,env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--ink);overflow:hidden;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s;overscroll-behavior:contain;touch-action:none;-webkit-user-select:none;user-select:none}
+html.cq-loading #cq-load{opacity:1;visibility:visible;transition:none}
+html.cq-done #cq-load{display:none}
+.cq-glow{position:absolute;left:50%;top:44%;width:min(120vw,820px);aspect-ratio:1;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(146,146,146,.16),rgba(146,146,146,.05) 55%,transparent);animation:cqGlow 5.5s ease-in-out infinite alternate}
+.cq-stage{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;perspective:1100px;transition:opacity .38s ease,transform .5s cubic-bezier(.3,.7,.2,1)}
+#cq-load:not(.go) .cq-stage,#cq-load:not(.go) .cq-meta{opacity:0}
+html:not(.cq-loading) .cq-stage{opacity:0;transform:scale(1.05) translateY(-6px)}
+.cq-float{transform-style:preserve-3d}
+#cq-load.go .cq-float{animation:cqFloat 7s ease-in-out .9s infinite alternate backwards}
+.cq-card{position:relative;width:max(168px,min(78vw,360px,calc((100vh - 230px)*1.586)));width:max(168px,min(78vw,360px,calc((100dvh - 230px)*1.586)));aspect-ratio:1.586;border-radius:clamp(14px,4.6vw,20px);background:linear-gradient(145deg,#2b2b2b 0%,#111 55%,#1c1c1c 100%);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 26px 50px -24px rgba(0,0,0,.55),0 6px 16px -8px rgba(0,0,0,.35);overflow:hidden;color:#f2f2f2}
+#cq-load.go .cq-card{animation:cqEnter .95s cubic-bezier(.2,.8,.2,1) backwards}
+.cq-card::before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(146,146,146,.30) 14px 15px,transparent 15px 38px,rgba(146,146,146,.16) 38px 39px);-webkit-mask-image:radial-gradient(120% 90% at 18% 0%,#000 22%,transparent 72%);mask-image:radial-gradient(120% 90% at 18% 0%,#000 22%,transparent 72%)}
+.cq-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.05) 40%,rgba(255,255,255,.24) 49%,rgba(255,255,255,.05) 58%,transparent 68%)}
+#cq-load.go .cq-card::after{animation:cqSheen 3.4s cubic-bezier(.45,.05,.3,1) 1s infinite backwards}
+.cq-top{position:absolute;left:7%;right:7%;top:9%;display:flex;justify-content:space-between;align-items:flex-start;z-index:1}
+.cq-mk{font-weight:800;font-size:clamp(.8rem,3.6vw,1.05rem);letter-spacing:.2em;line-height:1}
+.cq-nfc{width:clamp(22px,7vw,30px);height:auto;display:block}
+.cq-nfc path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#cq-load.go .cq-nfc path{animation:cqWave 2s ease-in-out infinite backwards}
+#cq-load.go .cq-nfc path:nth-child(2){animation-delay:.18s}
+#cq-load.go .cq-nfc path:nth-child(3){animation-delay:.36s}
+.cq-bt{position:absolute;left:7%;bottom:9%;z-index:1;font-size:.6rem;font-weight:700;letter-spacing:.26em;color:rgba(242,242,242,.5)}
+.cq-shadow{width:68%;height:18px;margin-top:20px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.4),transparent);filter:blur(4px);opacity:.7}
+#cq-load.go .cq-shadow{animation:cqShadow 7s ease-in-out .9s infinite alternate backwards}
+.cq-meta{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;transition:opacity .45s ease .3s}
+.cq-bar{position:relative;width:clamp(96px,28vw,132px);height:2px;border-radius:2px;background:var(--line);overflow:hidden}
+.cq-bar i{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;transform:scaleX(var(--p,.06));transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.cq-bar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(146,146,146,.6),transparent);animation:cqScan 1.5s ease-in-out infinite}
+.cq-msg{margin:0;font-size:.78rem;font-weight:600;letter-spacing:.04em;color:var(--mid);text-align:center}
+@keyframes cqGlow{from{opacity:.55;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+@keyframes cqEnter{from{opacity:0;transform:translateY(26px) scale(.92) rotateX(16deg)}}
+@keyframes cqFloat{from{transform:translateY(5px) rotateX(9deg) rotateY(-15deg) rotateZ(-.6deg)}to{transform:translateY(-7px) rotateX(3deg) rotateY(13deg) rotateZ(.6deg)}}
+@keyframes cqSheen{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+@keyframes cqWave{0%,100%{opacity:.25}35%{opacity:1}}
+@keyframes cqShadow{from{transform:scaleX(.92);opacity:.5}to{transform:scaleX(1.05);opacity:.75}}
+@keyframes cqScan{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.cq-bar::after{display:none}}
+</style>
 </head>
 <body>
+<div id="cq-load">
+  <div class="cq-glow" aria-hidden="true"></div>
+  <div class="cq-stage" aria-hidden="true">
+    <div class="cq-float"><div class="cq-card">
+      <div class="cq-top"><span class="cq-mk">CLIQUE</span><svg class="cq-nfc" viewBox="0 0 24 24"><path d="M8.5 8.5a5 5 0 0 1 0 7"/><path d="M12 6a9 9 0 0 1 0 12"/><path d="M15.5 3.5a13 13 0 0 1 0 17"/></svg></div>
+      <span class="cq-bt">NFC</span>
+    </div></div>
+    <div class="cq-shadow"></div>
+  </div>
+  <div class="cq-meta"><div class="cq-bar" aria-hidden="true"><i></i></div><p class="cq-msg" role="status">Opening profile</p></div>
+</div>
+<script>
+/* Loading screen controller. The profile is revealed as soon as the essentials are ready:
+   fonts (Manrope), the page's own script (profile data renders synchronously), and the profile images in view.
+   Nothing waits longer than its own timeout, and everything is cut off at 6s, so a visitor is never stuck here.
+   Later async data (a backend) can hold the reveal with cliqueBoot.wait(promise); it is still capped at 6s. */
+(function(){
+var d=document.documentElement,el=document.getElementById('cq-load');if(!el)return;
+var MIN=1200,goAt=0; /* MIN: least time (ms) the card is shown once it appears, so the animation is seen even when everything is cached; 0 = reveal the instant it is ready */
+var msg=el.querySelector('.cq-msg'),st={fonts:0,page:0,imgs:0},imgN=0,imgD=0,extras=0,fin=false,p=0;
+var delay=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+function setP(){var f=st.imgs?1:(imgN?imgD/imgN:0),v=.06+.94*(.2*st.fonts+.35*st.page+.45*f);if(extras>0)v=Math.min(v,.95);if(v>p)p=v;el.style.setProperty('--p',p.toFixed(3))}
+function check(){if(st.fonts&&st.page&&st.imgs&&!extras)finish()}
+function finish(){if(fin)return;fin=true;
+ var reveal=function(){if(!d.classList.contains('cq-loading'))return;el.style.setProperty('--p','1');d.classList.remove('cq-loading');setTimeout(function(){d.classList.add('cq-done')},650)};
+ var w=goAt?Math.max(0,goAt+MIN-Date.now()):MIN;
+ setTimeout(function(){requestAnimationFrame(reveal);setTimeout(reveal,120)},w)}
+function fontsP(){return new Promise(function(res){
+ if(!document.fonts||!document.fonts.load)return res();
+ var l=document.querySelector('link[data-cq-fonts]'),go=function(){requestAnimationFrame(function(){Promise.all(['400','600','800'].map(function(w){return document.fonts.load(w+' 1em Manrope')})).then(res,res)})};
+ if(!l||l.sheet)go();else{l.addEventListener('load',go,{once:true});l.addEventListener('error',function(){res()},{once:true})}})}
+var fp=fontsP();
+Promise.race([fp,delay(700)]).then(function(){goAt=Date.now();el.classList.add('go')});   /* the card appears once the brand font is ready (max 0.7s) */
+Promise.race([fp,delay(2500)]).then(function(){st.fonts=1;setP();check()});
+function onDom(){st.page=1;setP();
+ var list=[].slice.call(document.querySelectorAll('.col img')).filter(function(i){return i.loading!=='lazy'&&!(i.closest&&i.closest('.panel:not(.on)'))});
+ imgN=list.length;if(!imgN){st.imgs=1;setP();check();return}
+ list.forEach(function(im){
+  var ready=new Promise(function(r){if(im.complete)return r();im.addEventListener('load',function(){r()},{once:true});im.addEventListener('error',function(){r()},{once:true})})
+   .then(function(){return im.naturalWidth&&im.decode?im.decode():0}).catch(function(){});
+  Promise.race([ready,delay(3000)]).then(function(){imgD++;if(imgD>=imgN)st.imgs=1;setP();check()})})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',onDom);else onDom();
+setTimeout(function(){if(!fin&&msg)msg.textContent='Still loading, almost there'},Math.max(0,3500-performance.now()));
+setTimeout(finish,Math.max(0,6000-performance.now()));
+window.cliqueBoot={wait:function(pr){if(fin)return;extras++;setP();Promise.resolve(pr).catch(function(){}).then(function(){extras--;setP();check()})}};
+setP();
+})();
+</script>
 <div class="col">
   <div class="cover" role="img" aria-label="Cover pattern"></div>
   <div class="topbtns">
@@ -2595,7 +2693,7 @@ function eClean(x){if(!x||typeof x!=='object')return null;const t=(v,n)=>String(
  const level=ELV.some(l=>l[0]===x.level)?x.level:'',present=x.present===true;
  return{id:t(x.id,30).replace(/[^\w-]/g,'')||eNew(),level,levelOther:level==='other'?t(x.levelOther,40):'',school,program:t(x.program,100),start:eYear(x.start),end:present?0:eYear(x.end),present,
   desc:String(x.desc==null?'':x.desc).replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,300),pub:x.pub!==false}}
-function eLoad(){if(EPREVIEW)return[['Riverside Elementary School','elementary','Grade 6',2010,2016,0,''],['Lakeview Senior High School','shs','STEM strand',2016,2018,0,'Robotics club and math team.'],['Sample State University','college','BS Computer Science',2018,0,1,'']]
+function eLoad(){if(EPREVIEW)return[['Sample Elementary School','elementary','Grade 6',2014,2015,0,''],['Sample Junior High School','jhs','Grade 10',2018,2019,0,''],['Sample Senior High School','shs','STEM strand',2020,2021,0,'Robotics club and math team.'],['Sample State University','college','BS Computer Science',2022,0,1,'']]
   .map(([school,level,program,start,end,present,desc],i)=>eClean({id:'sample'+i,school,level,program,start,end,present:!!present,desc,pub:true}));
  let r=null;try{r=JSON.parse(localStorage.getItem(EDKEY))}catch(e){}
  const seen=new Set();return(r&&Array.isArray(r.items)?r.items:[]).map(eClean).filter(x=>x&&!seen.has(x.id)&&seen.add(x.id)).slice(0,EMAX)}
@@ -2608,7 +2706,7 @@ eAutoSort();
 const esave=()=>{if(EPREVIEW)return true;try{localStorage.setItem(EDKEY,JSON.stringify({v:1,mode:EDMODE,items:EDU}));return true}catch(e){toast('Could not save changes on this device');return false}};
 const eLv=x=>x.level==='other'?(x.levelOther||'Other'):((ELV.find(l=>l[0]===x.level)||[])[1]||'');
 function eYears(x){const s=x.start,e=x.end;
- if(s&&x.present)return s+' – Present';if(s&&e)return s===e?String(s):s+' – '+e;if(s)return'From '+s;if(e)return'Until '+e;return x.present?'Present':''}
+ if(s&&x.present)return'S.Y. '+s+'–Present';if(s&&e)return'S.Y. '+s+'–'+e;if(s)return'S.Y. '+s+'–'+(s+1);if(e)return'S.Y. '+(e-1)+'–'+e;return x.present?'Present':''}
 let EE=false /* edit mode */,ED=null /* open editor {d,isNew,opener} */,EMB=null /* menu trigger while open */,EMY=0,ECF=null /* delete dialog {id,opener} */,EDG=null,EBLOCK=0;
 function eCard(x,edit){const nm=esc(x.school),lv=x.level?esc(eLv(x)):'',sub=[lv,esc(x.program)].filter(Boolean).join(' · '),yr=eYears(x);
  const body=`<span class="eic" aria-hidden="true">${eSvg(ECAP)}</span><div class="etx"><b>${nm}</b>${sub?`<span class="esub">${sub}</span>`:''}${yr?`<span class="eyr">${esc(yr)}</span>`:''}${x.desc?`<p class="edesc">${esc(x.desc)}</p>`:''}</div>`;
@@ -2627,13 +2725,13 @@ function renderEdu(){const el=$('#sec-edu');if(!el)return;
  if(list.length)body=`<ul class="elist${edit?' editing':''}" id="elist">${list.map(x=>eCard(x,edit)).join('')}</ul>`;
  else if(EDU.length)body='<div class="aempty"><b>All education entries are hidden</b><p>Open ⋯ and choose Edit to show one.</p></div>';
  else body='<div class="aempty"><b>No education yet</b><p>Add your school, course or strand. Open ⋯ to add one.</p></div>';
- el.innerHTML=`<div class="sech"><h2 id="edu-title">EDUCATION</h2>${owner?`<button type="button" class="amore" data-edu="menu" aria-label="Education options" aria-haspopup="menu" aria-expanded="false">${WDOTS}</button>`:''}</div>${edit?`<div class="amode"><span>${EDMODE==='auto'?'Newest first. Hold and drag to reorder.':'Custom order. Hold and drag to reorder.'}</span><span style="display:flex;gap:8px;align-items:center">${EDMODE==='manual'?'<button type="button" class="aeb" data-edu="auto">Sort by date</button>':''}<button type="button" data-edu="done">Done</button></span></div>`:''}${body}${owner&&!edit&&hid&&list.length?`<p class="anote">${hid} hidden from visitors</p>`:''}`}
+ el.innerHTML=`<div class="sech"><h2 id="edu-title">EDUCATION</h2>${owner?`<button type="button" class="amore" data-edu="menu" aria-label="Education options" aria-haspopup="menu" aria-expanded="false">${WDOTS}</button>`:''}</div>${edit&&EDMODE==='manual'?`<div class="amode"><span></span><button type="button" class="aeb" data-edu="auto">Sort by date</button></div>`:''}${body}${owner&&!edit&&hid&&list.length?`<p class="anote">${hid} hidden from visitors</p>`:''}`}
 function eCloseAll(){eCloseMenu();if(ECF)eCloseDel();if(typeof efuc!=='undefined'&&!efuc.hidden)efUcClose();if(EF.open)efClosePage()}
 /* ---- ⋯ menu: Add and Edit only ---- */
 const emenu=document.createElement('div');emenu.className='pmenu';emenu.id='emenu';emenu.setAttribute('role','menu');emenu.setAttribute('aria-label','Education options');document.body.appendChild(emenu);
 function eCloseMenu(focus){if(!EMB)return;const b=EMB;EMB=null;emenu.classList.remove('on');b.setAttribute('aria-expanded','false');if(focus&&document.contains(b))b.focus({preventScroll:true})}
 function eOpenMenu(btn){const none=!EDU.length;
- emenu.innerHTML=`<button type="button" role="menuitem" data-em="add">${lu('plus')}<span>Add</span></button><button type="button" role="menuitem" data-em="edit"${none?' aria-disabled="true"':''}>${lu('pencil')}<span>Edit</span></button>`;
+ emenu.innerHTML=`<button type="button" role="menuitem" data-em="add">${lu('plus')}<span>Add</span></button><button type="button" role="menuitem" data-em="edit"${none?' aria-disabled="true"':''}>${EE?lu('check'):lu('pencil')}<span>${EE?'Finish editing':'Edit'}</span></button>`;
  EMB=btn;EMY=scrollY;btn.setAttribute('aria-expanded','true');
  const r=btn.getBoundingClientRect(),w=emenu.offsetWidth,h=emenu.offsetHeight,vw=document.documentElement.clientWidth;
  let y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);
@@ -2641,7 +2739,8 @@ function eOpenMenu(btn){const none=!EDU.length;
 emenu.addEventListener('click',e=>{const b=e.target.closest('[data-em]');if(!b||!EMB)return;e.stopPropagation();if(b.getAttribute('aria-disabled'))return;
  const a=b.dataset.em,btn=EMB;eCloseMenu();if(!owner)return;
  if(a==='add'){if(EDU.length>=EMAX){toast(`You can keep up to ${EMAX} education entries`);return}efOpen(null,btn);return}
- EE=true;renderEdu();focusIn('edu','[data-edu=done]')});
+ if(EE){EE=false;renderEdu();focusIn('edu','[data-edu=menu]');return}
+ EE=true;renderEdu();focusIn('edu','[data-edu=menu]')});
 document.addEventListener('pointerdown',e=>{if(EMB&&!e.target.closest('#emenu')&&!e.target.closest('#sec-edu [data-edu=menu]'))eCloseMenu()},true);
 document.addEventListener('keydown',e=>{if(!EMB)return;
  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();eCloseMenu(true);return}
@@ -2667,8 +2766,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!EE||ED|
 /* ---- section actions ---- */
 $('#sec-edu').addEventListener('click',e=>{const b=e.target.closest('[data-edu]');if(!b||!owner)return;const a=b.dataset.edu;
  if(a==='menu'){if(EMB===b)eCloseMenu(true);else{eCloseMenu();eOpenMenu(b)}return}
- if(a==='done'){EE=false;renderEdu();focusIn('edu','[data-edu=menu]');return}
- if(a==='auto'){EDMODE='auto';eAutoSort();const ok=esave();renderEdu();focusIn('edu','[data-edu=done]');if(ok)toast('Sorted by date, newest first');return}
+ if(a==='auto'){EDMODE='auto';eAutoSort();const ok=esave();renderEdu();focusIn('edu','[data-edu=menu]');if(ok)toast('Sorted by date, newest first');return}
  const x=EDU.find(v=>v.id===b.dataset.id);if(!x)return;
  if(a==='edit'){efOpen(x,b);return}
  if(a==='vis'){x.pub=!x.pub;esave();renderEdu();focusIn('edu',`[data-edu=vis][data-id="${x.id}"]`);toast(x.pub?'Visible on your profile':'Hidden from visitors');return}
@@ -2678,17 +2776,22 @@ $('#sec-edu').addEventListener('click',e=>{const b=e.target.closest('[data-edu]'
    Nothing is written until Save. Back, Escape and the phone/browser Back gesture all ask first when the draft differs from `orig`. */
 const EF={open:false,y:0,t0:'',pushed:false,silent:false};
 const efChev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-const efSnap=d=>JSON.stringify([d.level||'',d.level==='other'?String(d.levelOther||'').trim():'',String(d.school||'').trim(),String(d.program||'').trim(),d.start||'',d.end||'',String(d.desc||'').trim(),d.pub!==false]);
+const efSnap=d=>JSON.stringify([d.level||'',d.level==='other'?String(d.levelOther||'').trim():'',String(d.school||'').trim(),String(d.program||'').trim(),d.from||'',d.to||'',String(d.desc||'').trim(),d.pub!==false]);
 const efDirty=()=>!!ED&&efSnap(ED.d)!==ED.orig;
 const efFlag=()=>{const u=$('#edpage .eun');if(u)u.hidden=!(EF.open&&efDirty())};
 const efErr=(f,m)=>{const p=$('#ef-e-'+f),i=$('#ef-'+f);if(p){p.textContent=m||'';p.hidden=!m}if(i)i.setAttribute('aria-invalid',!!m)};
-function efYearOpts(sel,withPresent){const cy=new Date().getFullYear(),n=+sel||0;let hi=cy+10,lo=1950;if(n){hi=Math.max(hi,n);lo=Math.min(lo,n)}
- let h='<option value="">Year</option>'+(withPresent?'<option value="present">Present</option>':'');for(let y=hi;y>=lo;y--)h+=`<option value="${y}">${y}</option>`;return h}
-const efDescCount=()=>{const n=$('#ef-dn');if(n&&ED)n.textContent=ED.d.desc.length+'/300'};
-function efSyncSel(){['level','start','end'].forEach(f=>{const s=$('#ef-'+f);if(s)s.classList.toggle('ph',!s.value)})}
+const efYr=v=>/^\d{4}$/.test(String(v||'').trim())&&+v>=1900&&+v<=2100?+v:0,efIsPres=v=>/^present$/i.test(String(v||'').trim());
+const efSyErr=m=>{const p=$('#ef-e-sy');if(p){p.textContent=m||'';p.hidden=!m}['from','to'].forEach(k=>{const i=$('#ef-'+k);if(i)i.setAttribute('aria-invalid',!!m)})};
+/* order check while typing (only once both are full years; Present is always fine); the full check runs on Save */
+const efSyLive=()=>{const d=ED.d,f=efYr(d.from),t=efYr(d.to);return f&&t&&t<f?'“To” can’t be earlier than “From”.':''};
+const efSyFull=d=>{const f=String(d.from||'').trim(),t=String(d.to||'').trim();
+ if(f&&!efYr(f)||t&&!efIsPres(t)&&!efYr(t))return'Enter a 4-digit year like 2020. “To” can also be Present.';
+ return efSyLive()};
+function efYearSet(k,v){ED.d[k]=v;efSyErr(efSyLive());efFlag()}
+function efSyncSel(){['level'].forEach(f=>{const s=$('#ef-'+f);if(s)s.classList.toggle('ph',!s.value)})}
 function efOpen(x,opener){if(!owner||EF.open)return;eCloseMenu();
- const d=x?{id:x.id,level:x.level,levelOther:x.levelOther,school:x.school,program:x.program,start:x.start?String(x.start):'',end:x.present?'present':x.end?String(x.end):'',desc:x.desc,pub:x.pub}
-  :{id:eNew(),level:'',levelOther:'',school:'',program:'',start:'',end:'',desc:'',pub:true};
+ const d=x?{id:x.id,level:x.level,levelOther:x.levelOther,school:x.school,program:x.program,from:x.start?String(x.start):x.end?String(x.end-1):'',to:x.present?'Present':x.end?String(x.end):x.start?'':'',desc:x.desc,pub:x.pub}
+  :{id:eNew(),level:'',levelOther:'',school:'',program:'',from:'',to:'',desc:'',pub:true};
  ED={isNew:!x,opener,d,orig:''};ED.orig=efSnap(d);EF.y=scrollY;EF.t0=document.title;
  const isNew=ED.isNew,pg=$('#edpage');
  pg.innerHTML=`<div class="wpg-in"><header class="wpg-hd"><button type="button" class="wpg-bk" data-ef="back" aria-label="Back">${wic(WI.back,20)}<span>Back</span></button><span aria-hidden="true"></span><span class="eun" aria-live="polite" hidden>Unsaved</span></header>
@@ -2698,15 +2801,15 @@ function efOpen(x,opener){if(!owner||EF.open)return;eCloseMenu();
   <div class="ef-f" id="ef-oth" hidden><label class="lab" for="ef-levelOther"><span>Level name</span><span class="eopt">Optional</span></label><input type="text" id="ef-levelOther" data-ef="levelOther" maxlength="40" autocomplete="off" placeholder="e.g. Short course, Language school"></div>
   <div class="ef-f"><label class="lab" for="ef-school"><span>School name</span></label><input type="text" id="ef-school" class="ef-big" data-ef="school" maxlength="100" autocomplete="off" placeholder="Type your school, college or university" aria-required="true" aria-describedby="ef-e-school"><p class="pf-h err" id="ef-e-school" role="alert" hidden></p></div>
   <div class="ef-f"><label class="lab" for="ef-program"><span>Degree, course or strand</span><span class="eopt">Optional</span></label><input type="text" id="ef-program" data-ef="program" maxlength="100" autocomplete="off" placeholder="e.g. BS Biology, STEM, Grade 6"></div>
-  <div class="eyrs ef-f"><div><label class="lab" for="ef-start"><span>Start year</span><span class="eopt">Optional</span></label><div class="esel"><select id="ef-start" data-ef="start">${efYearOpts(d.start,false)}</select>${efChev}</div></div>
-   <div><label class="lab" for="ef-end"><span>End year</span><span class="eopt">Optional</span></label><div class="esel"><select id="ef-end" data-ef="end" aria-describedby="ef-e-end">${efYearOpts(d.end,true)}</select>${efChev}</div><p class="pf-h err" id="ef-e-end" role="alert" hidden></p></div></div>
-  <div class="ef-f"><label class="lab" for="ef-desc"><span>Description</span><span class="eopt">Optional</span></label><textarea id="ef-desc" data-ef="desc" maxlength="300" placeholder="Honors, activities, thesis, or anything else you’d like to add"></textarea><p class="pf-h"><span></span><span id="ef-dn"></span></p></div>
+  <div class="ef-f" role="group" aria-labelledby="ef-syl"><div class="lab" id="ef-syl"><span>School Year (S.Y.)</span><span class="eopt">Optional</span></div>
+   <div class="eyrs"><div><label class="eyl" for="ef-from">From</label><input type="text" id="ef-from" data-ef="from" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="2020" aria-describedby="ef-e-sy"></div>
+    <div><label class="eyl" for="ef-to">To</label><input type="text" id="ef-to" data-ef="to" maxlength="7" autocomplete="off" placeholder="2021 or Present" aria-describedby="ef-e-sy"></div></div>
+   <p class="pf-h err" id="ef-e-sy" role="alert" hidden></p></div>
   <div class="ef-vis"><button type="button" class="asw" role="switch" data-ef="vis" aria-checked="${d.pub}"><span><b>Show on public profile</b><small id="ef-vs"></small></span><i></i></button></div>
-  ${isNew?'':'<div class="edel"><p>Remove this entry from your profile.</p><button type="button" data-ef="del">Delete entry</button></div>'}
  </div>
  <div class="epg-bar"><button type="button" class="btn" data-ef="save">Save</button></div></div>`;
  $('#ef-level').value=d.level;$('#ef-levelOther').value=d.levelOther;$('#ef-school').value=d.school;$('#ef-program').value=d.program;
- $('#ef-start').value=d.start;$('#ef-end').value=d.end;$('#ef-desc').value=d.desc;$('#ef-oth').hidden=d.level!=='other';efVisText();efDescCount();efSyncSel();
+ $('#ef-from').value=d.from;$('#ef-to').value=d.to;$('#ef-oth').hidden=d.level!=='other';efVisText();efSyncSel();
  document.body.classList.add('epg');$('.col').hidden=true;pg.hidden=false;EF.open=true;
  document.title=(isNew?'Add Education':'Edit Education')+' · CLIQUE';
  if(!EF.pushed){try{history.pushState({ef:1},'',location.href);EF.pushed=true}catch(_){}}
@@ -2719,19 +2822,22 @@ function efClosePage(){if(!EF.open)return null;EF.open=false;const op=ED&&ED.ope
  fit();scrollTo({top:EF.y,behavior:'instant'});return op}
 const efFocusBack=op=>{if(op&&document.contains(op))op.focus({preventScroll:true});else focusIn('edu','[data-edu=menu]')};
 function efBack(){if(!EF.open)return;if(efDirty()){if(efuc.hidden)efUcOpen();return}efFocusBack(efClosePage())}
-function efValidate(){const d=ED.d,er={},present=d.end==='present',s=+d.start||0,en=present?0:(+d.end||0);
+function efValidate(){const d=ED.d,er={},present=efIsPres(d.to),s=efYr(d.from),en=present?0:efYr(d.to);
  if(!String(d.school||'').trim())er.school='Enter the school name.';
- if(s&&en&&en<s)er.end='End year can’t be before the start year.';
+ const sy=efSyFull(d);if(sy)er.sy=sy;
  return{er,o:eClean({id:d.id,level:d.level,levelOther:d.levelOther,school:d.school,program:d.program,start:s,end:en,present,desc:d.desc,pub:d.pub})}}
-function efSave(){if(!ED)return;const{er,o}=efValidate();['school','end'].forEach(f=>efErr(f,er[f]));
+function efSave(){if(!ED)return;const{er,o}=efValidate();efErr('school',er.school);efSyErr(er.sy);
  const bad=$('#edpage [aria-invalid=true]');if(bad){bad.focus({preventScroll:true});bad.scrollIntoView({block:'center',behavior:'smooth'});return}
  if(!o)return;const isNew=ED.isNew,i=EDU.findIndex(x=>x.id===o.id);if(i<0)EDU.push(o);else EDU[i]=o;eAutoSort();
  const ok=esave();efClosePage();renderEdu();focusIn('edu',`[data-edu=edit][data-id="${o.id}"]`)||focusIn('edu','[data-edu=menu]');if(ok)toast(isNew?'Education added':'Education saved')}
 const efpg=$('#edpage');
 function efField(e){const f=e.target.dataset&&e.target.dataset.ef;if(!f||f==='vis'||!ED)return;
- ED.d[f]=e.target.value;efErr(f==='start'?'end':f,'');
+ if(f==='from'||f==='to'){let v=e.target.value.trim();
+  if(f==='to'&&/^[a-z]/i.test(v))v='present'.startsWith(v.toLowerCase())?v:'';else v=v.replace(/\D/g,'').slice(0,4);
+  if(f==='to'&&efIsPres(v))v='Present';if(v!==e.target.value)e.target.value=v;efYearSet(f,v);return}
+ ED.d[f]=e.target.value;efErr(f,'');
  if(f==='level'){$('#ef-oth').hidden=ED.d.level!=='other'}
- if(f==='desc')efDescCount();efSyncSel();efFlag()}
+ efSyncSel();efFlag()}
 efpg.addEventListener('input',efField);efpg.addEventListener('change',efField);
 efpg.addEventListener('click',e=>{const b=e.target.closest('[data-ef]');if(!b||!ED||b.tagName==='SELECT'||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;const a=b.dataset.ef;
  if(a==='back')efBack();else if(a==='save')efSave();
