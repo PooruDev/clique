@@ -29,9 +29,9 @@ button{font-family:inherit;color:inherit}
 .menu.on{display:block;animation:pop .2s ease}
 .menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:12px;font-weight:600;font-size:.9rem;cursor:pointer;white-space:nowrap}
 .menu button svg{flex:none;width:18px;height:18px}
-.rpt-r{margin-top:6px;text-align:left}.rpt-r textarea{width:100%;min-height:84px;border:1.5px solid var(--line);background:var(--soft);border-radius:14px;padding:11px 13px;font:inherit;font-size:.95rem;color:var(--ink);resize:vertical}.dnl{position:absolute;left:0;right:0;top:0;height:104px;overflow:hidden;container-type:inline-size;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.rpt-r{margin-top:6px;text-align:left}.rpt-r textarea{width:100%;min-height:84px;border:1.5px solid var(--line);background:var(--soft);border-radius:14px;padding:11px 13px;font:inherit;font-size:.95rem;color:var(--ink);resize:vertical}.dnl{position:absolute;left:0;right:0;top:0;height:104px;overflow:hidden;container-type:inline-size;pointer-events:none;z-index:1}
 .dnw{position:absolute;left:0;top:0;width:100%;pointer-events:none;will-change:transform}
-.dnb{position:absolute;left:0;top:0;width:max-content;max-width:min(168px,50%);padding:3px 9px;border-radius:12px;background:rgba(34,34,36,.56);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:rgba(246,246,246,.92);border:1px solid rgba(255,255,255,.16);font-size:.68rem;font-weight:500;line-height:1.3;letter-spacing:.005em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;will-change:transform,opacity;opacity:.82}
+.dnb{position:absolute;left:0;top:0;width:max-content;max-width:min(168px,50%);padding:3px 9px;border-radius:12px;background:rgba(34,34,36,.68);color:rgba(246,246,246,.92);border:1px solid rgba(255,255,255,.16);font-size:.68rem;font-weight:500;line-height:1.3;letter-spacing:.005em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;opacity:.82}
 .dnb.still{left:50%;transform:translateX(-50%);max-width:min(220px,70%);text-align:center}
 .dn-sec{grid-column:1/-1}
 .dn-grid{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.dn-grid>*{min-width:0}
@@ -967,14 +967,67 @@ a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:act
  .tabrow button{padding:12px 0}
  .panel{padding-top:20px}
 }
+/* ---- header buttons: subtle hover / tap ---- */
+.ib{transition:background-color .15s,transform .12s}.ib:hover{background:rgba(17,17,17,.78)}.ib:active{transform:scale(.94)}
+/* ---- share sheet: QR code, link and actions in one place ---- */
+.sheet.shr{position:relative;padding-top:32px;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+.shr-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background-color .15s,transform .12s}
+.shr-x:hover{background:var(--line)}.shr-x:active{transform:scale(.94)}
+.sheet.shr h3{font-size:1.2rem;letter-spacing:-.01em;padding:0 36px}
+.sheet.shr>p{margin-bottom:14px}
+.shr-box{width:min(264px,calc(100% - 8px));margin:0 auto 14px;padding:10px;border-radius:22px;background:#fff;border:1px solid var(--line);animation:shrin .32s cubic-bezier(.2,.8,.2,1)}
+.shr-qr{display:block;width:100%;height:auto;aspect-ratio:1}
+.shr-url{display:block;width:max-content;max-width:100%;margin:0 auto 18px;padding:9px 14px;border-radius:12px;background:var(--soft);font-weight:700;font-size:.86rem;line-height:1.35;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.shr-act{display:flex;gap:8px}
+.sheet .shr-act .btn{flex:1;width:auto;min-height:50px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background-color .15s}
+.shr-act .btn:active{transform:scale(.98)}
+.shr-act .btn svg{flex:none}
+@keyframes shrin{from{opacity:0;transform:scale(.96)}}
+@media(max-width:380px){.shr-act{flex-direction:column}}
+/* phones turned sideways: QR on the left, link and actions on the right so nothing needs scrolling */
+@media(max-height:520px) and (min-width:520px){
+ .sheet.shr{max-width:600px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:26px;align-content:center;text-align:left}
+ .sheet.shr>h3{grid-column:2;padding:0 44px 0 0}.sheet.shr>p{grid-column:2}
+ .shr-box{grid-column:1;grid-row:1/5;width:200px;margin:0;align-self:center}
+ .shr-url{grid-column:2;margin:0 0 14px;justify-self:start}.shr-act{grid-column:2}
+}
+/* ---- profile visitors ---- */
+#vpage .epg-bd{width:100%;max-width:640px;margin-inline:auto}
+.vp-st::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--ink);vertical-align:1px}
+.vp-st.off::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mid)}
+.vp-sw{margin-top:4px}
+.vp-note{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--soft);color:var(--mid);font-size:.8rem;font-weight:600;line-height:1.45}
+.vp-note b{color:var(--ink);font-weight:800}
+.vp-list{list-style:none;margin:16px -8px 0;padding:0}
+.vp-row{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px;border:0;border-radius:16px;background:none;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s,transform .12s}
+.vp-row:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.vp-row:active{background:color-mix(in srgb,var(--ink) 9%,transparent);transform:scale(.995)}
+.vp-row>svg{flex:none;color:var(--mid)}
+.vp-av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:1rem;overflow:hidden}
+.vp-av img{width:100%;height:100%;object-fit:cover;display:block}
+.vp-av.big{width:76px;height:76px;margin:0 auto 12px;font-size:1.6rem}
+.vp-tx{flex:1;min-width:0}
+.vp-tx b,.vp-tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vp-tx b{font-size:.95rem;font-weight:800;letter-spacing:-.01em;line-height:1.35}
+.vp-tx small{color:var(--mid);font-weight:600;font-size:.8rem;line-height:1.35}
+.vp-when{flex:none;color:var(--mid);font-size:.78rem;font-weight:600;white-space:nowrap}
+.vp-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);color:var(--mid);font-size:.66rem;font-weight:800;vertical-align:1px}
+.vp-empty{text-align:center;padding:44px 12px 20px}
+.vp-empty .fi{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:var(--soft);color:var(--mid);display:grid;place-items:center}
+.vp-empty h2{margin:0 0 6px;font-size:1.15rem;letter-spacing:-.01em}
+.vp-empty p{margin:0 auto;max-width:34ch;color:var(--mid);font-size:.88rem}
+.vp-acts{display:flex;gap:8px;margin-top:20px}.vp-acts .btn{flex:1;min-height:48px;border-radius:999px;font-size:.9rem}
+.vp-fn{margin-top:14px!important}
+.sheet.vp-pv .vp-pn{font-size:.82rem}.sheet.vp-pv .vp-pn b{color:var(--ink)}.sheet.vp-pv .vp-pn span{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.shr-box{animation:none}.ib,.vp-row{transition:none}}
 </style>
 </head>
 <body>
 <div class="col">
   <div class="cover" role="img" aria-label="Cover pattern"></div>
   <div class="topbtns">
-    <button class="ib" id="bShare" aria-label="Share profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg></button>
-    <button class="ib" id="bQr" aria-label="Show QR code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v.01M14 20h3M20 18v3"/></svg></button>
+    <button class="ib" id="bVisitors" aria-label="Profile visitors" title="Profile visitors" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></button>
+    <button class="ib" id="bShare" aria-label="Share profile" title="Share profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg></button>
     <div style="position:relative"><button class="ib" id="bMore" aria-label="More options" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
       <div class="menu" id="menu" role="menu"></div></div>
   </div>
@@ -996,9 +1049,17 @@ a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:act
 <div class="wpage epage" id="epage" role="region" aria-label="Edit element" tabindex="-1" hidden></div>
 <div class="wpage epage" id="ppage" role="region" aria-label="Edit profile" tabindex="-1" hidden></div>
 <div class="wpage epage" id="spage" role="region" aria-label="Profile settings" tabindex="-1" hidden></div>
+<div class="wpage epage" id="vpage" role="region" aria-label="Profile visitors" tabindex="-1" hidden></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script>
+// Copyright (c) 2009 Kazuhiko Arase
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+</script>
 <script>
 /* ---- data layer (swap for Supabase later) ---- */
 const PROFILE={username:"mika",
@@ -1014,7 +1075,38 @@ async function copy(txt,label){try{await navigator.clipboard.writeText(txt);toas
    per-browser previews, not real analytics, and are not shared across devices. */
 const REAL_VISITOR=/[?&]as=visitor\b/.test(location.search);
 const PSKEY='clique.settings.v1';
-let SET=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(PSKEY))}catch(e){}r=r&&typeof r==='object'?r:{};return{views:r.views!==false,likes:r.likes!==false,location:r.location!==false,music:(r.music??r.spotify)!==false,musicRecent:(r.musicRecent??r.spotifyRecent)!==false,musicNow:(r.musicNow??r.spotifyNow)!==false,notes:r.notes!==false,notesShow:r.notesShow!==false,musicProvider:['spotify','apple','youtube'].includes(r.musicProvider)?r.musicProvider:'spotify'}})();
+let SET=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(PSKEY))}catch(e){}r=r&&typeof r==='object'?r:{};return{views:r.views!==false,likes:r.likes!==false,location:r.location!==false,music:(r.music??r.spotify)!==false,musicRecent:(r.musicRecent??r.spotifyRecent)!==false,musicNow:(r.musicNow??r.spotifyNow)!==false,notes:r.notes!==false,notesShow:r.notesShow!==false,visitHist:r.visitHist!==false,musicProvider:['spotify','apple','youtube'].includes(r.musicProvider)?r.musicProvider:'spotify'}})();
+/* ---- Profile View History store (frontend-only prototype) ----
+   Mutual opt-in, like TikTok: a visit is only listed when BOTH the owner and the visitor have Profile View History on.
+   The list holds at most MAX unique people, newest first. There is no permanent history: turning the feature off empties
+   the list, and visits made while it is off are never stored, so nothing can appear retroactively.
+   This lives in THIS browser's localStorage, so it is not shared across devices and cannot enforce privacy: anyone can edit it.
+   The people in VH.pool are simulated samples, not real visitors. For a real version:
+     - viewerIdentity() returns the signed-in viewer ({name,username,avatar}); null until accounts exist, so anonymous
+       browsers are counted in the view total but never listed.
+     - VH.record() is the one write path. Replace it with a server call; the server must check both people's settings,
+       keep only the 5 latest unique visitors, and never return opted-out visitors. VH.list() becomes a server read. */
+const VH={k:'clique.visitors.v2',MAX:5,items:null,
+ pool:[['Ana Reyes','anareyes',1],['Marco Dela Cruz','marcodc',1],['Lia Santos','liasantos',1],['Jun Park','junpark',1],['Teo Villanueva','teovilla',1],['Bea Lim','bealim',1],['Quiet Sample','quietsample',0],['Private Sample','privsample',0]].map(([name,username,h])=>({name,username,avatar:'',historyOn:!!h,sample:true})),
+ seed(){const n=Date.now(),m=6e4;return[['anareyes',6],['marcodc',48],['liasantos',190],['junpark',1690],['teovilla',3100]].map(([u,min])=>({...this.pool.find(p=>p.username===u),id:'s_'+u,ts:n-min*m}))},
+ clean(x){if(!x||typeof x!=='object')return null;const u=String(x.username||'').trim().replace(/^@/,''),ts=Number(x.ts);
+  if(!/^[A-Za-z0-9_.]{1,30}$/.test(u)||!Number.isFinite(ts))return null;
+  const name=String(x.name||'').replace(/\s+/g,' ').trim().slice(0,40)||u,av=typeof x.avatar==='string'&&/^(https:\/\/|data:image\/)/.test(x.avatar)?x.avatar:'';
+  return{id:String(x.id||'v_'+u).slice(0,60),name,username:u,avatar:av,ts,historyOn:x.historyOn!==false,sample:!!x.sample}},
+ load(){if(this.items)return this.items;try{localStorage.removeItem('clique.visitors.v1')}catch(e){}
+  let r=null;try{r=JSON.parse(localStorage.getItem(this.k))}catch(e){}
+  if(!r||!Array.isArray(r.items)){this.items=SET.visitHist===false?[]:this.seed();this.save()}
+  else{const seen=new Set();this.items=r.items.map(x=>this.clean(x)).filter(x=>x&&x.historyOn).sort((a,b)=>b.ts-a.ts).filter(x=>{const k=x.username.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,this.MAX)}
+  return this.items},
+ save(){try{localStorage.setItem(this.k,JSON.stringify({v:2,items:this.items}));return true}catch(e){toast('Could not save on this device');return false}},
+ /* nothing at all while the owner has the feature off; opted-out visitors are never stored, so never returned */
+ list(){return SET.visitHist===false?[]:this.load().filter(x=>x.historyOn).slice().sort((a,b)=>b.ts-a.ts).slice(0,this.MAX)},
+ record(v){if(SET.visitHist===false||!v||v.historyOn===false)return false;const x=this.clean({...v,ts:v.ts!=null?v.ts:Date.now()});if(!x)return false;
+  const L=this.load(),i=L.findIndex(y=>y.username.toLowerCase()===x.username.toLowerCase());if(i>=0)L.splice(i,1);L.unshift(x);L.length=Math.min(L.length,this.MAX);return this.save()},
+ simulate(){return this.record({...this.pool[Math.floor(Math.random()*this.pool.length)],id:undefined,ts:Date.now()})},
+ clear(){this.items=[];return this.save()},
+ profileUrl(v){return'https://clique.com/@'+encodeURIComponent(v.username)}};
+function viewerIdentity(){return null}
 const PKEY='clique.profile.v1',EKEY='clique.engage.v1',VIEW_GAP=30*60*1000;
 const PDEF={name:'Paul Calang',username:'mika',bio:'Product designer from Davao. Building small things, collecting records, always up for ube coffee.',location:'Davao City, Philippines',presence:'online',avatar:'',cover:''};
 const PRES={online:{l:'Online',d:'A green dot on your photo.'},idle:{l:'Idle',d:'A yellow crescent moon. You may be away.'},dnd:{l:'Do Not Disturb',d:'A red dot with a bar. Please don’t interrupt.'},invisible:{l:'Invisible',d:'Shown as offline to visitors.'}};
@@ -1091,7 +1183,7 @@ let ENG=loadENG();
 const engSave=()=>{try{localStorage.setItem(EKEY,JSON.stringify(ENG))}catch(e){}};
 const fmtN=n=>{try{return new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(n)}catch(e){return String(n)}};
 /* A visitor's load counts as one view. Owner visits never count, and reloads within VIEW_GAP are ignored. */
-function engageInit(){if(owner)return;const now=Date.now();if(ENG.last&&now-ENG.last<VIEW_GAP&&now>=ENG.last)return;ENG.views++;ENG.last=now;engSave()}
+function engageInit(){if(owner)return;const now=Date.now();if(ENG.last&&now-ENG.last<VIEW_GAP&&now>=ENG.last)return;ENG.views++;ENG.last=now;engSave();const me=viewerIdentity();if(me)VH.record({...me,historyOn:SET.visitHist!==false})}
 const SVG=(p,x='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${x}>${p}</svg>`;
 const IC_EYE='<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
 const IC_HEART='<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>';
@@ -1366,7 +1458,7 @@ $('#note').addEventListener('keydown',e=>{if(owner&&(e.key==='Enter'||e.key===' 
 /* ---- owner / visitor view: top buttons and menu follow who is looking ---- */
 const MENUS=()=>({owner:[['edit','Edit Profile',WI.pen],['settings','Profile Settings','<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>'],['visitor','View as Visitor',WI.eye]],visitor:[...(SET.notes?[['note','Send a Message','<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>']]:[]),['report','Report Profile','<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>']]});
 const MENU_BACK=()=>['owner','Back to Owner View',WI.back];
-function renderTop(){$('#bShare').hidden=owner;$('#bQr').hidden=owner;
+function renderTop(){$('#bVisitors').hidden=!owner;
  const items=MENUS()[owner?'owner':'visitor'].slice();if(!owner&&!REAL_VISITOR)items.push(MENU_BACK());
  $('#menu').innerHTML=items.map(m=>`<button type="button" role="menuitem" data-a="${m[0]}">${wic(m[2],18)}<span>${m[1]}</span></button>`).join('')}
 function setView(o){if(o===owner)return;owner=o;editing=false;sel=null;closeMenu();renderTop();draw();scrollTo(0,0)}
@@ -2887,14 +2979,23 @@ function dnTick(){clearTimeout(DN.timer);const vis=dnVisible();dnPrune(vis);[...
  const W=dnLayer.clientWidth;if(!W){DN.timer=setTimeout(dnTick,1000);return}const e=dnMake(n);dnLayer.appendChild(e);const nb=e.firstChild,w=nb.offsetWidth,h=nb.offsetHeight;
  e.style.top=Math.max(0,lane.t+Math.random()*Math.max(0,DN.H-h))+'px';e.style.height=h+'px';
  const dur=(W+w)/SP*1000;lane.u=now+(w+190)/SP*1000;
- e._a=e.animate([{transform:'translate3d(100%,0,0)',opacity:0,offset:0},{opacity:.82,offset:.14},{opacity:.82,offset:.86},{transform:`translate3d(${-(w/W*100).toFixed(3)}%,0,0)`,opacity:0,offset:1}],{duration:dur,easing:'linear'});
+ e._a=e.animate(dnFrames(w,W),{duration:dur,easing:'linear'});e._W=W;
  e._a.onfinish=e._a.oncancel=()=>e.remove();
- if(!DN.on)e._a.pause();
  DN.timer=setTimeout(dnTick,dnRand(6500,10500))}
 function dnRefresh(){dnLayer.textContent='';DN.bag=[];DN.lanes.forEach(l=>l.u=0);clearTimeout(DN.timer);DN.timer=setTimeout(dnTick,400)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dnRefresh()});
 DN.reduce.addEventListener&&DN.reduce.addEventListener('change',dnRefresh);
-if('IntersectionObserver' in window)new IntersectionObserver(en=>{DN.on=en[en.length-1].isIntersecting;[...dnLayer.children].forEach(e=>{if(!e._a)return;DN.on?e._a.play():e._a.pause()});if(DN.on)dnRefresh()}).observe($('.cover'));
+/* Notes keep drifting while the page scrolls. Nothing below listens to scroll or to intersection: each note is a transform/opacity
+   animation on the document timeline, so scrolling can neither pause it, restart it nor move it. Only a real change of the layer's
+   width (rotation, window resize, layout change) re-fits the notes that are on screen, keeping each one at the same progress. */
+function dnFrames(w,W){return[{transform:'translate3d(100%,0,0)',opacity:0,offset:0},{opacity:.82,offset:.14},{opacity:.82,offset:.86},{transform:`translate3d(${-(w/W*100).toFixed(3)}%,0,0)`,opacity:0,offset:1}]}
+let dnFitRaf=0;
+function dnFit(){dnFitRaf=0;const W=dnLayer.clientWidth;if(!W)return;const SP=DN.reduce.matches?DN.SPEED*.6:DN.SPEED;
+ [...dnLayer.children].forEach(e=>{const a=e._a;if(!a||!a.effect||e._W===W)return;
+  try{const t=a.effect.getComputedTiming(),p=t.progress==null?0:t.progress,w=e.firstChild.offsetWidth,dur=(W+w)/SP*1000;
+   a.effect.setKeyframes(dnFrames(w,W));a.effect.updateTiming({duration:dur});a.currentTime=p*dur;e._W=W}catch(_){}})}
+const dnQueueFit=()=>{if(!dnFitRaf)dnFitRaf=requestAnimationFrame(dnFit)};
+if('ResizeObserver' in window)new ResizeObserver(dnQueueFit).observe(dnLayer);else addEventListener('resize',dnQueueFit);
 addEventListener('storage',e=>{if(e.key===NS.k){NS.items=null;dnRefresh();if(PS.open)dnList()}});
 /* composer: heading, text area, counter, Send. On success it simply closes. */
 function openDN(){
@@ -2993,8 +3094,75 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-rr]');if(r
 $('#menu').onclick=e=>{const a=e.target.closest('button');if(!a)return;closeMenu();const k=a.dataset.a;
  if(owner){if(k==='edit')openPF();else if(k==='settings')openPS();else if(k==='visitor')setView(false)}
  else{if(k==='owner'&&!REAL_VISITOR)setView(true);else if(k==='note')openDN();else if(k==='report')openReport()}};
-$('#bQr').onclick=()=>sheet(`<h3>@${P.username}</h3><p>${URL_}</p>${qrSvg(URL_)}<p>Simulated QR for preview.</p><button class="btn" data-close>Done</button>`);
-$('#bShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:PF.name+' on CLIQUE',url:'https://'+URL_});return}}catch(e){if(e.name==='AbortError')return}copy('https://'+URL_,'Profile link')};
+/* ---- Share profile: one sheet with the profile QR code, the link and the share actions ----
+   The QR code encodes profileUrl(), the same string that Share and Copy link use, so they can never disagree. */
+const profileUrl=()=>'https://'+URL_;
+const IC_SHARE='<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/>';
+function qrSvgFor(text){const q=qrcode(0,'M');q.addData(text,'Byte');q.make();
+ const n=q.getModuleCount(),Z=4,s=n+2*Z;let d='';
+ for(let y=0;y<n;y++){let x=0;while(x<n){if(q.isDark(y,x)){const a=x;while(x<n&&q.isDark(y,x))x++;d+=`M${a+Z} ${y+Z}h${x-a}v1h-${x-a}z`}else x++}}
+ return`<svg class="shr-qr" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges" role="img" aria-label="QR code for ${esc(text)}"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+function openShare(){const url=profileUrl(),can=!!navigator.share&&(typeof navigator.canShare!=='function'||navigator.canShare({url}));
+ let svg='';try{svg=qrSvgFor(url)}catch(e){}
+ sheet(`<button type="button" class="shr-x" data-close aria-label="Close">${wic(WI.x,20)}</button><h3>Share profile</h3><p>Scan to open @${esc(PF.username)} on CLIQUE</p>${svg?`<div class="shr-box">${svg}</div>`:'<p role="alert">The QR code couldn’t be created. Use the link instead.</p>'}<div class="shr-url" id="shr-u">${esc(url)}</div><div class="shr-act">${can?`<button type="button" class="btn" data-shr="share">${wic(IC_SHARE,18)}<span>Share profile</span></button>`:''}<button type="button" class="btn${can?' o':''}" data-shr="copy">${wic(WI.copy,18)}<span>Copy link</span></button></div>`);
+ $('#sheet').classList.add('shr')}
+function selectShareLink(){const el=$('#shr-u'),s=getSelection();if(!el||!s)return;const r=document.createRange();r.selectNodeContents(el);s.removeAllRanges();s.addRange(r)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-shr]');if(!b)return;const url=profileUrl();
+ if(b.dataset.shr==='share'){try{await navigator.share({title:PF.name+' on CLIQUE',url})}catch(err){if(err&&err.name==='AbortError')return;copy(url,'Profile link')}return}
+ let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(_){}
+ if(ok){toast('Link copied');const s=b.querySelector('span');if(s){s.textContent='Copied';clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected)s.textContent='Copy link'},1800)}}
+ else{selectShareLink();toast('Copy isn’t available here. The link is selected.')}});
+$('#bShare').onclick=openShare;
+
+/* ---- Profile visitors (owner only): the 5 most recent people who opened your profile ----
+   The one switch on this page is the user's Profile View History setting (SET.visitHist). It works both ways, like TikTok:
+   off = you see nobody, and nobody sees your visits. Turning it off empties the list; turning it on starts a fresh one. */
+const IC_FOOT='<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/>';
+const VP={open:false,y:0,pushed:false,silent:false,t0:''};
+const vpDay=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()};
+function vpWhen(ts){const s=Math.max(0,Math.round((Date.now()-ts)/1000)),t=vpDay(Date.now()),d=vpDay(ts);
+ if(d===t){if(s<60)return'Just now';const m=Math.floor(s/60);return m<60?m+'m ago':Math.floor(m/60)+'h ago'}
+ if(d===vpDay(t-1))return'Yesterday';return new Date(ts).toLocaleDateString('en',{month:'short',day:'numeric'})}
+const vpFull=ts=>new Date(ts).toLocaleString('en',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const vpAv=v=>v.avatar?`<img src="${esc(v.avatar)}" alt="" decoding="async" draggable="false">`:esc(initial(v.name));
+function vpRow(v){return`<li><button type="button" class="vp-row" data-vp-open="${esc(v.id)}" aria-label="${esc(v.name)}, @${esc(v.username)}, visited ${esc(vpFull(v.ts))}${v.sample?', sample visitor':''}"><span class="vp-av" aria-hidden="true">${vpAv(v)}</span><span class="vp-tx"><b>${esc(v.name)}${v.sample?'<span class="vp-tag">Sample</span>':''}</b><small>@${esc(v.username)}</small></span><time class="vp-when" datetime="${new Date(v.ts).toISOString()}" title="${esc(vpFull(v.ts))}">${esc(vpWhen(v.ts))}</time>${wic(WI.chev,16)}</button></li>`}
+function vpRender(){const box=$('#vp-body');if(!box)return;const on=SET.visitHist!==false,L=VH.list(),ak=document.activeElement&&box.contains(document.activeElement)?document.activeElement.dataset.vp:null;
+ const st=$('#vp-st');if(st){st.textContent=on?'History on':'History off';st.classList.toggle('off',!on)}
+ let h=`<button type="button" class="asw vp-sw" role="switch" data-vp="rec" aria-checked="${on}"><span><b>Profile View History</b><small>When turned off, you won’t see who viewed your profile, and others won’t see when you viewed theirs.</small></span><i></i></button>`;
+ if(!on)h+=`<div class="vp-empty"><div class="fi">${wic(IC_FOOT,28)}</div><h2>Profile View History is off</h2><p>Visits made while it’s off are never saved. Turn it on to see new visitors who also have it on.</p></div>`;
+ else{
+  if(!L.length)h+=`<div class="vp-empty"><div class="fi">${wic(IC_FOOT,28)}</div><h2>No visitors yet</h2><p>When people who also have Profile View History on open your profile, they’ll show up here.</p></div>`;
+  else h+=`<ul class="vp-list">${L.map(vpRow).join('')}</ul>`;
+  }
+ box.innerHTML=h;if(ak){const f=box.querySelector(`[data-vp="${ak}"]`);if(f)f.focus({preventScroll:true})}}
+function openVP(){if(!owner||VP.open)return;closeMenu();VP.y=scrollY;VP.t0=document.title;
+ const pg=$('#vpage');pg.innerHTML=`<div class="wpg-in"><header class="wpg-hd"><button class="wpg-bk" data-vp="back" aria-label="Back">${wic(WI.back,20)}<span>Back</span></button><span aria-hidden="true"></span><span class="eun vp-st" id="vp-st" aria-live="polite"></span></header><div class="epg-bd"><h1 class="mghd" id="vp-t">Profile visitors</h1><div id="vp-body"></div></div></div>`;
+ vpRender();document.body.classList.add('epg');$('.col').hidden=true;pg.hidden=false;VP.open=true;document.title='Profile visitors · CLIQUE';
+ if(!VP.pushed){try{history.pushState({v:1},'',location.href);VP.pushed=true}catch(_){}}
+ scrollTo({top:0,behavior:'instant'});pg.focus({preventScroll:true})}
+function vpClose(){if(!VP.open)return;VP.open=false;
+ if(VP.pushed){VP.pushed=false;VP.silent=true;try{history.back()}catch(_){VP.silent=false}}
+ const pg=$('#vpage');pg.hidden=true;pg.innerHTML='';document.body.classList.remove('epg');$('.col').hidden=false;
+ if(VP.t0){document.title=VP.t0;VP.t0='';}
+ fit();scrollTo({top:VP.y,behavior:'instant'});$('#bVisitors')?.focus({preventScroll:true})}
+function vpToggle(){const on=SET.visitHist===false,ns={...SET,visitHist:on};
+ try{localStorage.setItem(PSKEY,JSON.stringify(ns))}catch(e){toast('Could not save this setting on this device');return}
+ SET=ns;VH.clear(); /* off: the list is wiped. on: a fresh list, so visits made while off can never show up afterwards */
+ vpRender();toast(on?'Profile View History is on':'Profile View History is off')}
+function openVisitor(id){const v=VH.list().find(x=>x.id===id);if(!v)return;
+ /* real records open the visitor's public profile; the samples have no profile, so they open a short explanation instead */
+ if(!v.sample){window.open(VH.profileUrl(v),'_blank','noopener,noreferrer');return}
+ sheet(`<div class="vp-av big" aria-hidden="true">${vpAv(v)}</div><h3>${esc(v.name)}</h3><p>@${esc(v.username)}</p><p class="vp-pn"><b>Sample visitor.</b> In the live app this opens their public profile at <span>${esc(VH.profileUrl(v).replace('https://',''))}</span>.</p><button type="button" class="btn" data-close>Close</button>`);
+ $('#sheet').classList.add('vp-pv')}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-vp-open]');if(o){openVisitor(o.dataset.vpOpen);return}
+ const b=e.target.closest('[data-vp]');if(!b)return;const k=b.dataset.vp;
+ if(k==='back')vpClose();else if(k==='rec')vpToggle()});
+/* the browser/phone Back gesture behaves like the Back button */
+addEventListener('popstate',()=>{if(VP.silent){VP.silent=false;return}if(VP.open){VP.pushed=false;vpClose()}});
+/* Escape closes an open sheet first (handled above); only when none is open does it leave the page */
+addEventListener('keydown',e=>{if(e.key==='Escape'&&VP.open&&!$('#ov').classList.contains('on'))vpClose()},true);
+addEventListener('storage',e=>{if(e.key===VH.k||e.key===PSKEY){VH.items=null;if(e.key===PSKEY){try{const r=JSON.parse(e.newValue);if(r)SET={...SET,visitHist:r.visitHist!==false}}catch(_){}}if(VP.open)vpRender()}});
+$('#bVisitors').onclick=openVP;
 </script>
 </body>
 </html>
