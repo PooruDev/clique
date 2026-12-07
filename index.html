@@ -2249,7 +2249,12 @@ document.addEventListener('click',e=>{
  if(a==='x'){wclose();return}
  if(a==='back'){const t=BACK[WS.view]&&BACK[WS.view]();if(t)wgo(t,-1);else wclose();return}
  if(a==='add'||a==='add0'){WS.opener=b;WS.from='card';WS.flow='add';WS.cat=null;WS.pick=null;WS.draft=null;WS.draftKey=null;wgo('pick');return}
- if(a==='layout'){if(WL.layout===b.dataset.v)return;const before=cardRects();WL.layout=b.dataset.v;wsave();$$('[data-w=layout]').forEach(x=>{const on=x.dataset.v===WL.layout;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});renderWalletQuiet();flipCards(before);
+ if(a==='layout'){if(WL.layout===b.dataset.v)return;const before=cardRects();
+  /* keep the viewport still: the wallet is rebuilt in a different shape (Swipe/Grid/Stack differ in height), which would otherwise let the browser clamp or anchor-adjust the scroll position. Hold the old height and pin scroll anchoring off while it swaps, then put scrollY back exactly. */
+  const wl=$('#wallet'),y0=scrollY,de=document.documentElement;wl.style.minHeight=wl.offsetHeight+'px';de.style.overflowAnchor='none';
+  const keep=()=>{if(Math.abs(scrollY-y0)>.5)scrollTo({top:y0,behavior:'instant'})};
+  WL.layout=b.dataset.v;wsave();$$('[data-w=layout]').forEach(x=>{const on=x.dataset.v===WL.layout;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});renderWalletQuiet();keep();flipCards(before);keep();requestAnimationFrame(keep);
+  setTimeout(()=>{wl.style.minHeight='';de.style.overflowAnchor=''},480);
   if(b.closest('#wallet'))$(`#wallet [data-w=layout][data-v="${WL.layout}"]`)?.focus({preventScroll:true});return}
  if(a==='cat'){WS.cat=b.dataset.v;b.classList.add('sel');setTimeout(()=>{if(WS.view==='pick')wgo('plist')},110);return}
  if(a==='prov'){const v=b.dataset.v,key=v+'|'+WS.cat;b.classList.add('sel');setTimeout(()=>{if(WS.view!=='plist')return;if(!WS.draft||WS.draftKey!==key){WS.draft=newDraft(v);WS.draftKey=key}WS.flow='add';wgo('form')},110);return} /* Back then the same provider again keeps what was typed */
@@ -3513,7 +3518,11 @@ function setTab(t,push){if(editing&&t!=='space'){toast('Tap Done to finish editi
  fit();const top=$('.tabs').offsetTop;if(scrollY>top)scrollTo({top:top-0,behavior:'instant'})}
 $$('.tabrow button').forEach(b=>b.onclick=()=>setTab(b.dataset.t,true));
 addEventListener('hashchange',route);addEventListener('popstate',route);
+/* first load always opens the Profile (IDENTITY) tab at the top: a stale #space link or a restored scroll position must not land the visitor elsewhere. Tabs and in-page navigation work as before afterwards. */
+if(location.hash==='#space'){try{history.replaceState(null,'','#identity')}catch(e){}}
+try{history.scrollRestoration='manual'}catch(e){}
 route();
+if(CURKEY==='main')scrollTo({top:0,behavior:'instant'});
 /* ---- actions ---- */
 document.addEventListener('click',e=>{
  const c=e.target.closest('[data-copy]');if(c)return copy(c.dataset.copy,c.dataset.label);
