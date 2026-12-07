@@ -1094,7 +1094,9 @@ a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:act
    Shown while html has .cq-loading. Removing that class fades the screen out and reveals the profile.
    Base styles are the finished look, so with reduced motion (animation/transition off) everything is simply static. */
 html.cq-loading .col{visibility:hidden}
-#cq-load{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,4.5vh,38px);padding:max(20px,env(safe-area-inset-top,0px)) 20px max(20px,env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--ink);overflow:hidden;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s;overscroll-behavior:contain;touch-action:none;-webkit-user-select:none;user-select:none}
+/* no page scrollbars behind the loading screen. The gutter stays reserved (same layout width as the finished page, so nothing shifts or mis-measures on reveal) and is painted in the screen's own colour, so no strip shows */
+html.cq-loading{overflow:hidden;scrollbar-gutter:stable;overscroll-behavior:none;background:var(--bg)}
+#cq-load{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;max-width:none;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,4.5vh,38px);padding:max(20px,env(safe-area-inset-top,0px)) 20px max(20px,env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--ink);overflow:hidden;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s;overscroll-behavior:contain;touch-action:none;-webkit-user-select:none;user-select:none}
 html.cq-loading #cq-load{opacity:1;visibility:visible;transition:none}
 html.cq-done #cq-load{display:none}
 .cq-glow{position:absolute;left:50%;top:44%;width:min(120vw,820px);aspect-ratio:1;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(146,146,146,.16),rgba(146,146,146,.05) 55%,transparent);animation:cqGlow 5.5s ease-in-out infinite alternate}
