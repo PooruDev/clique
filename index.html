@@ -935,6 +935,11 @@ a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:act
  .alist,.alist.editing{gap:10px}
  .wgrid-in{gap:12px}
  @container (min-width:640px){.wgrid-in{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ /* identity page: Music (full row) -> Socials | Gaming (two columns) -> Payments (full row); DOM order is unchanged */
+ #identity.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(20px,3.4vw,48px);align-items:start}
+ #identity>.sec{min-width:0}
+ #identity>.sec:not(#sec-socials):not(#sec-games){grid-column:1/-1}
+ #identity .alist,#identity .alist.editing{grid-template-columns:minmax(0,1fr)}
  #space{max-width:calc(640px + 2*var(--pad));margin-inline:auto}
 }
 /* music: with both blocks present, sit them side by side instead of one long stack */
@@ -944,16 +949,13 @@ a.mu-now:hover{background:#262626;border-color:rgba(255,255,255,.2)}a.mu-now:act
  #sec-music:has(.mu-block+.mu-block)>.mu-block{grid-column:auto}
  #sec-music:has(.mu-block+.mu-block)>.mu-block+.mu-block{margin-top:0}
 }
-/* >=900px: left-aligned header and a two-column identity page (socials | gaming + payments) */
+/* >=900px: left-aligned header */
 @media(min-width:900px) and (max-width:1199px),(min-width:1200px) and (pointer:coarse){
  :root{--k:1.2;--cb:128px;--wmax:1180px;--pad:max(clamp(32px,3.8vw,48px),calc((100vw - var(--wmax))/2))}
  .head{align-items:flex-start;text-align:left}
  .nm{align-items:flex-start;margin-top:18px}h1{font-size:2.25rem}.un{font-size:1.1rem}
  .bio{max-width:64ch;font-size:1.05rem;text-wrap:pretty}
  .loc,.eng{justify-content:flex-start}
- #identity.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,4vw,56px);align-items:start}
- #identity>.sec{min-width:0}#sec-music{grid-column:1/-1}#sec-socials{grid-row:span 2}
- #identity .alist,#identity .alist.editing{grid-template-columns:minmax(0,1fr)}
  #identity .wsw{margin-inline:0}
  #space{max-width:calc(680px + 2*var(--pad))}
 }
