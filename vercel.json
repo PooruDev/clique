@@ -1,0 +1,15 @@
+{
+  "rewrites": [
+    { "source": "/activate/:cardId", "destination": "/api/activate?cardId=:cardId" },
+    { "source": "/clique-config.js", "destination": "/api/config" }
+  ],
+  "redirects": [
+    { "source": "/@:username", "destination": "/index.html?as=visitor&u=:username", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ] }
+  ]
+}
