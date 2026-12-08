@@ -7,8 +7,15 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-<script>/* already signed in -> straight to the profile */
-try{if(localStorage.getItem('clique.session')){document.documentElement.style.visibility='hidden';location.replace('index.html')}}catch(e){}</script>
+<script>/* flow: intro slides -> login form -> "Ready to tap" -> index.html (its loading screen, then the profile).
+   signed in -> straight to the profile; intro already seen -> straight to the form; ?intro replays everything from the start. */
+(function(){var d=document.documentElement,s=false,o=false;try{
+ if(/[?&]intro\b/.test(location.search)){localStorage.removeItem('clique.session');localStorage.removeItem('clique.onboarded');localStorage.removeItem('clique.swipeHint')}
+ s=!!localStorage.getItem('clique.session');o=localStorage.getItem('clique.onboarded')==='1';
+}catch(e){}
+if(s){d.style.visibility='hidden';location.replace('index.html');return}
+if(o)d.classList.add('ob-done');   /* intro already seen: straight to the form */
+})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -200,8 +207,274 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
 .vp.ready{transition:height .5s cubic-bezier(.3,.7,.2,1)}
 @media(prefers-reduced-motion:reduce){.panel>*,#p1[inert]>*,#p2[inert]>*{transition:none;transform:none;filter:none}}
 </style>
+<noscript><style>#onb{display:none!important}</style></noscript>
+<style>
+/* ======== CLIQUE intro slides (sits in front of the Welcome screen; nothing above is changed) ======== */
+.ob-done #onb{display:none}
+#onb{--ob-bg:#0a0a0a;--ob-ink:#f2f2f2;--ob-mid:#929292;--ob-line:rgba(255,255,255,.12);--ob-glass:rgba(28,28,28,.72);
+ position:fixed;inset:0;z-index:100;background:var(--ob-bg);color:var(--ob-ink);color-scheme:dark;
+ transition:opacity .55s cubic-bezier(.4,0,.2,1),transform .55s cubic-bezier(.4,0,.2,1)}
+#onb.leaving{opacity:0;transform:scale(1.025);pointer-events:none}
+#onb button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#onb :focus-visible{outline:2px solid var(--ob-ink);outline-offset:3px;border-radius:999px}
+.ob-in{position:relative;width:100%;max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.ob-halo{position:absolute;left:50%;top:38%;width:min(150vw,640px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:-1;
+ background:radial-gradient(closest-side,rgba(146,146,146,.20),rgba(146,146,146,.06) 55%,transparent)}
+
+/* top bar */
+.ob-top{flex:none;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 20px 0 24px;display:flex;align-items:center;justify-content:space-between}
+.ob-mark{font-weight:800;font-size:.85rem;letter-spacing:.24em;transition:opacity .4s}
+.ob-in.s0 .ob-mark{opacity:0}
+.ob-skip{min-height:44px;padding:0 12px;margin-right:-12px;font-weight:700;font-size:.9rem;color:var(--ob-mid);transition:color .2s}
+.ob-skip:hover{color:var(--ob-ink)}
+
+/* slides */
+.ob-vp{flex:1;min-height:0;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ob-vp.drag{cursor:grabbing}
+.ob-track{display:flex;height:100%;transition:transform .6s cubic-bezier(.22,.8,.2,1);will-change:transform}
+.ob-vp.drag .ob-track{transition:none}
+.ob-slide{flex:0 0 100%;min-width:0;height:100%;display:flex;flex-direction:column;padding:0 24px}
+.ob-vis{flex:1;min-height:0;position:relative;container-type:size;display:grid;place-items:center}
+.ob-copy{flex:none;padding:10px 0 12px}
+.ob-copy h2{font-weight:800;font-size:clamp(1.7rem,7.6vw,2.1rem);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+.ob-copy p{margin-top:10px;color:var(--ob-mid);font-size:.97rem;line-height:1.55;font-weight:500;max-width:36ch}
+
+/* footer */
+.ob-foot{flex:none;padding:6px 24px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:18px}
+.ob-dots{display:flex;gap:6px}
+.ob-dots button{width:22px;height:22px;display:grid;place-items:center;border-radius:50%}
+.ob-dots i{display:block;height:6px;width:6px;border-radius:3px;background:rgba(255,255,255,.22);transition:width .4s cubic-bezier(.3,.7,.2,1),background .3s}
+.ob-dots button[aria-current="true"] i{width:20px;background:var(--ob-ink)}
+.ob-slot{position:relative;width:100%;height:56px}
+.ob-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ob-mid);font-weight:700;font-size:.92rem;transition:opacity .3s}
+.ob-hint svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:ob-nudge 1.8s ease-in-out infinite}
+@keyframes ob-nudge{0%,100%{transform:translateX(0);opacity:.5}50%{transform:translateX(-6px);opacity:1}}
+.ob-in.nohint .ob-hint{opacity:0}
+
+/* staged entrances: only the slide in view animates; it replays each visit */
+.ob-slide .ob-a{opacity:0}
+.ob-slide.on .ob-a{animation:ob-rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*1s)}
+@keyframes ob-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes ob-fade{from{opacity:0}to{opacity:1}}
+
+/* ---------- shared card (same look as the Welcome card) ---------- */
+.ob-card{--u:calc(var(--cw)/360);width:var(--cw)}
+.ob-card .float{animation-delay:0s}
+.ob-slide:not(.on) .float,.ob-slide:not(.on) .card::after,.ob-slide:not(.on) .card svg path{animation-play-state:paused}
+
+/* ---------- slide 1 ---------- */
+.s1-word{position:absolute;top:2%;left:0;right:0;text-align:center;font-weight:800;font-size:clamp(1.9rem,9.5vw,2.6rem);letter-spacing:.3em;padding-left:.3em}
+.s1-stage{--cw:min(330px,82vw);perspective:1100px}
+.s1-enter{opacity:0}
+.on .s1-enter{animation:s1-in 1.5s cubic-bezier(.16,.85,.2,1) .25s both}
+@keyframes s1-in{0%{opacity:0;transform:translateY(90px) rotateX(55deg) rotateZ(-8deg) scale(.82)}55%{opacity:1}100%{opacity:1;transform:none}}
+.s1-shadow{position:absolute;left:50%;bottom:9%;width:62%;height:18px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent);filter:blur(6px);opacity:0}
+.on .s1-shadow{animation:ob-fade 1.6s ease .6s both}
+
+/* ---------- phone ---------- */
+.ob-phone{--ph:min(96cqh,124cqw);font-size:calc(var(--ph)/44);width:21.5em;height:44em;position:relative;flex:none;border-radius:3.5em;
+ background:#0c0c0c;border:.32em solid #2c2c2c;box-shadow:0 0 0 .1em #000,inset 0 0 0 .1em #1a1a1a,0 3em 5em -2em rgba(0,0,0,.8);overflow:hidden;color:#f2f2f2;font-family:Manrope,system-ui,sans-serif}
+.ob-phone::before{content:"";position:absolute;top:.9em;left:50%;width:6.2em;height:1.7em;transform:translateX(-50%);border-radius:1em;background:#000;z-index:5}
+.ob-phone::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6;background:linear-gradient(115deg,rgba(255,255,255,.07),transparent 32%)}
+.ob-scr{position:absolute;inset:0;padding:3.6em 1.5em 0;display:flex;flex-direction:column;gap:1em;overflow:hidden;
+ -webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.pf-id{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25em}
+.pf-av{width:6em;height:6em;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.9em;letter-spacing:.04em;margin-bottom:.35em;
+ background:radial-gradient(circle at 30% 25%,#4a4a4a,#1c1c1c 70%);border:.08em solid rgba(255,255,255,.18)}
+.pf-name{font-weight:800;font-size:1.55em;letter-spacing:-.02em;line-height:1.1}
+.pf-sub{font-size:.8em;color:#929292;font-weight:600}
+.pf-act{display:flex;gap:.6em;justify-content:center}
+.pf-pill{height:2.7em;padding:0 1.3em;border-radius:2em;display:grid;place-items:center;font-weight:700;font-size:.82em;background:#f2f2f2;color:#111}
+.pf-ic{width:2.7em;height:2.7em;border-radius:50%;border:.08em solid rgba(255,255,255,.16);display:grid;place-items:center}
+.pf-ic svg{width:1.1em;height:1.1em}
+.pf-tabs{display:flex;border-bottom:.08em solid rgba(255,255,255,.1);font-weight:800;font-size:.72em;letter-spacing:.14em}
+.pf-tabs span{flex:1;text-align:center;padding:.9em 0;color:#6d6d6d}
+.pf-tabs span.on{color:#f2f2f2;box-shadow:0 .14em 0 #f2f2f2}
+.pf-h{font-weight:800;font-size:.72em;letter-spacing:.14em;color:#6d6d6d;margin-bottom:-.3em}
+.pf-list{display:flex;flex-direction:column;gap:.5em}
+.pf-row{display:flex;align-items:center;gap:.8em;padding:.75em .85em;border-radius:1.1em;background:#1a1a1a;font-size:.85em}
+.pf-row i{width:2.1em;height:2.1em;border-radius:.7em;background:#2a2a2a;display:grid;place-items:center;flex:none}
+.pf-row svg{width:1.15em;height:1.15em}
+.pf-row b{display:block;font-weight:700;line-height:1.2}
+.pf-row small{display:block;font-size:.82em;color:#929292;font-weight:600;line-height:1.2}
+.pf-chips{display:flex;flex-wrap:wrap;gap:.45em}
+.pf-chips span{padding:.5em 1em;border-radius:2em;background:#1a1a1a;font-size:.76em;font-weight:700}
+
+/* ---------- slide 2 ---------- */
+.s2-wrap{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.s2-wrap .ob-phone{--ph:min(94cqh,116cqw)}
+.ob-tag{position:absolute;display:flex;align-items:center;gap:8px;padding:8px 13px 8px 9px;border-radius:999px;background:var(--ob-glass);border:1px solid var(--ob-line);
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:.74rem;font-weight:700;white-space:nowrap;z-index:7}
+.ob-tag svg{width:22px;height:22px;padding:5px;border-radius:50%;background:#2a2a2a;flex:none}
+.s2-wrap .ob-tag.t1{left:0;top:20%}.s2-wrap .ob-tag.t2{right:0;top:34%}
+.s2-wrap .ob-tag.t3{left:0;top:80%}.s2-wrap .ob-tag.t4{right:0;top:64%}
+.on .ob-tag.fl{animation:ob-rise .8s cubic-bezier(.2,.8,.2,1) both,bob 5s ease-in-out infinite alternate;animation-delay:calc(var(--d)*1s),calc(var(--d)*1s + .8s)}
+@keyframes bob{from{transform:translateY(-3px)}to{transform:translateY(5px)}}
+
+/* ---------- slide 3 ---------- */
+.s3-wrap{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.s3-wrap .ob-phone{--ph:min(100cqh,124cqw)}
+.s3-idle,.s3-prof{position:absolute;inset:0}
+.s3-idle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2em;color:#929292;font-weight:700;font-size:.9em;text-align:center;padding:0 2em}
+.s3-idle svg{width:4.2em;height:4.2em;fill:none;stroke:#f2f2f2;stroke-width:1.5;stroke-linecap:round}
+.s3-prof{opacity:0}
+.s3-hand{position:absolute;left:50%;top:5%;z-index:8}
+.s3-hand .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1.2em 2em -.8em rgba(0,0,0,.8)}
+.s3-hand .ob-card{--cw:min(200px,52cqw)}
+.s3-ripple{position:absolute;left:50%;top:22%;width:5em;height:5em;margin:-2.5em 0 0 -2.5em;border-radius:50%;border:2px solid #f2f2f2;opacity:0;z-index:9;pointer-events:none;font-size:calc(min(100cqh,124cqw)/44)}
+.on .s3-hand{animation:s3-card 7s cubic-bezier(.45,.05,.3,1) .5s infinite both}
+.on .s3-idle{animation:s3-idle 7s ease .5s infinite both}
+.on .s3-prof{animation:s3-prof 7s ease .5s infinite both}
+.on .s3-ripple{animation:s3-rip 7s ease-out .5s infinite both}
+.on .s3-ripple.r2{animation-delay:.7s}
+@keyframes s3-card{0%{opacity:0;transform:translate(60%,70%) rotate(-24deg)}10%{opacity:1}30%,62%{opacity:1;transform:translate(-50%,0) rotate(-6deg)}78%,100%{opacity:0;transform:translate(70%,-20%) rotate(-18deg)}}
+@keyframes s3-idle{0%,34%{opacity:1}42%,92%{opacity:0}100%{opacity:1}}
+@keyframes s3-prof{0%,34%{opacity:0;transform:scale(.98)}44%,88%{opacity:1;transform:none}96%,100%{opacity:0}}
+@keyframes s3-rip{0%,32%{opacity:0;transform:scale(.3)}34%{opacity:.8}52%{opacity:0;transform:scale(3.2)}100%{opacity:0}}
+.s3-steps{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:10px}
+.s3-steps li{display:flex;gap:12px;align-items:flex-start;font-size:.9rem;line-height:1.4;font-weight:600;color:#bdbdbd}
+.s3-steps b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.76rem;font-weight:800;background:#f2f2f2;color:#111;margin-top:-1px}
+@media(max-height:700px){.s3-steps{gap:6px}.s3-steps li{font-size:.84rem}}
+
+/* ---------- slide 4 ---------- */
+.s4-wrap{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.s4-wrap .ob-phone{--ph:min(96cqh,118cqw);margin-left:34%}
+.s4-card{position:absolute;left:-2%;top:42%;z-index:8;--cw:min(250px,66cqw);transform:rotate(-12deg)}
+.s4-card .float{animation-duration:6s}
+.s4-wrap .ob-tag{padding:9px 14px 9px 10px}
+.s4-wrap .ob-tag.t1{left:0;top:4%}.s4-wrap .ob-tag.t2{left:3%;bottom:3%}
+.s4-note{position:absolute;right:0;top:15%;z-index:9;max-width:62%;padding:10px 14px;border-radius:16px 16px 4px 16px;background:#f2f2f2;color:#111;font-size:.74rem;font-weight:700;line-height:1.35;box-shadow:0 14px 30px -12px rgba(0,0,0,.7)}
+.s4-note small{display:block;font-size:.68rem;font-weight:800;letter-spacing:.14em;color:#6d6d6d;margin-bottom:3px}
+.on .s4-note.fl{animation:ob-rise .8s cubic-bezier(.2,.8,.2,1) both,bob 6s ease-in-out infinite alternate;animation-delay:calc(var(--d)*1s),calc(var(--d)*1s + .8s)}
+
+@media(prefers-reduced-motion:reduce){
+ #onb,.ob-track,.ob-dots i,.ob-hint,.ob-mark{transition:none}.ob-hint svg{animation:none}
+ .ob-slide .ob-a,.s1-enter,.s1-shadow,.s3-idle,.s3-prof{animation:none!important;opacity:1;transform:none}
+ .s3-hand,.s3-ripple,.s3-prof{animation:none!important}
+ .s3-hand{opacity:1;transform:translate(-50%,0) rotate(-6deg)}.s3-ripple{display:none}.s3-prof{opacity:1}.s3-idle{opacity:0}
+ .ob-tag.fl,.s4-note.fl{animation:none!important;opacity:1}
+ .float,.card::after,.card svg path{animation:none!important}.card svg path{opacity:1}
+}
+</style>
 </head>
 <body>
+<!-- ======== CLIQUE intro slides: shown first, then reveals the Welcome screen below ======== -->
+<div id="onb" role="dialog" aria-modal="true" aria-label="Introducing CLIQUE">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></symbol>
+ <symbol id="i-in" viewBox="0 0 24 24"><path d="M5 9.5v9M5 5.6v.1M10 18.5v-9m0 4c0-2.2 1.5-4 3.7-4s3.3 1.5 3.3 3.9v5.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4.5 8 7.5 5.5L19.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-tel" viewBox="0 0 24 24"><path d="M6.5 4h3l1.4 3.8-2 1.3a10 10 0 0 0 4.9 4.9l1.3-2L19 13.4v3a2 2 0 0 1-2.2 2A13.5 13.5 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-job" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+ <symbol id="i-fav" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.7-4 3.7 1 5.4L12 16.2 7.2 18.8l1-5.4-4-3.7 5.4-.7L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M6 12v6.5a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-space" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16a2.5 2.5 0 0 1-2-2.5v-7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<template id="ob-profile">
+ <div class="ob-scr">
+  <div class="pf-id"><div class="pf-av">MS</div><div class="pf-name">Maya Santos</div><div class="pf-sub">Product designer · @mayasantos</div></div>
+  <div class="pf-act"><span class="pf-pill">Save contact</span><span class="pf-ic"><svg><use href="#i-share"/></svg></span></div>
+  <div class="pf-tabs"><span class="on">IDENTITY</span><span>SPACE</span></div>
+  <div class="pf-h">SOCIALS</div>
+  <div class="pf-list">
+   <div class="pf-row"><i><svg><use href="#i-ig"/></svg></i><div><b>Instagram</b><small>@mayasantos</small></div></div>
+   <div class="pf-row"><i><svg><use href="#i-in"/></svg></i><div><b>LinkedIn</b><small>Maya Santos</small></div></div>
+  </div>
+  <div class="pf-h">CONTACT</div>
+  <div class="pf-list">
+   <div class="pf-row"><i><svg><use href="#i-mail"/></svg></i><div><b>Email</b><small>hello@mayasantos.com</small></div></div>
+  </div>
+  <div class="pf-chips"><span>Design</span><span>Film</span><span>Coffee</span></div>
+ </div>
+</template>
+
+<div class="ob-in s0" id="obIn">
+ <div class="ob-halo"></div>
+ <header class="ob-top">
+  <span class="ob-mark">CLIQUE</span>
+  <button class="ob-skip" id="obSkip" type="button">Skip</button>
+ </header>
+
+ <div class="ob-vp" id="obVp" aria-roledescription="carousel" aria-label="CLIQUE introduction">
+  <div class="ob-track" id="obTrack">
+
+   <!-- 1 · Meet the CLIQUE Card -->
+   <section class="ob-slide on" aria-roledescription="slide" aria-label="1 of 4">
+    <div class="ob-vis">
+     <div class="s1-word ob-a" style="--d:.1">CLIQUE</div>
+     <div class="ob-card s1-stage" style="--cw:min(330px,82cqw)">
+      <div class="s1-enter"><div class="float"><div class="card">
+       <div class="top"><span class="mk">CLIQUE</span><svg viewBox="0 0 24 24"><path d="M8.5 8.5a5 5 0 0 1 0 7"/><path d="M12 6a9 9 0 0 1 0 12"/><path d="M15.5 3.5a13 13 0 0 1 0 17"/></svg></div>
+       <span class="bt">NFC</span>
+      </div></div></div>
+     </div>
+     <div class="s1-shadow"></div>
+    </div>
+    <div class="ob-copy">
+     <h2 class="ob-a" style="--d:.9">Your identity starts here.</h2>
+     <p class="ob-a" style="--d:1.05">The black CLIQUE NFC card that opens your whole profile with a single tap.</p>
+    </div>
+   </section>
+
+   <!-- 2 · What is CLIQUE? -->
+   <section class="ob-slide" aria-roledescription="slide" aria-label="2 of 4" inert>
+    <div class="ob-vis"><div class="s2-wrap">
+     <div class="ob-a" style="--d:.1"><div class="ob-phone" data-profile></div></div>
+     <span class="ob-tag fl t1" style="--d:.5"><svg><use href="#i-ig"/></svg>Socials</span>
+     <span class="ob-tag fl t2" style="--d:.65"><svg><use href="#i-mail"/></svg>Contact</span>
+     <span class="ob-tag fl t3" style="--d:.8"><svg><use href="#i-job"/></svg>Professional</span>
+     <span class="ob-tag fl t4" style="--d:.95"><svg><use href="#i-fav"/></svg>Interests</span>
+    </div></div>
+    <div class="ob-copy">
+     <h2 class="ob-a" style="--d:.2">More Than a Card.</h2>
+     <p class="ob-a" style="--d:.3">CLIQUE brings your social accounts, contact details, professional identity and personal interests into one digital profile.</p>
+    </div>
+   </section>
+
+   <!-- 3 · How it works -->
+   <section class="ob-slide" aria-roledescription="slide" aria-label="3 of 4" inert>
+    <div class="ob-vis"><div class="s3-wrap">
+     <div class="ob-phone"><div class="s3-idle"><svg viewBox="0 0 24 24"><path d="M8.5 8.5a5 5 0 0 1 0 7"/><path d="M12 6a9 9 0 0 1 0 12"/><path d="M15.5 3.5a13 13 0 0 1 0 17"/></svg>Ready for a tap</div><div class="s3-prof" data-profile></div></div>
+     <div class="s3-hand"><div class="ob-card"><div class="float"><div class="card"><div class="top"><span class="mk">CLIQUE</span><svg viewBox="0 0 24 24"><path d="M8.5 8.5a5 5 0 0 1 0 7"/><path d="M12 6a9 9 0 0 1 0 12"/><path d="M15.5 3.5a13 13 0 0 1 0 17"/></svg></div><span class="bt">NFC</span></div></div></div></div>
+     <i class="s3-ripple"></i><i class="s3-ripple r2"></i>
+    </div></div>
+    <div class="ob-copy">
+     <h2 class="ob-a" style="--d:.1">Tap. Share. Connect.</h2>
+     <ol class="s3-steps">
+      <li class="ob-a" style="--d:.2"><b>1</b>Get your CLIQUE NFC card.</li>
+      <li class="ob-a" style="--d:.3"><b>2</b>Create and personalize your digital profile.</li>
+      <li class="ob-a" style="--d:.4"><b>3</b>Let others tap your card or scan your QR code to view your profile instantly.</li>
+     </ol>
+    </div>
+   </section>
+
+   <!-- 4 · Your identity, one tap away -->
+   <section class="ob-slide" aria-roledescription="slide" aria-label="4 of 4" inert>
+    <div class="ob-vis"><div class="s4-wrap">
+     <div class="ob-a" style="--d:.1"><div class="ob-phone" data-profile></div></div>
+     <span class="ob-tag fl t1" style="--d:.55"><svg><use href="#i-ig"/></svg>@mayasantos</span>
+     <span class="ob-tag fl t2" style="--d:.7"><svg><use href="#i-mail"/></svg>hello@mayasantos.com</span>
+     <div class="s4-note fl" style="--d:.85"><small>SPACE</small>Loved your talk today. Let’s connect!</div>
+     <div class="s4-card ob-a" style="--d:.35"><div class="ob-card"><div class="float"><div class="card"><div class="top"><span class="mk">CLIQUE</span><svg viewBox="0 0 24 24"><path d="M8.5 8.5a5 5 0 0 1 0 7"/><path d="M12 6a9 9 0 0 1 0 12"/><path d="M15.5 3.5a13 13 0 0 1 0 17"/></svg></div><span class="bt">NFC</span></div></div></div></div>
+    </div></div>
+    <div class="ob-copy">
+     <h2 class="ob-a" style="--d:.2">Everything About You. One Tap Away.</h2>
+     <p class="ob-a" style="--d:.3">Your socials, contact details and SPACE, ready the moment someone taps.</p>
+    </div>
+   </section>
+
+  </div>
+ </div>
+
+ <footer class="ob-foot">
+  <div class="ob-dots" id="obDots"><button type="button" aria-label="Go to slide 1" aria-current="true"><i></i></button><button type="button" aria-label="Go to slide 2"><i></i></button><button type="button" aria-label="Go to slide 3"><i></i></button><button type="button" aria-label="Go to slide 4"><i></i></button></div>
+  <div class="ob-slot"><p class="ob-hint" aria-hidden="true"><span>Swipe</span><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></p></div>
+ </footer>
+ <p class="sr" id="obLive" aria-live="polite"></p>
+</div>
+</div>
+
 <main class="screen" id="screen">
  <section class="hero">
   <button class="navback" id="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
@@ -392,11 +665,11 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
    if(ok){
     ring();otp.classList.add('good');
     setTimeout(function(){
-     $('title').textContent="You're in";
+     $('title').textContent="Ready to tap";
      $('sub').hidden=true;p2.classList.add('ok');
     },520);
     try{localStorage.setItem('clique.session','1')}catch(e){}
-    setTimeout(function(){location.href=A.after},1500);
+    setTimeout(function(){location.replace(A.after)},1500);
    }else fail('That code isn\u2019t right. Try again.');
   },function(){fail('Something went wrong. Check your connection and try again.')});
  }
@@ -426,6 +699,114 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
   },function(){again.disabled=false;again.textContent='Resend code';msg.textContent='Couldn\u2019t send a new code. Try again.'});
  });
  paint();
+})();
+</script>
+<script>
+/* ---------- CLIQUE intro slides ---------- */
+(function(){
+ var ob=document.getElementById('onb');
+ if(!ob)return;
+ var started=false;
+ function init(){
+ if(started)return;started=true;
+ var $=function(id){return document.getElementById(id)};
+ var inn=$('obIn'),vp=$('obVp'),track=$('obTrack'),live=$('obLive');
+ var slides=[].slice.call(track.children),dots=[].slice.call($('obDots').children),N=slides.length;
+ var screen=document.getElementById('screen'),idx=0,done=false,timers=[];
+ var reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+ /* fill every phone with the same sample profile */
+ var tpl=$('ob-profile');
+ [].forEach.call(ob.querySelectorAll('[data-profile]'),function(h){h.appendChild(tpl.content.cloneNode(true))});
+
+ /* the Welcome screen waits underneath, untouched but not focusable */
+ if(screen)screen.inert=true;
+ /* dark status bar while the intro is up */
+ var metas=[].slice.call(document.querySelectorAll('meta[name="theme-color"]')),oldTheme=metas.map(function(m){return m.content});
+ metas.forEach(function(m){m.content='#0a0a0a'});
+
+ function setOn(i,on){slides[i].classList.toggle('on',on);slides[i].inert=!on&&i!==idx}
+ function show(n,instant){
+  n=Math.max(0,Math.min(N-1,n));
+  var prev=idx;idx=n;
+  timers.forEach(clearTimeout);timers=[];
+  slides.forEach(function(s,i){s.inert=i!==idx;s.setAttribute('aria-hidden',i!==idx?'true':'false')});
+  slides[idx].classList.add('on');
+  track.style.transition=instant||reduce?'none':'';
+  track.style.transform='translateX('+(-idx*100)+'%)';
+  dots.forEach(function(d,i){if(i===idx)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')});
+  inn.classList.toggle('s0',idx===0);
+  inn.classList.toggle('last',idx===N-1);
+  /* the Swipe hint is only for the very first time: once they move on it goes, and it never comes back */
+  if(idx>0){inn.classList.add('nohint');try{localStorage.setItem('clique.swipeHint','1')}catch(e){}}
+  $('obSkip').textContent=idx===N-1?'Done':'Skip';
+  live.textContent='Slide '+(idx+1)+' of '+N;
+  /* once the move has settled, reset the other slides so their entrances replay next visit */
+  timers.push(setTimeout(function(){slides.forEach(function(s,i){if(i!==idx)s.classList.remove('on')})},reduce?0:700));
+ }
+
+ /* ---------- leave: reveal the login form ---------- */
+ function finish(){
+  if(done)return;done=true;
+  try{localStorage.setItem('clique.onboarded','1')}catch(e){}
+  function end(){
+   document.documentElement.classList.add('ob-done');
+   if(screen)screen.inert=false;
+   metas.forEach(function(m,i){m.content=oldTheme[i]});
+   document.removeEventListener('keydown',key);
+   try{$('email').focus({preventScroll:true})}catch(e){}
+  }
+  if(reduce){end();return}
+  ob.classList.add('leaving');
+  setTimeout(end,560);
+ }
+
+ $('obSkip').addEventListener('click',finish);
+ dots.forEach(function(d,i){d.addEventListener('click',function(){show(i)})});
+ function key(e){
+  if(e.key==='ArrowRight'){if(idx===N-1)finish();else show(idx+1)}
+  else if(e.key==='ArrowLeft')show(idx-1);
+ }
+ document.addEventListener('keydown',key);
+
+ /* ---------- horizontal swipe (touch, pen and mouse) ---------- */
+ var sx=0,sy=0,dx=0,drag=false,locked=false,pid=null,t0=0,peek=-1;
+ vp.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  sx=e.clientX;sy=e.clientY;dx=0;drag=true;locked=false;pid=e.pointerId;t0=performance.now();peek=-1;
+ });
+ vp.addEventListener('pointermove',function(e){
+  if(!drag||e.pointerId!==pid)return;
+  var mx=e.clientX-sx,my=e.clientY-sy;
+  if(!locked){
+   if(Math.abs(mx)<8&&Math.abs(my)<8)return;
+   if(Math.abs(my)>Math.abs(mx)){drag=false;return}   /* vertical gesture: leave it alone */
+   locked=true;vp.classList.add('drag');try{vp.setPointerCapture(pid)}catch(_){}
+  }
+  dx=mx;
+  var edge=(idx===0&&dx>0)||(idx===N-1&&dx<0);
+  var shown=edge?dx*.28:dx;
+  /* start the neighbour's entrance as it slides into view */
+  var want=dx<0?idx+1:idx-1;
+  if(want!==peek&&want>=0&&want<N){if(peek>=0&&peek!==idx)slides[peek].classList.remove('on');peek=want;slides[want].classList.add('on')}
+  track.style.transform='translateX(calc('+(-idx*100)+'% + '+shown+'px))';
+ });
+ function release(e){
+  if(!drag||(e&&e.pointerId!==pid))return;
+  drag=false;vp.classList.remove('drag');
+  if(!locked)return;
+  var w=vp.clientWidth,v=Math.abs(dx)/Math.max(1,performance.now()-t0);
+  var go=Math.abs(dx)>w*.18||v>.45;
+  if(go&&dx<0){if(idx===N-1)finish();else show(idx+1)}else if(go&&dx>0)show(idx-1);else show(idx);
+  if(peek>=0&&peek!==idx&&!go)slides[peek].classList.remove('on');
+ }
+ vp.addEventListener('pointerup',release);
+ vp.addEventListener('pointercancel',release);
+
+ try{if(localStorage.getItem('clique.swipeHint')==='1')inn.classList.add('nohint')}catch(e){}
+ show(0,true);
+ }
+ if(!document.documentElement.classList.contains('ob-done'))init();
 })();
 </script>
 </body>

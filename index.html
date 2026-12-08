@@ -3543,7 +3543,7 @@ function openReport(){RSEL='';sheet(`<h3>Report profile</h3><p>Why are you repor
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rr]');if(r){RSEL=r.dataset.rr;$$('#sheet [data-rr]').forEach(b=>b.setAttribute('aria-checked',b===r));return}
  if(e.target.closest('[data-rsend]')){if(!RSEL){toast('Choose a reason first');return}$('#ov').classList.remove('on');toast('Report sent. Thank you.')}});
 $('#menu').onclick=e=>{const a=e.target.closest('button');if(!a)return;closeMenu();const k=a.dataset.a;
- if(owner){if(k==='edit')openPF();else if(k==='settings')openPS();else if(k==='visitor')setView(false);else if(k==='signout'){try{localStorage.removeItem('clique.session')}catch(e){}location.replace('get-started.html')}}
+ if(owner){if(k==='edit')openPF();else if(k==='settings')openPS();else if(k==='visitor')setView(false);else if(k==='signout'){try{localStorage.removeItem('clique.session');localStorage.removeItem('clique.onboarded')}catch(e){}location.replace('get-started.html')}}
  else{if(k==='owner'&&!REAL_VISITOR)setView(true);else if(k==='note')openDN();else if(k==='report')openReport()}};
 /* ---- Share profile: one sheet with the profile QR code, the link and the share actions ----
    The QR code encodes profileUrl(), the same string that Share and Copy link use, so they can never disagree. */
