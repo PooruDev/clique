@@ -220,11 +220,7 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
 .ok h1{text-align:center;align-self:center}
 .ok .donewrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding-bottom:10px}
 .rd-sub{max-width:30ch;margin:8px auto 0;color:var(--sub);font-size:1rem;line-height:1.5}
-.rd-btn{position:relative;overflow:hidden;margin-top:26px}
-.rd-btn .fill{position:absolute;inset:0;background:var(--inv);opacity:.2;transform:scaleX(0);transform-origin:left;pointer-events:none;animation:rdfill 5.2s linear forwards}
-.rd-btn .lbl{position:relative}
-@keyframes rdfill{to{transform:scaleX(1)}}
-.rd-who{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:.85rem;font-weight:600;color:var(--sub);max-width:100%}
+.rd-who{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;font-size:.85rem;font-weight:600;color:var(--sub);max-width:100%}
 .rd-who span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rd-who b{color:var(--ink);font-weight:700}
 .tick{flex:none;width:18px;height:18px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
@@ -232,8 +228,8 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
 @keyframes rdrise{from{opacity:0;transform:translateY(10px)}}
 .ok h1{animation:rdrise .6s cubic-bezier(.2,.8,.2,1) both}
 .ok .donewrap>*{animation:rdrise .6s cubic-bezier(.2,.8,.2,1) both}
-.ok .donewrap>:nth-child(1){animation-delay:.08s}.ok .donewrap>:nth-child(2){animation-delay:.18s}.ok .donewrap>:nth-child(3){animation-delay:.3s}
-@media(prefers-reduced-motion:reduce){.ready .pulse{animation:none}.s2.ready .cardwrap{transform:none}.rd-btn .fill{animation:none;display:none}.ok h1,.ok .donewrap>*{animation:none}}
+.ok .donewrap>:nth-child(1){animation-delay:.08s}.ok .donewrap>:nth-child(2){animation-delay:.2s}
+@media(prefers-reduced-motion:reduce){.ready .pulse{animation:none}.s2.ready .cardwrap{transform:none}.ok h1,.ok .donewrap>*{animation:none}}
 </style>
 <noscript><style>#onb{display:none!important}</style></noscript>
 <style>
@@ -559,7 +555,6 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
     </div>
     <div class="donewrap" role="status">
      <p class="rd-sub">Hold your CLIQUE card to the back of any phone to share your profile.</p>
-     <button class="btn pri rd-btn" id="open" type="button"><span class="fill" aria-hidden="true"></span><span class="lbl">Open my profile</span></button>
      <p class="rd-who"><i class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></i><span>Signed in as <b id="whoOk"></b></span></p>
     </div>
    </div>
@@ -705,21 +700,19 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
   },function(){fail('Something went wrong. Check your connection and try again.')});
  }
 
- /* ---------- Ready to tap: the card wakes, one clear next step; continues by itself after ~5s unless motion is reduced ---------- */
- var opened=false,autoT=0,openB=$('open'),calm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+ /* ---------- Ready to tap: the card wakes and ripples; continues by itself after ~3s, or the moment the card is tapped ---------- */
+ var opened=false,autoT=0,calm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
  function showReady(){
   $('title').textContent='Ready to tap';
   $('sub').hidden=true;$('whoOk').textContent=email;
   p2.classList.add('ok');screen.classList.add('ready');fit();
-  setTimeout(function(){try{openB.focus({preventScroll:true})}catch(e){}},700);
-  if(!calm)autoT=setTimeout(openProfile,5400);
+  autoT=setTimeout(openProfile,calm?2200:3200);
  }
  function openProfile(){
   if(opened)return;opened=true;clearTimeout(autoT);
-  ring();openB.classList.add('busy');openB.querySelector('.lbl').textContent='Opening\u2026';
+  ring();
   setTimeout(function(){location.replace(A.after)},calm?0:450);
  }
- openB.addEventListener('click',openProfile);
  $('cw').addEventListener('click',function(){if(screen.classList.contains('ready'))openProfile()});
  function fail(text){
   busy=false;gob.classList.remove('busy');gob.textContent='Verify';
