@@ -28,10 +28,14 @@ if(o)d.classList.add('ob-done');   /* intro already seen: straight to the form *
 (function(){var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),back={code:q.get('code'),error:q.get('error')||h.get('error'),errorCode:q.get('error_code')||h.get('error_code')};
 var C=window.CLIQUE_CONFIG||{},real=/^https:\/\/[^\s\/]+/i.test(C.supabaseUrl||'')&&String(C.supabaseAnonKey||'').length>=20&&!/YOUR/i.test((C.supabaseUrl||'')+(C.supabaseAnonKey||'')),sb=(real&&window.supabase)?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}}):null,card=null;
 try{card=localStorage.getItem('clique.card')}catch(e){}
-window.CLIQUE_AUTH={configured:!!sb,sb:sb,back:back,card:card,after:'index.html',
+/* One normaliser for every place an email is used (send, verify, resend cache): the server keys the code on the lowercased address. */
+function norm(e){return String(e||'').normalize('NFKC').replace(/[\s\u200b-\u200d\u2060\ufeff]/g,'').toLowerCase()}
+var DBG=/[?&]authdebug\b/.test(location.search);
+function LOG(step,x,extra){x=x||{};console.warn('CLIQUE auth '+step+' failed:',{status:x.status,code:x.code||x.name,message:x.message},extra||'')}
+window.CLIQUE_AUTH={norm:norm,debug:DBG,configured:!!sb,sb:sb,back:back,card:card,after:'index.html',
  publicProfile:function(u){return C.publicProfileUrl?C.publicProfileUrl.replace('{username}',encodeURIComponent(u)):'index.html?as=visitor&u='+encodeURIComponent(u)},
- sendCode:function(email){return sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}}).then(function(r){if(r.error)throw r.error})},
- verifyCode:function(email,code){return sb.auth.verifyOtp({email:email,token:code,type:'email'}).then(function(r){if(r.error)throw r.error;if(!r.data||!r.data.session)throw{code:'no_session'}})},
+ sendCode:function(email){var e=norm(email);return sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}}).then(function(r){if(r.error){LOG('signInWithOtp',r.error,{email:e});throw r.error}if(DBG)console.info('CLIQUE auth: code requested for',e)})},
+ verifyCode:function(email,code){var e=norm(email),t=String(code||'').replace(/\D/g,'');return sb.auth.verifyOtp({email:e,token:t,type:'email'}).then(function(r){if(r.error){LOG('verifyOtp',r.error,{email:e,tokenLength:t.length,type:'email'});throw r.error}if(!r.data||!r.data.session){LOG('verifyOtp',{code:'no_session',message:'verified but no session returned'},{email:e});throw{code:'no_session'}}})},
  oauth:function(p){return fetch(C.supabaseUrl+'/auth/v1/settings',{headers:{apikey:C.supabaseAnonKey}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(s){
   if(s&&s.external&&s.external[p]===false)throw{code:'provider_disabled'};
   return sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname,queryParams:p==='google'?{prompt:'select_account'}:{}}})}).then(function(r){if(r.error)throw r.error})}};
@@ -639,7 +643,7 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
   var v=i.value.trim();
   if(!re.test(v)){e.textContent=ERR0;e.hidden=false;i.setAttribute('aria-invalid','true');i.focus();return}
   if(!A.configured){e.textContent=NOCFG;e.hidden=false;return}
-  email=v;i.blur();go(2);
+  email=A.norm(v);i.blur();go(2);
  });
  $('cw').addEventListener('click',ring);
  /* browsers restore/autofill the field on reload without firing 'input': sync the button once now and after restore */
@@ -689,9 +693,13 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  }
  /* ---------- step 2: the code ---------- */
  var code=$('code'),cells=[].slice.call(document.querySelectorAll('.cell')),otp=$('otp'),gob=$('go'),msg=$('msg'),again=$('again');
- var busy=false,left=0,timer,sent={};
+ var busy=false,verified=false,left=0,timer,sent={};
  try{sent=JSON.parse(sessionStorage.getItem('clique.otp'))||{}}catch(_){}
- function send(){var to=email;return A.sendCode(to).then(function(){sent={email:to,at:Date.now()};try{sessionStorage.setItem('clique.otp',JSON.stringify(sent))}catch(_){}})}
+ var inflight=null;
+ function dbgs(x){return A.debug&&x?'  ['+(x.status||'')+' '+(x.code||x.name||'')+': '+(x.message||'')+']':''}
+ function send(){var to=email;if(inflight&&inflight.to===to)return inflight.p;
+  var p=A.sendCode(to).then(function(){sent={email:to,at:Date.now()};try{sessionStorage.setItem('clique.otp',JSON.stringify(sent))}catch(_){}}).then(function(){if(inflight&&inflight.p===p)inflight=null},function(x){if(inflight&&inflight.p===p)inflight=null;throw x});
+  inflight={to:to,p:p};return p}
 
  function paint(){
   var v=code.value;
@@ -708,7 +716,7 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
   var wait=sent.email===email?60-Math.floor((Date.now()-sent.at)/1000):0,to=email;
   if(wait>0)return cool(wait);   /* a code for this address was just sent: don't hit the resend limit */
   cool(60);
-  send().catch(function(x){if(to!==email||step!==2)return;cool(x&&x.status===429?60:5);msg.textContent=why(x,'Couldn\u2019t send the code. Try Resend.')});
+  send().then(function(){if(to===email&&step===2&&!verified){msg.className='msg info';msg.textContent='Code sent. Only the newest email works.'}}).catch(function(x){if(to!==email||step!==2)return;cool(x&&x.status===429?60:5);msg.textContent=why(x,'Couldn\u2019t send the code. Try Resend.')+dbgs(x)});
  }
  function leaveVerify(){killMorph();screen.classList.remove('landed');clearInterval(timer);code.value='';code.blur();busy=false;gob.classList.remove('busy');gob.textContent='Verify';clearBad();paint()}
 
@@ -721,16 +729,18 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  otp.addEventListener('click',function(){code.focus()});
 
  function submit(){
-  if(busy)return;
+  if(busy||verified)return;
   if(code.value.length<6){msg.textContent='Enter all 6 digits from your email.';return}
   busy=true;gob.classList.add('busy');gob.textContent='Verifying\u2026';paint();
-  A.verifyCode(email,code.value).then(function(){
-   ring();otp.classList.add('good');
+  var em=email,tk=code.value;
+  A.verifyCode(em,tk).then(function(){
+   verified=true;ring();otp.classList.add('good');
    try{sessionStorage.setItem('clique.justauth','1');sessionStorage.removeItem('clique.otp')}catch(e){}
    setTimeout(route,520);
   },function(x){
+   if(verified||em!==email)return;   /* answer for an address/step the user already left */
    var old=sent.email===email&&Date.now()-sent.at>36e5;   /* matches Supabase's 3600s expiry */
-   fail(x&&x.code==='otp_expired'?(old?'That code has expired. Resend to get a new one.':'That code is wrong or expired. Use the newest email or resend.'):why(x,'Couldn\u2019t verify the code. Try again.'));
+   fail(x&&x.code==='otp_expired'?(old?'That code has expired. Resend to get a new one.':'That code is wrong or expired. Use the newest email or resend.'):why(x,'Couldn\u2019t verify the code. Try again.'),x);
   });
  }
  code.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&code.value.length<6){ev.preventDefault();submit()}});
@@ -780,9 +790,9 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  $('start').addEventListener('click',function(){location.replace(A.after)});
  if(/[?&]card_error=1/.test(location.search)){e.textContent='That card link isn\u2019t valid. Check your card or contact support.';e.hidden=false}
  if(A.configured)route()
- function fail(text){
+ function fail(text,x){
   busy=false;gob.classList.remove('busy');gob.textContent='Verify';
-  msg.textContent=text;otp.classList.remove('bad');void otp.offsetWidth;otp.classList.add('bad');
+  msg.textContent=text+dbgs(x);otp.classList.remove('bad');void otp.offsetWidth;otp.classList.add('bad');
   code.value='';paint();code.focus();
  }
  $('f').addEventListener('submit',function(ev){ev.preventDefault();submit()});
@@ -800,10 +810,10 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  again.addEventListener('click',function(){
   again.disabled=true;again.textContent='Sending\u2026';
   send().then(function(){
-   msg.className='msg info';msg.textContent='New code sent.';
+   msg.className='msg info';msg.textContent='New code sent. Older codes no longer work.';
    setTimeout(function(){msg.textContent='';msg.className='msg'},2500);
    cool(60);code.focus();
-  },function(x){again.disabled=false;again.textContent='Resend code';msg.className='msg';msg.textContent=why(x,'Couldn\u2019t send a new code. Try again.')});
+  },function(x){again.disabled=false;again.textContent='Resend code';msg.className='msg';msg.textContent=why(x,'Couldn\u2019t send a new code. Try again.')+dbgs(x)});
  });
  paint();
 })();
