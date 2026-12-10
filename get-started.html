@@ -15,7 +15,7 @@
 }catch(e){}
 var m=location.search.match(/[?&]card=([A-Za-z0-9]{4,32})/)||location.pathname.match(/\/activate\/([A-Za-z0-9]{4,32})/),tapped=!!m;
 try{if(m)localStorage.setItem('clique.card',m[1].toUpperCase())}catch(e){}
-if(s&&!tapped){d.style.visibility='hidden';location.replace('index.html');return}
+if(s&&!tapped&&!/[?&#](code|error)=/.test(location.search+location.hash)){d.style.visibility='hidden';location.replace('index.html');return}
 if(o)d.classList.add('ob-done');   /* intro already seen: straight to the form */
 })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,13 +25,16 @@ if(o)d.classList.add('ob-done');   /* intro already seen: straight to the form *
 <script src="clique-config.js"></script>
 <script>
 /* Real auth via Supabase (see supabase/schema.sql). If clique-config.js has no keys, nothing is simulated: sign-in shows a setup message. */
-(function(){var C=window.CLIQUE_CONFIG||{},real=/^https:\/\/[^\s\/]+/i.test(C.supabaseUrl||'')&&String(C.supabaseAnonKey||'').length>=20&&!/YOUR/i.test((C.supabaseUrl||'')+(C.supabaseAnonKey||'')),sb=(real&&window.supabase)?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}}):null,card=null;
+(function(){var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),back={code:q.get('code'),error:q.get('error')||h.get('error'),errorCode:q.get('error_code')||h.get('error_code')};
+var C=window.CLIQUE_CONFIG||{},real=/^https:\/\/[^\s\/]+/i.test(C.supabaseUrl||'')&&String(C.supabaseAnonKey||'').length>=20&&!/YOUR/i.test((C.supabaseUrl||'')+(C.supabaseAnonKey||'')),sb=(real&&window.supabase)?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}}):null,card=null;
 try{card=localStorage.getItem('clique.card')}catch(e){}
-window.CLIQUE_AUTH={configured:!!sb,sb:sb,card:card,after:'index.html',
- publicProfile:function(u){return C.publicProfileUrl?C.publicProfileUrl.replace('{username}',encodeURIComponent(u)):'index.html?as=visitor'},
- sendCode:function(email){return sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}}).then(function(r){if(r.error)throw r.error})},
- verifyCode:function(email,code){return sb.auth.verifyOtp({email:email,token:code,type:'email'}).then(function(r){return!r.error&&!!(r.data&&r.data.session)})},
- oauth:function(p){return sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}}).then(function(r){if(r.error)throw r.error})}};
+window.CLIQUE_AUTH={configured:!!sb,sb:sb,back:back,card:card,after:'index.html',
+ publicProfile:function(u){return C.publicProfileUrl?C.publicProfileUrl.replace('{username}',encodeURIComponent(u)):'index.html?as=visitor&u='+encodeURIComponent(u)},
+ sendCode:function(email){return sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}}).then(function(r){if(r.error)throw r.error})},
+ verifyCode:function(email,code){return sb.auth.verifyOtp({email:email,token:code,type:'email'}).then(function(r){if(r.error)throw r.error;if(!r.data||!r.data.session)throw{code:'no_session'}})},
+ oauth:function(p){return fetch(C.supabaseUrl+'/auth/v1/settings',{headers:{apikey:C.supabaseAnonKey}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(s){
+  if(s&&s.external&&s.external[p]===false)throw{code:'provider_disabled'};
+  return sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname,queryParams:p==='google'?{prompt:'select_account'}:{}}})}).then(function(r){if(r.error)throw r.error})}};
 })();
 </script>
 <style>
@@ -601,6 +604,14 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  fit();requestAnimationFrame(function(){requestAnimationFrame(function(){vp.classList.add('ready')})});
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 
+ function why(x,d){x=x||{};console.warn('CLIQUE auth:',x.code||'',x.message||'');var c=x.code||'',m=x.message||'';
+  if(x.status===429||/rate_limit/.test(c))return 'Too many attempts. Wait a minute, then try again.';
+  if(c==='email_address_not_authorized'||/not authorized/i.test(m))return 'We can\u2019t email that address yet. Please contact support.';
+  if(c==='email_address_invalid')return 'That address can\u2019t receive email. Check it and try again.';
+  if(/signup_disabled|otp_disabled|email_provider_disabled/.test(c))return 'Email sign-up is turned off right now.';
+  if(/fetch|network/i.test(m))return 'Check your connection and try again.';
+  return d}
+
  /* ---------- step 1: email / Apple / Google ---------- */
  var f1=$('emailForm'),i=$('email'),e=$('emailErr');
  var ERR0='Enter a valid email address.',NOCFG='Sign-in isn\u2019t set up yet: add your Supabase keys in clique-config.js.';
@@ -611,9 +622,10 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
    if(!A.configured){e.textContent=NOCFG;e.hidden=false;return}
    a.classList.add('busy');a.lastChild.textContent='Continuing\u2026';
    try{sessionStorage.setItem('clique.justauth','1')}catch(_){}
-   A.oauth(a.dataset.oauth).catch(function(){a.classList.remove('busy');a.lastChild.textContent=label;e.textContent='Couldn\u2019t start sign-in. Try again.';e.hidden=false});
+   A.oauth(a.dataset.oauth).catch(function(x){a.classList.remove('busy');a.lastChild.textContent=label;e.textContent=x&&x.code==='provider_disabled'?label.replace('Continue with ','')+' sign-in isn\u2019t available yet. Use your email instead.':why(x,'Couldn\u2019t start sign-in. Try again.');e.hidden=false});
   });
  });
+ window.addEventListener('pageshow',function(ev){if(ev.persisted)location.reload()});
  i.addEventListener('input',function(){
   var ok=re.test(i.value.trim());
   f1.classList.toggle('ok',ok);
@@ -677,7 +689,9 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  }
  /* ---------- step 2: the code ---------- */
  var code=$('code'),cells=[].slice.call(document.querySelectorAll('.cell')),otp=$('otp'),gob=$('go'),msg=$('msg'),again=$('again');
- var busy=false,left=0,timer;
+ var busy=false,left=0,timer,sent={};
+ try{sent=JSON.parse(sessionStorage.getItem('clique.otp'))||{}}catch(_){}
+ function send(){var to=email;return A.sendCode(to).then(function(){sent={email:to,at:Date.now()};try{sessionStorage.setItem('clique.otp',JSON.stringify(sent))}catch(_){}})}
 
  function paint(){
   var v=code.value;
@@ -690,8 +704,11 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  function clearBad(){otp.classList.remove('bad');otp.classList.remove('good');msg.className='msg';msg.textContent=''}
  function enterVerify(){
   $('who').textContent=email;
-  code.value='';busy=false;clearBad();paint();cool(30);
-  Promise.resolve(A.sendCode(email)).catch(function(){msg.textContent='Couldn\u2019t send the code. Try Resend.'});
+  code.value='';busy=false;clearBad();paint();
+  var wait=sent.email===email?60-Math.floor((Date.now()-sent.at)/1000):0,to=email;
+  if(wait>0)return cool(wait);   /* a code for this address was just sent: don't hit the resend limit */
+  cool(60);
+  send().catch(function(x){if(to!==email||step!==2)return;cool(x&&x.status===429?60:5);msg.textContent=why(x,'Couldn\u2019t send the code. Try Resend.')});
  }
  function leaveVerify(){killMorph();screen.classList.remove('landed');clearInterval(timer);code.value='';code.blur();busy=false;gob.classList.remove('busy');gob.textContent='Verify';clearBad();paint()}
 
@@ -704,16 +721,19 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  otp.addEventListener('click',function(){code.focus()});
 
  function submit(){
-  if(busy||code.value.length<6)return;
+  if(busy)return;
+  if(code.value.length<6){msg.textContent='Enter all 6 digits from your email.';return}
   busy=true;gob.classList.add('busy');gob.textContent='Verifying\u2026';paint();
-  Promise.resolve(A.verifyCode(email,code.value)).then(function(ok){
-   if(ok){
-    ring();otp.classList.add('good');
-    try{sessionStorage.setItem('clique.justauth','1')}catch(e){}
-    setTimeout(route,520);
-   }else fail('That code isn\u2019t right. Try again.');
-  },function(){fail('Something went wrong. Check your connection and try again.')});
+  A.verifyCode(email,code.value).then(function(){
+   ring();otp.classList.add('good');
+   try{sessionStorage.setItem('clique.justauth','1');sessionStorage.removeItem('clique.otp')}catch(e){}
+   setTimeout(route,520);
+  },function(x){
+   var old=sent.email===email&&Date.now()-sent.at>36e5;   /* matches Supabase's 3600s expiry */
+   fail(x&&x.code==='otp_expired'?(old?'That code has expired. Resend to get a new one.':'That code is wrong or expired. Use the newest email or resend.'):why(x,'Couldn\u2019t verify the code. Try again.'));
+  });
  }
+ code.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&code.value.length<6){ev.preventDefault();submit()}});
 
  /* ---------- after sign-in: Ready to tap -> Activate Card -> Welcome. Every step comes from the backend, nothing is assumed ---------- */
  var sb=A.sb,CARD=A.card,tappedNow=/[?&]card=/.test(location.search)||/\/activate\//.test(location.pathname),acting=false;
@@ -728,10 +748,15 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  function route(){
   var jus=false;try{jus=sessionStorage.getItem('clique.justauth')==='1';sessionStorage.removeItem('clique.justauth')}catch(_){}
   return sb.auth.getSession().then(function(r){
-   var s=r.data&&r.data.session;if(!s)return;
+   var s=r.data&&r.data.session,b=A.back;
+   if(b.code||b.error)history.replaceState(null,'',location.pathname);
+   if(!s){
+    if(b.code||b.error){e.textContent=/otp_expired/.test(b.errorCode)?'That email link has expired. Enter your email for a new code.':/denied|cancel/i.test(b.error)?'Sign-in was cancelled.':'Sign-in didn\u2019t finish. Please try again in this browser.';e.hidden=false}
+    return}
    email=s.user.email||'';
    return Promise.all([rpc('my_card_state'),CARD?rpc('card_status',{p_card:CARD}):null]).then(function(x){
     var st=x[0],cs=x[1];
+    if(st.card_id||(cs&&cs.state!=='unclaimed')){try{localStorage.removeItem('clique.card')}catch(_){}}   /* nothing left to activate */
     if(st.card_id){try{localStorage.setItem('clique.session','1')}catch(_){}return location.replace(A.after)}   /* already has a card: straight to their profile */
     if(!CARD)return show('Ready to tap',READY,'');
     if(cs.state==='unclaimed'){   /* second tap (or a returning customer): activate. A brand-new account just made on this tap waits for the second tap */
@@ -774,11 +799,11 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  }
  again.addEventListener('click',function(){
   again.disabled=true;again.textContent='Sending\u2026';
-  Promise.resolve(A.sendCode(email)).then(function(){
+  send().then(function(){
    msg.className='msg info';msg.textContent='New code sent.';
    setTimeout(function(){msg.textContent='';msg.className='msg'},2500);
-   cool(30);code.focus();
-  },function(){again.disabled=false;again.textContent='Resend code';msg.textContent='Couldn\u2019t send a new code. Try again.'});
+   cool(60);code.focus();
+  },function(x){again.disabled=false;again.textContent='Resend code';msg.className='msg';msg.textContent=why(x,'Couldn\u2019t send a new code. Try again.')});
  });
  paint();
 })();

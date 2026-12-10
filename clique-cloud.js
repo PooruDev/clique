@@ -39,7 +39,7 @@ function wipe(){KEYS.concat(['clique.cloud.uid']).forEach(function(k){_rm.call(L
 window.cliqueCloud={signOut:function(){flush();return sb.auth.signOut().catch(function(){}).then(function(){wipe();Object.keys(LS).forEach(function(k){if(k.indexOf('sb-')===0)_rm.call(LS,k)})})}};
 
 sb.auth.getSession().then(function(r){
- var s=r.data&&r.data.session;if(!s)return;uid=s.user.id;
+ var s=r.data&&r.data.session;if(!s){if(!r.error){_rm.call(LS,'clique.session');location.replace('get-started.html')}return}uid=s.user.id;
  var prev=_get.call(LS,'clique.cloud.uid'),changed=false;
  if(prev&&prev!==uid){wipe();changed=true}   /* another account's data on this device is never adopted */
  return Promise.all([sb.from('profile_data').select('key,value').eq('user_id',uid),sb.rpc('my_card_state')]).then(function(x){
