@@ -231,7 +231,6 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
 .ok .donewrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding-bottom:8px}
 .donewrap .msg:empty{min-height:0;margin:0}
 .rd-sub{max-width:30ch;margin:8px auto 0;color:var(--sub);font-size:1rem;line-height:1.5}
-.activation-link{margin-top:12px;font-size:.9rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .rd-who{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;font-size:.85rem;font-weight:600;color:var(--sub);max-width:100%}
 .rd-who span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rd-who b{color:var(--ink);font-weight:700}
@@ -567,9 +566,7 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
     <div class="donewrap" role="status">
      <p class="rd-sub" id="rdSub">Hold your CLIQUE card to the back of any phone to share your profile.</p>
      <p class="rd-who"><i class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></i><span>Signed in as <b id="whoOk"></b></span></p>
-     <button class="btn pri" id="act" type="button" hidden>Activate Card</button>
      <button class="btn pri" id="start" type="button" hidden>Start Customizing</button>
-     <a class="activation-link" id="retryActivation" href="#" hidden>Open the activation link again</a>
      <p class="msg" id="actMsg" role="alert"></p>
     </div>
    </div>
@@ -747,18 +744,21 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  }
  code.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&code.value.length<6){ev.preventDefault();submit()}});
 
- /* ---------- after sign-in: Ready to tap -> Activate Card -> Welcome. Every step comes from the backend, nothing is assumed ---------- */
+ /* ---------- after sign-in: Ready to tap -> automatic activation -> Welcome ---------- */
  var sb=A.sb,q0=new URLSearchParams(location.search),urlCard=(q0.get('card')||'').toUpperCase(),pathMatch=location.pathname.match(/^\/activate\/([A-Za-z0-9]{4,32})\/?$/),activationCard=(pathMatch&&pathMatch[1]||urlCard).toUpperCase();
  if(activationCard&&!/^[A-Z0-9]{4,32}$/.test(activationCard))activationCard='';
  var tap=!!activationCard,CARD=activationCard||A.card,acting=false;
  /* Capture the URL card before cleaning it. route() consumes this fresh-load marker once, before auth can return later. */
  if(q0.has('card')){q0.delete('card');try{history.replaceState(history.state,'',location.pathname+(q0.toString()?'?'+q0.toString():'')+location.hash)}catch(_){}}
- var READY='Tap your CLIQUE card again to activate it. Hold it near the top of your phone. If the tap does not reopen this page, use the activation link below.',BADCARD=/[?&]card_error=1/.test(location.search);
+ var READY='Tap your CLIQUE card again to activate it. Hold it near the top of your phone.',READY_KEY='clique.activationReady',BADCARD=/[?&]card_error=1/.test(location.search);
  function rpc(n,a){return sb.rpc(n,a).then(function(r){if(r.error)throw r.error;return r.data})}
+ function isReadyFor(userId){try{return localStorage.getItem(READY_KEY)===String(userId)+'|'+CARD}catch(_){return false}}
+ function markReadyFor(userId){try{localStorage.setItem(READY_KEY,String(userId)+'|'+CARD)}catch(_){}}
+ function clearReady(){try{localStorage.removeItem(READY_KEY)}catch(_){}}
  function show(title,sub,btn){
   var o=$('onb');if(o)o.remove();screen.inert=false;document.documentElement.classList.add('ob-done');
   $('title').textContent=title;$('sub').hidden=true;$('rdSub').textContent=sub;$('whoOk').textContent=email;
-  $('act').hidden=btn!=='act';$('start').hidden=btn!=='start';$('retryActivation').hidden=btn!=='ready';if(CARD)$('retryActivation').href='/activate/'+encodeURIComponent(CARD);$('actMsg').textContent='';
+  $('start').hidden=btn!=='start';$('actMsg').textContent='';
   p1.inert=true;p2.inert=false;step=2;p2.classList.add('ok');screen.classList.add('s2','ready');fit();
  }
  /* A tap is a page load that arrived through /activate/<id> (the NFC URL). Activation starts ONLY from that. There is no Activate button: reloads, back/forward and the return from Google/email never count. */
@@ -772,12 +772,13 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
    });
   }).then(function(){
    try{localStorage.setItem('clique.session','1');localStorage.removeItem('clique.card')}catch(_){}
+   clearReady();
    ring();show('Card activated','Your card is linked to your account. Opening your profile\u2026','start');
    setTimeout(function(){location.replace(A.after)},2200);
   },function(err){
    acting=false;var m=String(err&&err.message||'');
    if(/jwt|not signed in/i.test(m)){show('Session expired','Please sign in again, then tap your card.','');return sb.auth.signOut().catch(function(){}).then(function(){setTimeout(function(){location.replace('get-started.html')},1800)})}
-   show('Couldn\u2019t activate this card',/already|claimed|eligible/i.test(m)?'This card is already claimed or isn\u2019t eligible. Check your card or contact support.':'Check your connection, then tap your card again.','ready');
+   show('Couldn\u2019t activate this card',/already|claimed|eligible/i.test(m)?'This card is already claimed or isn\u2019t eligible. Check your card or contact support.':'Check your connection, then tap your card again.','');
   });
  }
  function route(){
@@ -792,16 +793,21 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
    email=s.user.email||'';
    return Promise.all([rpc('my_card_state'),CARD?rpc('card_status',{p_card:CARD}):null]).then(function(x){
     var st=x[0],cs=x[1];
-    if(st.card_id){try{localStorage.setItem('clique.session','1');localStorage.removeItem('clique.card')}catch(_){}return location.replace(A.after)}   /* already has a card: straight to their profile */
+    if(st.card_id){try{localStorage.setItem('clique.session','1');localStorage.removeItem('clique.card')}catch(_){}clearReady();return location.replace(A.after)}   /* already has a card: straight to their profile */
     if(!CARD)return BADCARD?show('Card unavailable','That card link isn\u2019t valid. Check your card or contact support.',''):show('Your account is ready',READY,'');
-    if(cs.state==='unclaimed')return isTap?activate():show('Your account is ready',READY,'ready');
+    if(cs.state==='unclaimed'){
+     if(isTap&&isReadyFor(s.user.id))return activate();
+     markReadyFor(s.user.id);
+     return show('Your account is ready',READY,'');
+    }
+    clearReady();
     try{localStorage.removeItem('clique.card')}catch(_){}   /* nothing left to activate */
     if(cs.state==='active')return cs.published&&cs.username?location.replace(A.publicProfile(cs.username)):show('Card already activated','This card is already linked to an account.','');
     show('Card unavailable','We couldn\u2019t find an eligible card for this link. Check the card or contact support.','');
    });
   }).catch(function(x){
    if(/jwt|not signed in/i.test(String(x&&x.message||'')))return sb.auth.signOut().catch(function(){}).then(function(){location.replace('get-started.html')});
-   show('Something went wrong','Check your connection and reload.','ready')});
+   show('Something went wrong','Check your connection and reload.','')});
  }
  $('start').addEventListener('click',function(){location.replace(A.after)});
  if(BADCARD){CARD=null;try{localStorage.removeItem('clique.card')}catch(_){}e.textContent='That card link isn\u2019t valid. Check your card or contact support.';e.hidden=false}
