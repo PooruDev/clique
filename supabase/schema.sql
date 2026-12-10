@@ -96,22 +96,38 @@ create or replace function public.filter_pub(a jsonb) returns jsonb language sql
   select coalesce(jsonb_agg(x),'[]'::jsonb) from jsonb_array_elements(case when jsonb_typeof(a)='array' then a else '[]'::jsonb end) x
   where coalesce((x->>'pub')::boolean,true) $$;
 
--- What the world may see of a PUBLISHED profile. Private keys (notes, themes list) and unpublished payment methods / hidden accounts never leave.
+-- Payment methods leave the database already reduced to what a visitor may see:
+--   full account number/ident only when the owner chose "share" (an email is masked to j•••@domain), balance only when the owner made it public.
+create or replace function public.pub_method(x jsonb) returns jsonb language sql immutable as $$
+  select case
+    when coalesce(x->'share'='true'::jsonb,false) then b
+    when position('@' in coalesce(b->>'ident',''))>1 then b||jsonb_build_object('ident',left(split_part(b->>'ident','@',1),1)||'•••@'||split_part(b->>'ident','@',2))
+    else b-'ident' end
+  from (select case when coalesce(x->'balPub'='true'::jsonb,false) then x else x-'bal'-'balPub' end as b) s $$;
+create or replace function public.pub_methods(a jsonb) returns jsonb language sql immutable as $$
+  select coalesce(jsonb_agg(public.pub_method(x)),'[]'::jsonb)
+  from jsonb_array_elements(case when jsonb_typeof(a)='array' then a else '[]'::jsonb end) x
+  where jsonb_typeof(x)='object' and coalesce((x->>'pub')::boolean,false) $$;
+
+-- What the world may see of a PUBLISHED profile. Private keys (notes, themes list), private payment methods, hidden accounts and hidden education never leave.
 create or replace function public.public_profile(p_username text) returns jsonb language plpgsql stable security definer set search_path=public as $$
 declare p profiles; d jsonb;
 begin
   select * into p from profiles where username=lower(p_username) and published;
   if not found then return null; end if;
   select coalesce(jsonb_object_agg(key, case key
-      when 'clique.wallet.v1' then (case when coalesce((value->>'balPublic')::boolean,false) then value else value-'balance' end) || jsonb_build_object('methods',filter_pub(value->'methods'))
+      when 'clique.wallet.v1' then (case when coalesce((value->>'balPublic')::boolean,false) then value else value-'balance' end) || jsonb_build_object('methods',pub_methods(value->'methods'))
       when 'clique.accounts.v1' then value || jsonb_build_object('socials',filter_pub(value->'socials'),'games',filter_pub(value->'games'))
+      when 'clique.education.v1' then value || jsonb_build_object('items',filter_pub(value->'items'))
       else value end),'{}'::jsonb) into d
   from profile_data where user_id=p.user_id
    and key in('clique.profile.v1','clique.settings.v1','clique.note.v1','clique.wallet.v1','clique.accounts.v1','clique.education.v1','clique.space.v6','clique.space.theme.v1');
   if not (d ? 'clique.profile.v1') then return null; end if;
+  if d->'clique.settings.v1'->>'location'='false' then d:=jsonb_set(d,array['clique.profile.v1'],(d->'clique.profile.v1')-'location'); end if;
   return jsonb_build_object('username',p.username,'data',d);
 end $$;
 
+revoke all on function public.pub_method(jsonb), public.pub_methods(jsonb) from public;
 revoke all on function public.pd_guard(), public.my_card_state(), public.card_status(text), public.activate_card(text), public.set_published(boolean), public.public_profile(text) from public;
 grant execute on function public.my_card_state(), public.activate_card(text), public.set_published(boolean) to authenticated;
 grant execute on function public.card_status(text), public.public_profile(text) to anon, authenticated;
