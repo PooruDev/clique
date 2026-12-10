@@ -745,8 +745,10 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
  code.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&code.value.length<6){ev.preventDefault();submit()}});
 
  /* ---------- after sign-in: Ready to tap -> Activate Card -> Welcome. Every step comes from the backend, nothing is assumed ---------- */
- var sb=A.sb,CARD=A.card,tappedNow=/[?&]card=/.test(location.search)||/\/activate\//.test(location.pathname),acting=false;
- var READY='Hold your CLIQUE card to the back of your phone to continue.';
+ var sb=A.sb,CARD=A.card,tap=/[?&]card=/.test(location.search)||/\/activate\//.test(location.pathname),acting=false;
+ /* The card id now lives in localStorage. Remove it from the address bar so a reload, a back/forward restore or the return from Google/email can never look like a fresh NFC tap. Only a page load that ARRIVED with the card in its URL is a tap, and route() consumes it once. */
+ if(/[?&]card=/.test(location.search)){try{var q0=new URLSearchParams(location.search);q0.delete('card');history.replaceState(history.state,'',location.pathname+(q0.toString()?'?'+q0.toString():'')+location.hash)}catch(_){}}
+ var READY='Tap your CLIQUE card again to activate it. Hold it near the top of your phone.',BADCARD=/[?&]card_error=1/.test(location.search);
  function rpc(n,a){return sb.rpc(n,a).then(function(r){if(r.error)throw r.error;return r.data})}
  function show(title,sub,btn){
   var o=$('onb');if(o)o.remove();screen.inert=false;document.documentElement.classList.add('ob-done');
@@ -754,8 +756,23 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
   $('act').hidden=btn!=='act';$('start').hidden=btn!=='start';$('actMsg').textContent='';
   p1.inert=true;p2.inert=false;step=2;p2.classList.add('ok');screen.classList.add('s2','ready');fit();
  }
+ /* A tap is a page load that arrived through /activate/<id> (the NFC URL). Activation starts ONLY from that. There is no Activate button: reloads, back/forward and the return from Google/email never count. */
+ function activate(){
+  if(acting)return;acting=true;
+  show('Activating your card','Linking your card to your account\u2026','');
+  return rpc('activate_card',{p_card:CARD}).then(function(){
+   try{localStorage.setItem('clique.session','1');localStorage.removeItem('clique.card')}catch(_){}
+   ring();show('Card activated','Your card is linked to your account. Opening your profile\u2026','start');
+   setTimeout(function(){location.replace(A.after)},2200);
+  },function(err){
+   acting=false;var m=String(err&&err.message||'');
+   if(/jwt|not signed in/i.test(m)){show('Session expired','Please sign in again, then tap your card.','');return sb.auth.signOut().catch(function(){}).then(function(){setTimeout(function(){location.replace('get-started.html')},1800)})}
+   show('Couldn\u2019t activate this card',/already|claimed|eligible/i.test(m)?'This card is already claimed or isn\u2019t eligible. Check your card or contact support.':'Check your connection, then tap your card again.','');
+  });
+ }
  function route(){
-  var jus=false;try{jus=sessionStorage.getItem('clique.justauth')==='1';sessionStorage.removeItem('clique.justauth')}catch(_){}
+  var isTap=tap;tap=false;
+  try{sessionStorage.removeItem('clique.justauth')}catch(_){}
   return sb.auth.getSession().then(function(r){
    var s=r.data&&r.data.session,b=A.back;
    if(b.code||b.error)history.replaceState(null,'',location.pathname);
@@ -765,29 +782,19 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
    email=s.user.email||'';
    return Promise.all([rpc('my_card_state'),CARD?rpc('card_status',{p_card:CARD}):null]).then(function(x){
     var st=x[0],cs=x[1];
-    if(st.card_id||(cs&&cs.state!=='unclaimed')){try{localStorage.removeItem('clique.card')}catch(_){}}   /* nothing left to activate */
-    if(st.card_id){try{localStorage.setItem('clique.session','1')}catch(_){}return location.replace(A.after)}   /* already has a card: straight to their profile */
-    if(!CARD)return show('Ready to tap',READY,'');
-    if(cs.state==='unclaimed'){   /* second tap (or a returning customer): activate. A brand-new account just made on this tap waits for the second tap */
-     return((tappedNow&&!jus)||(jus&&!st.new_account))?show('Activate your card','Card '+CARD+' is ready to link to your account.','act'):show('Ready to tap',READY,'');
-    }
-    if(cs.state==='active'){return cs.published&&cs.username?location.replace(A.publicProfile(cs.username)):show('Card already activated','This card is already linked to an account.','')}
+    if(st.card_id){try{localStorage.setItem('clique.session','1');localStorage.removeItem('clique.card')}catch(_){}return location.replace(A.after)}   /* already has a card: straight to their profile */
+    if(!CARD)return BADCARD?show('Card unavailable','That card link isn\u2019t valid. Check your card or contact support.',''):show('Your account is ready',READY,'');
+    if(cs.state==='unclaimed')return isTap?activate():show('Your account is ready',READY,'');
+    try{localStorage.removeItem('clique.card')}catch(_){}   /* nothing left to activate */
+    if(cs.state==='active')return cs.published&&cs.username?location.replace(A.publicProfile(cs.username)):show('Card already activated','This card is already linked to an account.','');
     show('Card unavailable','We couldn\u2019t find an eligible card for this link. Check the card or contact support.','');
    });
-  }).catch(function(){show('Something went wrong','Check your connection and reload.','')});
+  }).catch(function(x){
+   if(/jwt|not signed in/i.test(String(x&&x.message||'')))return sb.auth.signOut().catch(function(){}).then(function(){location.replace('get-started.html')});
+   show('Something went wrong','Check your connection and reload.','')});
  }
- $('act').addEventListener('click',function(){
-  var b=$('act');if(acting)return;acting=true;b.classList.add('busy');b.textContent='Activating\u2026';$('actMsg').textContent='';
-  rpc('activate_card',{p_card:CARD}).then(function(){
-   try{localStorage.setItem('clique.session','1');localStorage.removeItem('clique.card')}catch(_){}
-   ring();show('Welcome to CLIQUE','Your card is activated. Make your profile yours.','start');
-  },function(err){
-   acting=false;b.classList.remove('busy');b.textContent='Activate Card';
-   $('actMsg').textContent=/already|claimed|eligible/i.test(err&&err.message||'')?'This card can\u2019t be activated: it\u2019s already claimed or not eligible.':'Couldn\u2019t activate. Check your connection and try again.';
-  });
- });
  $('start').addEventListener('click',function(){location.replace(A.after)});
- if(/[?&]card_error=1/.test(location.search)){e.textContent='That card link isn\u2019t valid. Check your card or contact support.';e.hidden=false}
+ if(BADCARD){CARD=null;try{localStorage.removeItem('clique.card')}catch(_){}e.textContent='That card link isn\u2019t valid. Check your card or contact support.';e.hidden=false}
  if(A.configured)route()
  function fail(text,x){
   busy=false;gob.classList.remove('busy');gob.textContent='Verify';

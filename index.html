@@ -1212,6 +1212,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 setTimeout(function(){if(!fin&&msg)msg.textContent='Still loading, almost there'},Math.max(0,3500-performance.now()));
 setTimeout(finish,Math.max(0,6000-performance.now()));
 window.cliqueBoot={wait:function(pr){if(fin)return;extras++;setP();Promise.resolve(pr).catch(function(){}).then(function(){extras--;setP();check()})}};
+if(window.__cliqueSync)window.cliqueBoot.wait(window.__cliqueSync);   /* keep the loading screen up until the account's data has synced */
 setP();
 })();
 </script>

@@ -5,8 +5,8 @@ Status: **nothing here has been run against a real Supabase project or a real Ve
 ## 1. Supabase
 1. Create a project. Run `supabase/schema.sql` in the SQL editor.
 2. Authentication > Providers: enable **Email** (keep "Confirm email" ON; keep email OTP/magic link enabled), **Google**, **Apple**.
-3. Authentication > URL Configuration: **Site URL** = your production origin. **Redirect URLs** must include
-   `https://YOURDOMAIN/get-started.html`, `https://YOURDOMAIN/get-started.html?reset=1` and the same for your `*.vercel.app` preview pattern (e.g. `https://*-yourteam.vercel.app/**`).
+3. Authentication > URL Configuration: **Site URL** = `https://clique-mocha.vercel.app/`. **Redirect URLs** must include
+   `https://clique-mocha.vercel.app/`, `https://clique-mocha.vercel.app/get-started.html`, `https://clique-mocha.vercel.app/get-started.html?reset=1` and the same for your `*.vercel.app` preview pattern (e.g. `https://*-yourteam.vercel.app/**`). Google OAuth returns to the production root; `index.html` forwards the callback to `get-started.html` for PKCE code exchange.
 4. Set up Resend SMTP and the two code email templates: see section 7.
 5. Create cards (SQL editor or service role only): see the last lines of `schema.sql`. Use long random IDs; program each NFC tag with `https://YOURDOMAIN/activate/<ID>`.
 
@@ -64,3 +64,12 @@ Project settings > Environment Variables (Production and Preview):
 5. Authentication > Rate Limits: check the email sending limit against your Resend plan.
 
 Same verified email = same account. Apple "Hide My Email" uses a different address, so it creates a separate account.
+
+## 8. Customer journey (as implemented)
+- **Tap 1** (`/activate/<ID>` -> `api/activate.js`): invalid/disabled -> error page; claimed + published -> owner's public profile; otherwise `/get-started.html?card=<ID>`. The ID is saved to `localStorage` and removed from the address bar.
+- **Register**: Google or email code. Google returns to `/`, which forwards `code=` to `get-started.html`; the ID is read from `localStorage`, so it survives both paths.
+- **Ready**: "Your account is ready. Tap your CLIQUE card again to activate it."
+- **Tap 2**: opens `/activate/<ID>` again; `get-started.html` sees a signed-in user, an unclaimed card and a fresh tap, and calls `activate_card` itself. There is no Activate button. Reloads and auth returns never trigger it.
+- **Claimed**: success screen, then `index.html` (editor). Every later tap goes straight to `/@username`.
+- Re-run `schema.sql` (it is re-runnable) to install the stricter `public_profile`: hidden education, private payment methods, unshared account numbers and non-public balances no longer leave the database.
+- A signed-in user who taps an unclaimed card for the first time is activated on that tap (they already finished onboarding).

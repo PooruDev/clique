@@ -16,7 +16,8 @@ if(visitor){
  var PUB=null,fresh=false;
  try{var c=JSON.parse(sessionStorage.getItem('clique.pub:'+uname));if(c&&c.data){PUB=c;fresh=Date.now()-c.ts<60000}}catch(e){}
  /* a visitor never sees or changes this device's own copy of the synced keys */
- Storage.prototype.getItem=function(k){if(isK(this,k)){var d=PUB&&PUB.data[k];return d==null?null:JSON.stringify(d)}return _get.call(this,k)};
+ Storage.prototype.getItem=function(k){if(isK(this,k)){var d=PUB&&PUB.data[k];if(d==null&&k==='clique.notes.v1')return JSON.stringify({v:1,items:[]});   /* notes are private: never let the app seed its demo notes for a visitor */
+  return d==null?null:JSON.stringify(d)}return _get.call(this,k)};
  Storage.prototype.setItem=function(k,v){if(isK(this,k))return;return _set.call(this,k,v)};
  Storage.prototype.removeItem=function(k){if(isK(this,k))return;return _rm.call(this,k)};
  if(!fresh){
@@ -38,7 +39,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function wipe(){KEYS.concat(['clique.cloud.uid']).forEach(function(k){_rm.call(LS,k)})}
 window.cliqueCloud={signOut:function(){flush();return sb.auth.signOut().catch(function(){}).then(function(){wipe();Object.keys(LS).forEach(function(k){if(k.indexOf('sb-')===0)_rm.call(LS,k)})})}};
 
-sb.auth.getSession().then(function(r){
+window.__cliqueSync=sb.auth.getSession().then(function(r){
  var s=r.data&&r.data.session;if(!s){if(!r.error){_rm.call(LS,'clique.session');location.replace('get-started.html')}return}uid=s.user.id;
  var prev=_get.call(LS,'clique.cloud.uid'),changed=false;
  if(prev&&prev!==uid){wipe();changed=true}   /* another account's data on this device is never adopted */
@@ -51,12 +52,9 @@ sb.auth.getSession().then(function(r){
    var def={'clique.profile.v1':{name:nm,username:st.username,bio:'',location:'',presence:'online',avatar:'',cover:''},
     'clique.wallet.v1':{v:2,name:nm,balance:0,balPublic:false,layout:'carousel',featured:null,methods:[]},
     'clique.accounts.v1':{socials:[],games:[]},'clique.education.v1':{v:1,mode:'auto',items:[]},'clique.space.v6':[]};
-   Object.keys(def).forEach(function(k){var cur=null;try{cur=JSON.parse(_get.call(LS,k))}catch(e){}
-    if(k==='clique.profile.v1'&&cur&&cur.username==='mika')cur.username=st.username;   /* demo default would collide */
-    if(cur==null)cur=def[k];
-    changed=true;   /* the app must re-read what was just seeded */
-    _set.call(LS,k,JSON.stringify(cur))});
-   KEYS.forEach(function(k){var raw=_get.call(LS,k);if(raw!=null){try{up.push({user_id:uid,key:k,value:JSON.parse(raw)})}catch(e){}}});
+   /* Whatever this device holds at this point is the app's built-in demo content (wallet, notes...), never the customer's data. A new account always starts from the empty defaults. */
+   KEYS.forEach(function(k){_rm.call(LS,k)});
+   Object.keys(def).forEach(function(k){changed=true;_set.call(LS,k,JSON.stringify(def[k]));up.push({user_id:uid,key:k,value:def[k]})});   /* changed: the app must re-read what was just seeded */
   }else{
    Object.keys(remote).forEach(function(k){var raw=_get.call(LS,k),loc=null;try{loc=raw==null?null:JSON.parse(raw)}catch(e){}
     if(loc==null||canon(loc)!==canon(remote[k])){_set.call(LS,k,JSON.stringify(remote[k]));changed=true}});
