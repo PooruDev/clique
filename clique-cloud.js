@@ -5,7 +5,7 @@
 (function(){'use strict';
 var C=window.CLIQUE_CONFIG||{},KEYS=['clique.profile.v1','clique.settings.v1','clique.note.v1','clique.wallet.v1','clique.accounts.v1','clique.education.v1','clique.space.v6','clique.space.theme.v1','clique.space.themes.v1','clique.notes.v1'];
 var qs=location.search,visitor=/[?&]as=visitor\b/.test(qs),um=qs.match(/[?&]u=([a-z0-9._]{3,20})(&|$)/),uname=um&&um[1];
-var sb=(C.supabaseUrl&&C.supabaseAnonKey&&window.supabase)?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,detectSessionInUrl:false,flowType:'pkce'}}):null;
+var real=/^https:\/\/[^\s\/]+/i.test(C.supabaseUrl||'')&&String(C.supabaseAnonKey||'').length>=20&&!/YOUR/i.test((C.supabaseUrl||'')+(C.supabaseAnonKey||'')),sb=(real&&window.supabase)?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,detectSessionInUrl:false,flowType:'pkce'}}):null;
 var LS=window.localStorage,_get=Storage.prototype.getItem,_set=Storage.prototype.setItem,_rm=Storage.prototype.removeItem;
 var isK=function(self,k){return self===LS&&KEYS.indexOf(k)>=0};
 function canon(v){if(Array.isArray(v))return'['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return'{'+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+':'+canon(v[k])}).join(',')+'}';return JSON.stringify(v)}
