@@ -7,7 +7,7 @@ Status: **nothing here has been run against a real Supabase project or a real Ve
 2. Authentication > Providers: enable **Email** (keep "Confirm email" ON; keep email OTP/magic link enabled), **Google**, **Apple**.
 3. Authentication > URL Configuration: **Site URL** = your production origin. **Redirect URLs** must include
    `https://YOURDOMAIN/get-started.html`, `https://YOURDOMAIN/get-started.html?reset=1` and the same for your `*.vercel.app` preview pattern (e.g. `https://*-yourteam.vercel.app/**`).
-4. Authentication > Email Templates: make sure the "Magic Link"/OTP template includes `{{ .Token }}` (the app asks for the 6-digit code). Set SMTP to your own provider before launch (the built-in mailer is heavily rate-limited).
+4. Set up Resend SMTP and the two code email templates: see section 7.
 5. Create cards (SQL editor or service role only): see the last lines of `schema.sql`. Use long random IDs; program each NFC tag with `https://YOURDOMAIN/activate/<ID>`.
 
 ## 2. Google OAuth
@@ -28,7 +28,7 @@ Project settings > Environment Variables (Production and Preview):
 | `PUBLIC_PROFILE_URL` | optional, e.g. `https://clique.com/@{username}` | public |
 
 **No service-role key is needed or used by the site.** Keep it out of Vercel unless you add a server-only admin tool (then store it as a non-public variable and never reference it from `index.html`, `get-started.html` or `clique-*.js`).
-`vercel.json` provides: `/activate/:cardId` -> `api/activate.js` (server-side validation), `/@username` -> public profile, `/clique-config.js` -> `api/config.js`. For local dev copy `clique-config.example.js` to `clique-config.js` (do not deploy that file: a static file would shadow the rewrite).
+`vercel.json` provides: `/activate/:cardId` -> `api/activate.js` (server-side validation), `/@username` -> public profile, `/clique-config.js` -> `api/config.js`. There must be **no** `clique-config.js` file in the deployment: a static file shadows the rewrite. Delete it from the repository (`.vercelignore` also excludes it). For local dev use `vercel dev`. Set the environment variables **before** deploying without the file.
 
 ## 5. Behaviour to know about
 - Published profile = visible to anyone at `/@username`. Activation publishes it; there is no publish toggle in the UI yet (`set_published(false)` exists in SQL).
@@ -50,3 +50,17 @@ Project settings > Environment Variables (Production and Preview):
 | `/activate/:id`, `/@username` Vercel routing | NOT TESTED (needs a Vercel deploy) |
 | Public profile from another device, private data not leaking | NOT TESTED |
 | Direct NFC tap on iOS Safari / Android Chrome, first open | NOT TESTED (needs a physical tag) |
+
+## 7. Email codes through Resend (do in this order)
+**Resend**
+1. Revoke any API key that has been shared in chat or committed. Create a new one with *Sending access* only.
+2. Domains > Add Domain (a subdomain such as `auth.yourdomain` is recommended). Add the DNS records Resend shows (DKIM TXT, SPF TXT, MX; DMARC optional) and wait for **Verified**.
+
+**Supabase**
+1. Authentication > Emails > SMTP Settings: enable custom SMTP. Host `smtp.resend.com`, port `465`, username `resend`, password = the new API key (enter it only here), sender name `CLIQUE`, sender email = an address on the verified domain.
+2. Authentication > Sign In / Providers > Email: enabled, **Confirm email ON**, OTP length **6**, expiry **3600**.
+3. Authentication > Emails > Templates: paste `supabase/templates/confirm-signup.html` into *Confirm sign up* and `magic-link.html` into *Magic link or OTP*. Neither may contain `{{ .ConfirmationURL }}`.
+4. Authentication > URL Configuration: Site URL = production origin; Redirect URL `https://YOURDOMAIN/get-started.html`.
+5. Authentication > Rate Limits: check the email sending limit against your Resend plan.
+
+Same verified email = same account. Apple "Hide My Email" uses a different address, so it creates a separate account.

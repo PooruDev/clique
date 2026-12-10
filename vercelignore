@@ -1,0 +1,2 @@
+# Production config comes from api/config.js. A static copy here would shadow the rewrite.
+/clique-config.js

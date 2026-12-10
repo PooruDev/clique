@@ -5,7 +5,7 @@
 (function(){'use strict';
 var C=window.CLIQUE_CONFIG||{},KEYS=['clique.profile.v1','clique.settings.v1','clique.note.v1','clique.wallet.v1','clique.accounts.v1','clique.education.v1','clique.space.v6','clique.space.theme.v1','clique.space.themes.v1','clique.notes.v1'];
 var qs=location.search,visitor=/[?&]as=visitor\b/.test(qs),um=qs.match(/[?&]u=([a-z0-9._]{3,20})(&|$)/),uname=um&&um[1];
-var sb=(C.supabaseUrl&&C.supabaseAnonKey&&window.supabase)?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,detectSessionInUrl:false,flowType:'pkce'}}):null;
+var real=/^https:\/\/[^\s\/]+/i.test(C.supabaseUrl||'')&&String(C.supabaseAnonKey||'').length>=20&&!/YOUR/i.test((C.supabaseUrl||'')+(C.supabaseAnonKey||'')),sb=(real&&window.supabase)?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,detectSessionInUrl:false,flowType:'pkce'}}):null;
 var LS=window.localStorage,_get=Storage.prototype.getItem,_set=Storage.prototype.setItem,_rm=Storage.prototype.removeItem;
 var isK=function(self,k){return self===LS&&KEYS.indexOf(k)>=0};
 function canon(v){if(Array.isArray(v))return'['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return'{'+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+':'+canon(v[k])}).join(',')+'}';return JSON.stringify(v)}
@@ -39,7 +39,7 @@ function wipe(){KEYS.concat(['clique.cloud.uid']).forEach(function(k){_rm.call(L
 window.cliqueCloud={signOut:function(){flush();return sb.auth.signOut().catch(function(){}).then(function(){wipe();Object.keys(LS).forEach(function(k){if(k.indexOf('sb-')===0)_rm.call(LS,k)})})}};
 
 sb.auth.getSession().then(function(r){
- var s=r.data&&r.data.session;if(!s)return;uid=s.user.id;
+ var s=r.data&&r.data.session;if(!s){if(!r.error){_rm.call(LS,'clique.session');location.replace('get-started.html')}return}uid=s.user.id;
  var prev=_get.call(LS,'clique.cloud.uid'),changed=false;
  if(prev&&prev!==uid){wipe();changed=true}   /* another account's data on this device is never adopted */
  return Promise.all([sb.from('profile_data').select('key,value').eq('user_id',uid),sb.rpc('my_card_state')]).then(function(x){
