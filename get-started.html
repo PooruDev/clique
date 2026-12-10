@@ -34,7 +34,7 @@ var DBG=/[?&]authdebug\b/.test(location.search);
 function LOG(step,x,extra){x=x||{};console.warn('CLIQUE auth '+step+' failed:',{status:x.status,code:x.code||x.name,message:x.message},extra||'')}
 window.CLIQUE_AUTH={norm:norm,debug:DBG,configured:!!sb,sb:sb,back:back,card:card,after:'index.html',
  publicProfile:function(u){return C.publicProfileUrl?C.publicProfileUrl.replace('{username}',encodeURIComponent(u)):'index.html?as=visitor&u='+encodeURIComponent(u)},
- sendCode:function(email){var e=norm(email);return sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}}).then(function(r){if(r.error){LOG('signInWithOtp',r.error,{email:e});throw r.error}if(DBG)console.info('CLIQUE auth: code requested for',e)})},
+ sendCode:function(email){var e=norm(email);return sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/get-started.html'}}).then(function(r){if(r.error){LOG('signInWithOtp',r.error,{email:e});throw r.error}if(DBG)console.info('CLIQUE auth: code requested for',e)})},
  verifyCode:function(email,code){var e=norm(email),t=String(code||'').replace(/\D/g,'');return sb.auth.verifyOtp({email:e,token:t,type:'email'}).then(function(r){if(r.error){LOG('verifyOtp',r.error,{email:e,tokenLength:t.length,type:'email'});throw r.error}if(!r.data||!r.data.session){LOG('verifyOtp',{code:'no_session',message:'verified but no session returned'},{email:e});throw{code:'no_session'}}})},
  oauth:function(p){if(card)try{localStorage.setItem('clique.card',card)}catch(_){};return fetch(C.supabaseUrl+'/auth/v1/settings',{headers:{apikey:C.supabaseAnonKey}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(s){
   if(s&&s.external&&s.external[p]===false)throw{code:'provider_disabled'};
@@ -231,6 +231,7 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
 .ok .donewrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding-bottom:8px}
 .donewrap .msg:empty{min-height:0;margin:0}
 .rd-sub{max-width:30ch;margin:8px auto 0;color:var(--sub);font-size:1rem;line-height:1.5}
+.activation-link{margin-top:12px;font-size:.9rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .rd-who{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;font-size:.85rem;font-weight:600;color:var(--sub);max-width:100%}
 .rd-who span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rd-who b{color:var(--ink);font-weight:700}
@@ -568,6 +569,7 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
      <p class="rd-who"><i class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></i><span>Signed in as <b id="whoOk"></b></span></p>
      <button class="btn pri" id="act" type="button" hidden>Activate Card</button>
      <button class="btn pri" id="start" type="button" hidden>Start Customizing</button>
+     <a class="activation-link" id="retryActivation" href="#" hidden>Open the activation link again</a>
      <p class="msg" id="actMsg" role="alert"></p>
     </div>
    </div>
@@ -614,6 +616,7 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
   if(/signup_disabled|otp_disabled|email_provider_disabled/.test(c))return 'Email sign-up is turned off right now.';
   if(/fetch|network/i.test(m))return 'Check your connection and try again.';
   return d}
+ function errorDetails(x){if(!x)return '';var a=[];if(x.code)a.push(String(x.code));if(x.message)a.push(String(x.message));if(x.status)a.push('HTTP '+x.status);return a.length?' Error details: '+a.join(' — '):''}
 
  /* ---------- step 1: email / Google ---------- */
  var f1=$('emailForm'),i=$('email'),e=$('emailErr');
@@ -715,7 +718,7 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
   var wait=sent.email===email?60-Math.floor((Date.now()-sent.at)/1000):0,to=email;
   if(wait>0)return cool(wait);   /* a code for this address was just sent: don't hit the resend limit */
   cool(60);
-  send().then(function(){if(to===email&&step===2&&!verified){msg.className='msg info';msg.textContent='Code sent. Only the newest email works.'}}).catch(function(x){if(to!==email||step!==2)return;cool(x&&x.status===429?60:5);msg.textContent=why(x,'Couldn\u2019t send the code. Try Resend.')+dbgs(x)});
+  send().then(function(){if(to===email&&step===2&&!verified){msg.className='msg info';msg.textContent='Code sent. Only the newest email works.'}}).catch(function(x){if(to!==email||step!==2)return;cool(x&&x.status===429?60:5);msg.textContent=why(x,'Couldn\u2019t send the code. Try Resend.')+errorDetails(x)+dbgs(x)});
  }
  function leaveVerify(){killMorph();screen.classList.remove('landed');clearInterval(timer);code.value='';code.blur();busy=false;gob.classList.remove('busy');gob.textContent='Verify';clearBad();paint()}
 
@@ -739,35 +742,42 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
   },function(x){
    if(verified||em!==email)return;   /* answer for an address/step the user already left */
    var old=sent.email===email&&Date.now()-sent.at>36e5;   /* matches Supabase's 3600s expiry */
-   fail(x&&x.code==='otp_expired'?(old?'That code has expired. Resend to get a new one.':'That code is wrong or expired. Use the newest email or resend.'):why(x,'Couldn\u2019t verify the code. Try again.'),x);
+   fail(x&&x.code==='otp_expired'?(old?'That code has expired. Resend to get a new one.':'That code is wrong or expired. Use the newest email or resend.'):why(x,'Couldn\u2019t verify the code. Try again.')+errorDetails(x),x);
   });
  }
  code.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&code.value.length<6){ev.preventDefault();submit()}});
 
  /* ---------- after sign-in: Ready to tap -> Activate Card -> Welcome. Every step comes from the backend, nothing is assumed ---------- */
- var sb=A.sb,CARD=A.card,tap=/[?&]card=/.test(location.search)||/\/activate\//.test(location.pathname),acting=false;
- /* The card id now lives in localStorage. Remove it from the address bar so a reload, a back/forward restore or the return from Google/email can never look like a fresh NFC tap. Only a page load that ARRIVED with the card in its URL is a tap, and route() consumes it once. */
- if(/[?&]card=/.test(location.search)){try{var q0=new URLSearchParams(location.search);q0.delete('card');history.replaceState(history.state,'',location.pathname+(q0.toString()?'?'+q0.toString():'')+location.hash)}catch(_){}}
- var READY='Tap your CLIQUE card again to activate it. Hold it near the top of your phone.',BADCARD=/[?&]card_error=1/.test(location.search);
+ var sb=A.sb,q0=new URLSearchParams(location.search),urlCard=(q0.get('card')||'').toUpperCase(),pathMatch=location.pathname.match(/^\/activate\/([A-Za-z0-9]{4,32})\/?$/),activationCard=(pathMatch&&pathMatch[1]||urlCard).toUpperCase();
+ if(activationCard&&!/^[A-Z0-9]{4,32}$/.test(activationCard))activationCard='';
+ var tap=!!activationCard,CARD=activationCard||A.card,acting=false;
+ /* Capture the URL card before cleaning it. route() consumes this fresh-load marker once, before auth can return later. */
+ if(q0.has('card')){q0.delete('card');try{history.replaceState(history.state,'',location.pathname+(q0.toString()?'?'+q0.toString():'')+location.hash)}catch(_){}}
+ var READY='Tap your CLIQUE card again to activate it. Hold it near the top of your phone. If the tap does not reopen this page, use the activation link below.',BADCARD=/[?&]card_error=1/.test(location.search);
  function rpc(n,a){return sb.rpc(n,a).then(function(r){if(r.error)throw r.error;return r.data})}
  function show(title,sub,btn){
   var o=$('onb');if(o)o.remove();screen.inert=false;document.documentElement.classList.add('ob-done');
   $('title').textContent=title;$('sub').hidden=true;$('rdSub').textContent=sub;$('whoOk').textContent=email;
-  $('act').hidden=btn!=='act';$('start').hidden=btn!=='start';$('actMsg').textContent='';
+  $('act').hidden=btn!=='act';$('start').hidden=btn!=='start';$('retryActivation').hidden=btn!=='ready';if(CARD)$('retryActivation').href='/activate/'+encodeURIComponent(CARD);$('actMsg').textContent='';
   p1.inert=true;p2.inert=false;step=2;p2.classList.add('ok');screen.classList.add('s2','ready');fit();
  }
  /* A tap is a page load that arrived through /activate/<id> (the NFC URL). Activation starts ONLY from that. There is no Activate button: reloads, back/forward and the return from Google/email never count. */
  function activate(){
   if(acting)return;acting=true;
   show('Activating your card','Linking your card to your account\u2026','');
-  return rpc('activate_card',{p_card:CARD}).then(function(){
+  return rpc('activate_card',{p_card:CARD}).then(function(result){
+   if(!result||result.ok!==true||String(result.card_id||'').toUpperCase()!==CARD)throw new Error('The activation RPC did not confirm this card.');
+   return rpc('card_status',{p_card:CARD}).then(function(state){
+    if(!state||state.state!=='active'||state.mine!==true)throw new Error('The card claim could not be verified for this account.');
+   });
+  }).then(function(){
    try{localStorage.setItem('clique.session','1');localStorage.removeItem('clique.card')}catch(_){}
    ring();show('Card activated','Your card is linked to your account. Opening your profile\u2026','start');
    setTimeout(function(){location.replace(A.after)},2200);
   },function(err){
    acting=false;var m=String(err&&err.message||'');
    if(/jwt|not signed in/i.test(m)){show('Session expired','Please sign in again, then tap your card.','');return sb.auth.signOut().catch(function(){}).then(function(){setTimeout(function(){location.replace('get-started.html')},1800)})}
-   show('Couldn\u2019t activate this card',/already|claimed|eligible/i.test(m)?'This card is already claimed or isn\u2019t eligible. Check your card or contact support.':'Check your connection, then tap your card again.','');
+   show('Couldn\u2019t activate this card',/already|claimed|eligible/i.test(m)?'This card is already claimed or isn\u2019t eligible. Check your card or contact support.':'Check your connection, then tap your card again.','ready');
   });
  }
  function route(){
@@ -784,14 +794,14 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
     var st=x[0],cs=x[1];
     if(st.card_id){try{localStorage.setItem('clique.session','1');localStorage.removeItem('clique.card')}catch(_){}return location.replace(A.after)}   /* already has a card: straight to their profile */
     if(!CARD)return BADCARD?show('Card unavailable','That card link isn\u2019t valid. Check your card or contact support.',''):show('Your account is ready',READY,'');
-    if(cs.state==='unclaimed')return isTap?activate():show('Your account is ready',READY,'');
+    if(cs.state==='unclaimed')return isTap?activate():show('Your account is ready',READY,'ready');
     try{localStorage.removeItem('clique.card')}catch(_){}   /* nothing left to activate */
     if(cs.state==='active')return cs.published&&cs.username?location.replace(A.publicProfile(cs.username)):show('Card already activated','This card is already linked to an account.','');
     show('Card unavailable','We couldn\u2019t find an eligible card for this link. Check the card or contact support.','');
    });
   }).catch(function(x){
    if(/jwt|not signed in/i.test(String(x&&x.message||'')))return sb.auth.signOut().catch(function(){}).then(function(){location.replace('get-started.html')});
-   show('Something went wrong','Check your connection and reload.','')});
+   show('Something went wrong','Check your connection and reload.','ready')});
  }
  $('start').addEventListener('click',function(){location.replace(A.after)});
  if(BADCARD){CARD=null;try{localStorage.removeItem('clique.card')}catch(_){}e.textContent='That card link isn\u2019t valid. Check your card or contact support.';e.hidden=false}
@@ -819,7 +829,7 @@ h1{margin:0;font-size:clamp(1.9rem,8.4vw,2.2rem);text-align:left;align-self:flex
    msg.className='msg info';msg.textContent='New code sent. Older codes no longer work.';
    setTimeout(function(){msg.textContent='';msg.className='msg'},2500);
    cool(60);code.focus();
-  },function(x){again.disabled=false;again.textContent='Resend code';msg.className='msg';msg.textContent=why(x,'Couldn\u2019t send a new code. Try again.')+dbgs(x)});
+  },function(x){again.disabled=false;again.textContent='Resend code';msg.className='msg';msg.textContent=why(x,'Couldn\u2019t send a new code. Try again.')+errorDetails(x)+dbgs(x)});
  });
  paint();
 })();
