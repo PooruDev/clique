@@ -6,7 +6,8 @@
 <title>Paul Calang · CLIQUE</title>
 <script>/* sign-in gate: no session yet -> send to the get-started flow before anything paints. Visitor links (?as=visitor) are public and skip it. */
 (function(){var ok=false;try{ok=!!localStorage.getItem('clique.session')}catch(e){ok=true}
-if(!ok&&!/[?&]as=visitor\b/.test(location.search)){document.documentElement.style.visibility='hidden';location.replace('get-started.html'+(/[?&#](code|error)=/.test(location.search+location.hash)?location.search+location.hash:''))}})();</script>
+var back=/[?&#](code|error)=/.test(location.search+location.hash);
+if((!ok||back)&&!/[?&]as=visitor\b/.test(location.search)){document.documentElement.style.visibility='hidden';location.replace('get-started.html'+(back?location.search+location.hash:''))}})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.min.js"></script>
 <script src="clique-config.js"></script>
 <script src="clique-cloud.js"></script>

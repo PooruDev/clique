@@ -27,7 +27,7 @@ if(visitor){
  }
  return;
 }
-if(!sb){return}
+if(!sb||/[?&#](code|error)=/.test(location.search+location.hash)){return}   /* auth callback: index.html is forwarding it to get-started.html */
 
 var uid=null,ready=false,dirty={},timer=0,RL='clique.cloud.rl';
 function flush(){clearTimeout(timer);var ks=Object.keys(dirty);if(!ks.length||!uid)return;

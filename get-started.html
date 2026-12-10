@@ -38,7 +38,7 @@ window.CLIQUE_AUTH={norm:norm,debug:DBG,configured:!!sb,sb:sb,back:back,card:car
  verifyCode:function(email,code){var e=norm(email),t=String(code||'').replace(/\D/g,'');return sb.auth.verifyOtp({email:e,token:t,type:'email'}).then(function(r){if(r.error){LOG('verifyOtp',r.error,{email:e,tokenLength:t.length,type:'email'});throw r.error}if(!r.data||!r.data.session){LOG('verifyOtp',{code:'no_session',message:'verified but no session returned'},{email:e});throw{code:'no_session'}}})},
  oauth:function(p){if(card)try{localStorage.setItem('clique.card',card)}catch(_){};return fetch(C.supabaseUrl+'/auth/v1/settings',{headers:{apikey:C.supabaseAnonKey}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(s){
   if(s&&s.external&&s.external[p]===false)throw{code:'provider_disabled'};
-  return sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname,queryParams:p==='google'?{prompt:'select_account'}:{}}})}).then(function(r){if(r.error)throw r.error})}};})();
+  return sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+'/',queryParams:p==='google'?{prompt:'select_account'}:{}}})}).then(function(r){if(r.error)throw r.error})}};})();
 </script>
 <style>
 /* ---- CLIQUE brand tokens (same as landing + app) ---- */
