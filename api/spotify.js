@@ -6,7 +6,7 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const E=()=>process.env,cache=new Map(),hits=new Map(),TTL=20000;
 const http=(u,o={})=>fetch(u,{...o,signal:AbortSignal.timeout(8000)}); // no upstream call may hang the function
 const key=()=>crypto.createHash('sha256').update(E().SPOTIFY_TOKEN_KEY).digest();
-const skey=()=>crypto.createHash('sha256').update('clique-spotify-state:'+E().SPOTIFY_TOKEN_KEY).digest(); // separate key for state signing (state lives 10 min, so no compatibility impact)
+const skey=()=>crypto.createHash('sha256').update('clique-spotify-state:'+E().SPOTIFY_TOKEN_KEY).digest(); // separate key for state signing
 const seal=t=>{const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',key(),iv),d=Buffer.concat([c.update(t,'utf8'),c.final()]);return Buffer.concat([iv,c.getAuthTag(),d]).toString('base64')};
 const open=s=>{const b=Buffer.from(s,'base64'),d=crypto.createDecipheriv('aes-256-gcm',key(),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));return Buffer.concat([d.update(b.subarray(28)),d.final()]).toString('utf8')};
 const sign=v=>crypto.createHmac('sha256',skey()).update(v).digest('base64url');
@@ -28,8 +28,13 @@ const connect=(uid,j)=>db('spotify_connections?on_conflict=user_id',{method:'POS
 const rotate=(uid,j,old)=>db('spotify_connections?user_id=eq.'+uid,{method:'PATCH',body:JSON.stringify(rowOf(j,old))});
 const drop=uid=>{cache.delete(uid);return db('spotify_connections?user_id=eq.'+uid,{method:'DELETE'})};
 async function access(uid,row){
- if(Date.parse(row.expires_at)>Date.now()+60000)return open(row.access_enc);
- const old=open(row.refresh_enc),r=await tokenCall({grant_type:'refresh_token',refresh_token:old}),j=await r.json();
+ let old;
+ try{
+  if(Date.parse(row.expires_at)>Date.now()+60000)return open(row.access_enc);
+  old=open(row.refresh_enc);
+ }catch(e){ // stored tokens can't be decrypted (SPOTIFY_TOKEN_KEY changed or the row is corrupt): treat as an expired connection so the user can reconnect
+  await drop(uid);return null}
+ const r=await tokenCall({grant_type:'refresh_token',refresh_token:old}),j=await r.json();
  if(j.error==='invalid_grant'){
   // A parallel request may have just rotated the token (or the user disconnected): look again before deciding the grant is dead.
   const now=(await db('spotify_connections?user_id=eq.'+uid+'&select=*'))[0];
@@ -54,6 +59,7 @@ async function listening(uid){
  if(c.status===401||h.status===401){ // access token revoked early: force a refresh on the next request
   await db('spotify_connections?user_id=eq.'+uid,{method:'PATCH',body:JSON.stringify({expires_at:new Date(0).toISOString()})});
   return hold(uid,{state:'unavailable'},3)}
+ if(c.status===403||h.status===403)return hold(uid,{state:'expired'},10); // scopes missing or access withdrawn: the user has to connect again
  if(!h.ok||!c.ok)return hold(uid,{state:'unavailable'},10);
  const cur=c.status===204?null:await c.json(),now=track(cur?.item);
  const v={state:'connected',nowPlaying:now,playing:!!(now&&cur.is_playing),recent:(await h.json()).items.map(i=>track(i.track,Date.parse(i.played_at))).filter(Boolean).sort((a,b)=>b.playedAt-a.playedAt)};
@@ -73,6 +79,7 @@ module.exports=async(req,res)=>{
  try{
   const bad=REQUIRED.filter(n=>!E()[n]);
   if(E().SITE_URL&&!/^https:\/\/[^\s\/?#]+\/?$/.test(E().SITE_URL))bad.push('SITE_URL (must be https://your-domain, no path)');
+  if(E().SPOTIFY_TOKEN_KEY&&E().SPOTIFY_TOKEN_KEY.length<32)bad.push('SPOTIFY_TOKEN_KEY (use at least 32 random characters)');
   if(bad.length){console.error('spotify: not configured. Missing or invalid env vars:',bad.join(', '));return send(503,{state:'unconfigured'})} // names only, never values
   if(!action&&q.state){ // OAuth callback
    let w=limited('cb:'+ipOf(req),20);if(w)return go('failed');
@@ -95,10 +102,12 @@ module.exports=async(req,res)=>{
    const s=p&&(await db('profile_data?user_id=eq.'+p.user_id+'&key=eq.clique.settings.v1&select=value'))[0]?.value;
    // short edge cache: absorbs floods before they reach Spotify or the database
    res.setHeader('Cache-Control','public, max-age=0, s-maxage=15');
-   if(s?.music!==true)return send(200,{state:'hidden'});
+   // same keys and defaults as the app (legacy "spotify*" names still honoured); anything unclear stays hidden
+   if(!s||(s.music??s.spotify)!==true)return send(200,{state:'hidden'});
+   const nowOn=(s.musicNow??s.spotifyNow)!==false,recOn=(s.musicRecent??s.spotifyRecent)!==false;
+   if(!nowOn&&!recOn)return send(200,{state:'hidden'});
    const v=await listening(p.user_id);if(v.state!=='connected')return send(200,{state:'hidden'});
-   const nowOn=s.musicNow!==false;
-   return send(200,{state:'connected',nowPlaying:nowOn?v.nowPlaying:null,playing:nowOn&&v.playing,recent:s.musicRecent!==false?v.recent:[]})}
+   return send(200,{state:'connected',nowPlaying:nowOn?v.nowPlaying:null,playing:nowOn&&v.playing,recent:recOn?v.recent:[]})}
   const uid=await user(req);if(!uid)return send(401,{state:'signed_out'});
   const w=limited(action+':'+uid,action==='me'?30:10);if(w)return slow(w);
   if(action==='me')return send(200,await listening(uid));
@@ -108,5 +117,5 @@ module.exports=async(req,res)=>{
    res.setHeader('Set-Cookie',`sp_n=${nonce}; Path=/api/spotify; Max-Age=600; HttpOnly; Secure; SameSite=Lax`);
    return send(200,{url:'https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:E().SPOTIFY_CLIENT_ID,scope:SCOPE,redirect_uri:redirectUri(),state:uid+'.'+exp+'.'+sign(uid+'.'+exp+'.'+nonce),show_dialog:'true'})})}
   send(404,{})
- }catch(e){console.error('spotify:',e.name,e.message);if(!action&&q.state)return go('failed');send(502,{state:'unavailable'})}
+ }catch(e){console.error('spotify:',e.name,e.message);res.setHeader('Cache-Control','no-store');if(!action&&q.state)return go('failed');send(502,{state:'unavailable'})}
 };
