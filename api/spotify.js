@@ -1,6 +1,7 @@
 // Spotify OAuth + listening data. Secrets and tokens stay on the server.
 const crypto=require('crypto');
-const SCOPE='user-read-currently-playing user-read-recently-played';
+// Read-only listening activity. CLIQUE never plays, controls or changes anything on Spotify, so only these three read scopes are requested.
+const SCOPES=['user-read-currently-playing','user-read-recently-played','user-read-playback-state'],SCOPE=SCOPES.join(' ');
 const REQUIRED=['SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','SPOTIFY_CLIENT_ID','SPOTIFY_CLIENT_SECRET','SPOTIFY_TOKEN_KEY','SITE_URL'];
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const E=()=>process.env,cache=new Map(),hits=new Map(),TTL=20000;
@@ -91,6 +92,8 @@ module.exports=async(req,res)=>{
    if(!q.code)return go('cancelled');
    const r=await tokenCall({grant_type:'authorization_code',code:String(q.code),redirect_uri:redirectUri()}),j=await r.json();
    if(!r.ok||!j.refresh_token||!j.access_token)return go('failed');
+   // The token response lists what Spotify actually granted. Store nothing unless it is exactly what CLIQUE asked for.
+   if(typeof j.scope==='string'){const g=j.scope.split(/\s+/).filter(Boolean);if(SCOPES.some(x=>!g.includes(x))||g.some(x=>!SCOPES.includes(x)))return go('failed')}
    // Development Mode rejects accounts that are not allowlisted
    const me=await http('https://api.spotify.com/v1/me',{headers:{Authorization:'Bearer '+j.access_token}});
    if(!me.ok)return go(me.status===403?'notallowed':'failed');
