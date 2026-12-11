@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Paul Calang · CLIQUE</title>
+<title>CLIQUE</title>
 <script>/* sign-in gate: no session yet -> send to the get-started flow before anything paints. Visitor links (?as=visitor) are public and skip it. */
 (function(){var ok=false;try{ok=!!localStorage.getItem('clique.session')}catch(e){ok=true}
 var back=/[?&#](code|error)=/.test(location.search+location.hash);
@@ -1225,10 +1225,10 @@ setP();
       <div class="menu" id="menu" role="menu"></div></div>
   </div>
   <div class="head">
-    <div class="avw"><div class="av" id="av">P</div><span class="pres" id="pres" role="img"></span><div class="note" id="note" hidden></div></div>
-    <div class="nm"><h1 id="dn">Paul Calang</h1><span class="un" id="un">@mika</span></div>
-    <p class="bio" id="bio">Product designer from Davao. Building small things, collecting records, always up for ube coffee.</p>
-    <div class="loc" id="loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Davao City, Philippines</span></div>
+    <div class="avw"><div class="av" id="av"></div><span class="pres" id="pres" role="img"></span><div class="note" id="note" hidden></div></div>
+    <div class="nm"><h1 id="dn"></h1><span class="un" id="un"></span></div>
+    <p class="bio" id="bio" hidden></p>
+    <div class="loc" id="loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span></span></div>
     <div class="eng" id="eng"></div>
   </div>
   <div class="tabs"><div class="tabrow" role="tablist"><button role="tab" id="t-identity" aria-selected="true" data-t="identity">IDENTITY</button><button role="tab" id="t-space" aria-selected="false" data-t="space">SPACE</button><i class="bar"></i></div></div>
@@ -1256,11 +1256,9 @@ qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
 </script>
 <script>
 /* ---- data layer (swap for Supabase later) ---- */
-const PROFILE={username:"mika",
-pay:[["GCash","Paul C.","•••• 0142"],["Maya","Paul C.","•••• 8830"],["BDO Savings","Paul Calang","•••• 4471"]],
-};
+const PROFILE={username:"",pay:[]};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const P=PROFILE;let URL_="clique.com/@"+P.username;
+const P=PROFILE;let URL_=location.host+"/@"+P.username;
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2300)}
 async function copy(txt,label){try{await navigator.clipboard.writeText(txt);toast((label||'Text')+' copied')}catch(e){toast('Copy not available here. Select the text instead.')}}
 
@@ -1269,7 +1267,7 @@ async function copy(txt,label){try{await navigator.clipboard.writeText(txt);toas
    per-browser previews, not real analytics, and are not shared across devices. */
 const REAL_VISITOR=/[?&]as=visitor\b/.test(location.search);
 const PSKEY='clique.settings.v1';
-let SET=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(PSKEY))}catch(e){}r=r&&typeof r==='object'?r:{};return{views:r.views!==false,likes:r.likes!==false,location:r.location!==false,music:(r.music??r.spotify)!==false,musicRecent:(r.musicRecent??r.spotifyRecent)!==false,musicNow:(r.musicNow??r.spotifyNow)!==false,notes:r.notes!==false,notesShow:r.notesShow!==false,visitHist:r.visitHist!==false,musicProvider:['spotify','apple','youtube'].includes(r.musicProvider)?r.musicProvider:'spotify'}})();
+let SET=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(PSKEY))}catch(e){}r=r&&typeof r==='object'?r:{};return{views:r.views!==false,likes:r.likes!==false,location:r.location!==false,music:(r.music??r.spotify)===true,musicRecent:(r.musicRecent??r.spotifyRecent)!==false,musicNow:(r.musicNow??r.spotifyNow)!==false,notes:r.notes!==false,notesShow:r.notesShow!==false,visitHist:r.visitHist!==false}})();
 /* ---- Profile View History store (frontend-only prototype) ----
    Mutual opt-in, like TikTok: a visit is only listed when BOTH the owner and the visitor have Profile View History on.
    The list holds at most MAX unique people, newest first. There is no permanent history: turning the feature off empties
@@ -1281,28 +1279,25 @@ let SET=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(PSKEY))}catch(e){
      - VH.record() is the one write path. Replace it with a server call; the server must check both people's settings,
        keep only the 5 latest unique visitors, and never return opted-out visitors. VH.list() becomes a server read. */
 const VH={k:'clique.visitors.v2',MAX:5,items:null,
- pool:[['Ana Reyes','anareyes',1],['Marco Dela Cruz','marcodc',1],['Lia Santos','liasantos',1],['Jun Park','junpark',1],['Teo Villanueva','teovilla',1],['Bea Lim','bealim',1],['Quiet Sample','quietsample',0],['Private Sample','privsample',0]].map(([name,username,h])=>({name,username,avatar:'',historyOn:!!h,sample:true})),
- seed(){const n=Date.now(),m=6e4;return[['anareyes',6],['marcodc',48],['liasantos',190],['junpark',1690],['teovilla',3100]].map(([u,min])=>({...this.pool.find(p=>p.username===u),id:'s_'+u,ts:n-min*m}))},
  clean(x){if(!x||typeof x!=='object')return null;const u=String(x.username||'').trim().replace(/^@/,''),ts=Number(x.ts);
   if(!/^[A-Za-z0-9_.]{1,30}$/.test(u)||!Number.isFinite(ts))return null;
   const name=String(x.name||'').replace(/\s+/g,' ').trim().slice(0,40)||u,av=typeof x.avatar==='string'&&/^(https:\/\/|data:image\/)/.test(x.avatar)?x.avatar:'';
   return{id:String(x.id||'v_'+u).slice(0,60),name,username:u,avatar:av,ts,historyOn:x.historyOn!==false,sample:!!x.sample}},
  load(){if(this.items)return this.items;try{localStorage.removeItem('clique.visitors.v1')}catch(e){}
   let r=null;try{r=JSON.parse(localStorage.getItem(this.k))}catch(e){}
-  if(!r||!Array.isArray(r.items)){this.items=SET.visitHist===false?[]:this.seed();this.save()}
-  else{const seen=new Set();this.items=r.items.map(x=>this.clean(x)).filter(x=>x&&x.historyOn).sort((a,b)=>b.ts-a.ts).filter(x=>{const k=x.username.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,this.MAX)}
+  if(!r||!Array.isArray(r.items)){this.items=[];this.save()}
+  else{const seen=new Set();this.items=r.items.map(x=>this.clean(x)).filter(x=>x&&x.historyOn&&!x.sample).sort((a,b)=>b.ts-a.ts).filter(x=>{const k=x.username.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,this.MAX)}
   return this.items},
  save(){try{localStorage.setItem(this.k,JSON.stringify({v:2,items:this.items}));return true}catch(e){toast('Could not save on this device');return false}},
  /* nothing at all while the owner has the feature off; opted-out visitors are never stored, so never returned */
  list(){return SET.visitHist===false?[]:this.load().filter(x=>x.historyOn).slice().sort((a,b)=>b.ts-a.ts).slice(0,this.MAX)},
  record(v){if(SET.visitHist===false||!v||v.historyOn===false)return false;const x=this.clean({...v,ts:v.ts!=null?v.ts:Date.now()});if(!x)return false;
   const L=this.load(),i=L.findIndex(y=>y.username.toLowerCase()===x.username.toLowerCase());if(i>=0)L.splice(i,1);L.unshift(x);L.length=Math.min(L.length,this.MAX);return this.save()},
- simulate(){return this.record({...this.pool[Math.floor(Math.random()*this.pool.length)],id:undefined,ts:Date.now()})},
  clear(){this.items=[];return this.save()},
- profileUrl(v){return'https://clique.com/@'+encodeURIComponent(v.username)}};
+ profileUrl(v){return location.origin+'/@'+encodeURIComponent(v.username)}};
 function viewerIdentity(){return null}
 const PKEY='clique.profile.v1',EKEY='clique.engage.v1',VIEW_GAP=30*60*1000;
-const PDEF={name:'Paul Calang',username:'mika',bio:'Product designer from Davao. Building small things, collecting records, always up for ube coffee.',location:'Davao City, Philippines',presence:'online',avatar:'',cover:''};
+const PDEF={name:'',username:'',bio:'',location:'',presence:'online',avatar:'',cover:''};
 const PRES={online:{l:'Online',d:'A green dot on your photo.'},idle:{l:'Idle',d:'A yellow crescent moon. You may be away.'},dnd:{l:'Do Not Disturb',d:'A red dot with a bar. Please don’t interrupt.'},invisible:{l:'Invisible',d:'Shown as offline to visitors.'}};
 const PKEYS=Object.keys(PRES);
 const presDot=s=>`<span class="pi" data-s="${s}"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="gi"><path transform="translate(12 12) scale(.74) translate(-11 -13)" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></g><g class="gd"><rect x="6.5" y="10.4" width="11" height="3.2" rx="1.6"/></g><g class="go"><circle cx="12" cy="12" r="9.9" fill="none" stroke-width="4.2"/></g></svg></span>`;
@@ -1312,7 +1307,7 @@ function loadPF(){let r=null;try{r=JSON.parse(localStorage.getItem(PKEY))}catch(
  const o=Object.assign({},PDEF);if(r&&typeof r==='object'){for(const k of ['name','username','bio','location'])if(typeof r[k]==='string')o[k]=r[k];if(PKEYS.includes(r.presence))o.presence=r.presence;for(const k of ['avatar','cover'])o[k]=isImg(r[k])?r[k]:''}
  if(!o.name.trim())o.name=PDEF.name;if(!/^[a-z0-9._]{3,20}$/.test(o.username))o.username=PDEF.username;return o}
 let PF=loadPF();
-P.username=PF.username;URL_='clique.com/@'+PF.username;
+P.username=PF.username;URL_=location.host+'/@'+PF.username;
 function loadENG(){let r=null;try{r=JSON.parse(localStorage.getItem(EKEY))}catch(e){}const n=v=>Number.isFinite(v)&&v>0?Math.floor(v):0;r=r&&typeof r==='object'?r:{};return{views:n(r.views),likes:n(r.likes),liked:r.liked===true,last:n(r.last)}}
 /* ---- animated banner player ----
    A browser can leave an animated GIF on frame 1 even though the file is animated (iOS "Auto-Play Animated Images" off, Low Power / data-saver modes), and a page cannot detect that. So a GIF cover is decoded here from the stored bytes and its original frames, delays and disposal rules are drawn on a canvas. Nothing is re-encoded or resized and the stored file is untouched; GIFs too large to hold in memory stay a plain <img>. */
@@ -1387,9 +1382,9 @@ const initial=n=>(String(n).trim().match(/[\p{L}\p{N}]/u)||['?'])[0].toUpperCase
 function setPic(box,src,fallback,key){if(box.dataset.k===key)return;box.dataset.k=key;box.textContent='';
  if(src){const im=new Image();im.alt='';im.decoding='async';im.draggable=false;im.src=src;box.appendChild(im)}else box.textContent=fallback}
 function renderHead(){
- const d=PF;document.title=d.name+' (@'+d.username+') · CLIQUE';
+ const d=PF;document.title=d.name?d.name+' · CLIQUE':'CLIQUE';
  setPic($('#av'),d.avatar,initial(d.name),d.avatar?'i'+d.avatar.length+d.avatar.slice(-24):'t'+initial(d.name));
- $('#dn').textContent=d.name;$('#un').textContent='@'+d.username;
+ $('#dn').textContent=d.name;$('#un').textContent=d.username?'@'+d.username:'';
  const pr=$('#pres');if(!pr.firstChild)pr.innerHTML=presDot(d.presence);pr.firstChild.dataset.s=d.presence;pr.setAttribute('aria-label',owner||d.presence!=='invisible'?PRES[d.presence].l:'Offline');
  const bio=$('#bio');bio.hidden=!d.bio;bio.textContent=d.bio;
  const lc=$('#loc');lc.hidden=!d.location||(!owner&&!SET.location);lc.querySelector('span').textContent=d.location;
@@ -1486,7 +1481,7 @@ function pfSave(){if(!owner||!PD)return;const d=pfClean(PD);let bad=null;
  const uh=$('#pf-user-h');uh.classList.toggle('err',!!um);uh.firstElementChild.textContent=um||'3 to 20 letters, numbers, periods or underscores.';$('#pf-user').setAttribute('aria-invalid',!!um);if(um)bad=bad||'#pf-user';
  if(bad){$(bad).focus();return}
  try{localStorage.setItem(PKEY,JSON.stringify(d))}catch(e){toast('Could not save. Storage is full or blocked. Try a smaller image.');return}
- PF=d;P.username=d.username;URL_='clique.com/@'+d.username;closePF();renderHead();engVis();toast('Profile updated')}
+ PF=d;P.username=d.username;URL_=location.host+'/@'+d.username;closePF();renderHead();engVis();toast('Profile updated')}
 /* images are downscaled and re-encoded in the browser so they fit in localStorage; aspect ratio is kept (avatars are center-cropped square) */
 function keepAnimated(file,cb){if(file.size>3*1024*1024){toast('That animated image is over 3 MB. Choose a smaller one so it can be saved.');return}
  const g=new FileReader();g.onerror=()=>toast('That file could not be read');g.onload=()=>{isImg(g.result)?cb(g.result):toast('That file could not be read as an image')};g.readAsDataURL(file)}
@@ -1546,10 +1541,9 @@ function openPS(){if(!owner)return;PS.set={...SET};closeMenu();
    ${MROWS.map(r=>psSw(r,r[3])).join('')}
    <p class="pf-h"><span>You always see your own counts and location. Payment methods and linked accounts are set Public or Private in their own sections.</span></p>
   </section>
-  <section class="pp-sec" aria-labelledby="ps-s2"><h2 class="pp-h" id="ps-s2">Music connection</h2>
-   <div class="prs" role="radiogroup" aria-label="Music provider">${MUKEYS.map(k=>`<button type="button" role="radio" data-ps-mp="${k}" aria-checked="${PS.set.musicProvider===k}" tabindex="${PS.set.musicProvider===k?0:-1}">${muLogo(k)}<span><b>${MUP[k].name}</b></span><i class="rd"></i></button>`).join('')}</div>
-   <div class="mu-conn" id="ps-mconn">${muConnHTML(PS.set.musicProvider)}</div>
-   <p class="pf-h"><span>Connecting your account and showing Music to visitors are separate. Visitors only see Music when your account is connected and Music is switched on above.</span></p>
+  <section class="pp-sec" aria-labelledby="ps-s2"><h2 class="pp-h" id="ps-s2">Spotify</h2>
+   <div class="mu-conn" id="ps-mconn">${muConnHTML()}</div>
+   <p class="pf-h"><span>Visitors see your listening activity only when “Show Music section” is on and saved.</span></p>
   </section>
   ${dnReviewHTML()}
  </div></div>
@@ -1566,15 +1560,12 @@ function psClose(){if(!PS.open)return;PS.open=false;PS.set=null;
 function psBack(){if(!PS.open)return;if(psDirty()){if(ucm.hidden)ucOpen('ps');return}psClose()}
 function psSave(){if(!owner||!PS.set)return;const ns={...PS.set};
  try{localStorage.setItem(PSKEY,JSON.stringify(ns))}catch(e){toast('Could not save. Storage is full or blocked.');return}
- const mpc=SET.musicProvider!==ns.musicProvider;SET=ns;psClose();renderHead();engVis();renderTop();dnRefresh();(mpc?muLoad(true):renderMusic());toast('Settings saved')}
+ SET=ns;psClose();renderHead();engVis();renderTop();dnRefresh();renderMusic();toast('Settings saved')}
 $('#spage').addEventListener('click',e=>{if(!PS.set)return;
  const sw=e.target.closest('[data-ps-sw]');if(sw){if(sw.getAttribute('aria-disabled')==='true')return;const k=sw.dataset.psSw;PS.set[k]=!PS.set[k];sw.setAttribute('aria-checked',PS.set[k]);
   if(k==='music')$$('#spage [data-ps-sw^=music]').forEach(b=>{if(b!==sw){if(PS.set.music)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled','true')}});return}
- const mp=e.target.closest('[data-ps-mp]');if(mp){PS.set.musicProvider=mp.dataset.psMp;$$('#spage [data-ps-mp]').forEach(r=>{const on=r===mp;r.setAttribute('aria-checked',on);r.tabIndex=on?0:-1});const mc=$('#ps-mconn');if(mc)mc.innerHTML=muConnHTML(PS.set.musicProvider);return}
- const mca=e.target.closest('[data-ps-mc]');if(mca){muConnAct(mca.dataset.psMc,PS.set.musicProvider);return}
+  const mca=e.target.closest('[data-ps-mc]');if(mca){muConnAct(mca.dataset.psMc);return}
  const b=e.target.closest('[data-ps]');if(!b)return;if(b.dataset.ps==='save')psSave();else if(b.dataset.ps==='cancel')psBack()});
-$('#spage').addEventListener('keydown',e=>{const mq=e.target.closest&&e.target.closest('[data-ps-mp]');if(!mq||!PS.set||!/^Arrow(Up|Down|Left|Right)$/.test(e.key))return;
- e.preventDefault();const rs=[...$$('#spage [data-ps-mp]')],i=rs.indexOf(mq),n=rs[(i+(/Down|Right/.test(e.key)?1:-1)+rs.length)%rs.length];n.click();n.focus()});
 ['input','change','click'].forEach(t=>document.addEventListener(t,()=>{if(PS.open)setTimeout(psFlag,0)}));
 
 function setPresence(k,focus){if(!owner||!PKEYS.includes(k)||k===PF.presence)return;const prev=PF.presence;PF={...PF,presence:k};
@@ -1696,15 +1687,7 @@ const typeLabel=m=>{const p=PV(m.pid);return p.cat==='ew'?'E-wallet':p.cat==='db
 const acctLabel=m=>({ew:'Mobile number',bank:'Account number',paypal:'PayPal email',card:'Card'}[PV(m.pid).fk]||'Account');
 /* seed, load, migrate */
 const mkQR=seed=>'data:image/svg+xml;utf8,'+encodeURIComponent(qrSvg(seed).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" '));
-const wseed=()=>({v:2,name:'Paul Calang',balance:15630.71,balPublic:false,layout:'carousel',featured:'m2',methods:[
- {id:'m1',pid:'mastercard',label:'Mastercard Debit',ctype:'debit',holder:'Paul Calang',last4:'5264',pub:true},
- {id:'m2',pid:'gcash',label:'GCash',holder:'Paul Calang',ident:'09171230142',last4:'0142',pub:true,share:true},
- {id:'m3',pid:'maya',label:'Maya',holder:'Paul Calang',ident:'09181238830',last4:'8830',pub:true},
- {id:'m5',pid:'maribank',label:'MariBank',holder:'Paul Calang',ident:'000012347731',last4:'7731',pub:true},
- {id:'m6',pid:'paypal',label:'PayPal',holder:'Paul Calang',ident:'paul.calang@example.com',pub:true,share:true},
- {id:'m7',pid:'wise',label:'Wise',holder:'Paul Calang',ident:'paul.calang@example.com',cur:'USD',last4:'',pub:true},
- {id:'m8',pid:'visa',label:'Visa Credit',ctype:'credit',holder:'Paul Calang',last4:'9021',pub:false},
- {id:'m4',pid:'bdo',label:'BDO Savings',holder:'Paul Calang',ident:'004470004471',last4:'4471',pub:false}]});
+const wseed=()=>({v:2,name:'',balance:0,balPublic:false,layout:'carousel',featured:'',methods:[]});
 let WL=null;try{WL=JSON.parse(localStorage.getItem(WKEY))}catch(e){}
 if(!WL||!Array.isArray(WL.methods))WL=wseed();
 WL.methods.forEach(m=>{if(!m.pid){const k=m.kind;if(k==='gcash'||k==='maya')m.pid=k;else if(k==='debit'||k==='credit'){m.pid=m.net==='visa'?'visa':'mastercard';m.ctype=k}
@@ -1713,7 +1696,6 @@ WL.methods.forEach(m=>{if(!m.pid){const k=m.kind;if(k==='gcash'||k==='maya')m.pi
  if(m.qrSample){delete m.qr;delete m.qrSample}
  if(m.label==='CIMB Bank PH')m.label='CIMB';if(m.label==='EastWest Bank')m.label='EastWest';
  if(PV(m.pid).fk==='card')m.label=['visa','mastercard'].includes(m.pid)?PV(m.pid).name:String(m.label).replace(/ (Debit|Credit|Prepaid)$/,'')});
-if(!WL.nameMig){if(/^Mika( Reyes)?$/i.test(String(WL.name||'').trim()))WL.name='Paul Calang';WL.methods.forEach(m=>{if(/^Mika( R\.?| Reyes)?$/i.test(String(m.holder||'').trim()))m.holder='Paul Calang'});WL.nameMig=1;try{localStorage.setItem(WKEY,JSON.stringify(WL))}catch(e){}}
 if(!WL.featured)WL.featured=WL.primary||'';WL.layout=WL.layout||'carousel';
 /* v3: sample balances live on each method (m.bal, m.balPub) instead of one wallet-wide number */
 if(!WL.balMig){const f=WL.methods.find(m=>m.id===WL.featured);if(f&&isFinite(parseFloat(WL.balance))&&f.bal==null){f.bal=Number(WL.balance);f.balPub=!!WL.balPublic}WL.balMig=1}
@@ -2351,13 +2333,11 @@ const KIND={socials:{title:'SOCIALS',noun:'social account',empty:'No social acco
  games:{title:'GAMING',noun:'gaming profile',empty:'No gaming profiles yet',hint:'Add your IDs so friends can find and add you.'}};
 const PICK={socials:['instagram','tiktok','facebook','x','youtube','discord','linkedin','jobstreet','indeed','github','other'],games:['mobilelegends','roblox','steam','valorant','genshin','codm','other']};
 const AKEY='clique.accounts.v1',AMAX=24,RIOT=['valorant','riot','lol'];
-const aseed=()=>{const s=(p,user,i)=>({id:'a'+i,p,user,url:'',pub:true,sample:true});
- return{v:1,socials:['instagram','tiktok','youtube','x','threads','linkedin','facebook','snapchat'].map((p,i)=>s(p,P.username,i)),
- games:[Object.assign(s('mobilelegends','',20),{gid:'123456789',sid:'2041'}),s('roblox','mika_builds',21),s('discord','mika#0042',22),s('valorant','Mika#DVO',23)]}};
+const aseed=()=>({v:1,socials:[],games:[]});
 const acctUrl=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return''}};
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
 if(!ACC||!Array.isArray(ACC.socials)||!Array.isArray(ACC.games))ACC=aseed();
-for(const k in KIND)ACC[k]=ACC[k].filter(a=>a&&PLAT[k][a.p]);
+for(const k in KIND)ACC[k]=ACC[k].filter(a=>a&&!a.sample&&PLAT[k][a.p]);
 const asave=()=>{try{localStorage.setItem(AKEY,JSON.stringify(ACC));return true}catch(e){toast('Could not save changes on this device');return false}};
 const AX={socials:false,games:false},AMAXV=5; /* expanded state per section; first AMAXV accounts show by default */
 let AE=null /* section in edit mode */,AD=null /* open editor draft */,AOP=null /* focus to restore */;
@@ -2429,172 +2409,48 @@ addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!AE||AD|
 document.addEventListener('click',e=>{if(!AE||DG||AD||ARM||AMB||document.body.classList.contains('epg')||document.body.classList.contains('wpg')||$('#ov').classList.contains('on'))return;
  if(e.target.closest('#sec-'+AE+',#amenu,#ov,#acf,.pmenu,.qrm,.toast,.utoast'))return;const k=AE;setMode(k,false)});
 function renderAccts(){closeAM();if(!owner){AE=null;closeDel();if(AD)closeEditor()}renderSec('socials');renderSec('games')}
-/* ---- Music section (frontend-only) ----
-   One preferred provider: Spotify, Apple Music or YouTube Music (SET.musicProvider, saved with the profile settings).
-   DATA CONTRACT. The UI draws one normalized object, so each real integration only has to produce this shape:
-     { status:'loading'|'ready'|'unavailable', provider:'spotify'|'apple'|'youtube', source:'sample'|'live',
-       nowPlaying:Track|null, recent:Track[] }
-     Track = { id, title, artists:[string], album, art:'https://…'|'', url:'https://…'|'', playedAt:ms|0 }
-   playedAt 0 means the provider gave no timestamp: the row simply shows no time (nothing is invented).
-   recent keeps the FULL history from the provider; the profile only draws the first MU_MAX (6) of it.
-   Links and artwork are only used when their host is on that provider's allow-list (MUP[p].hosts).
-   FOUR SEPARATE THINGS: (1) selected provider = SET.musicProvider, (2) account connection = MUS[provider]
-   ('not_connected'|'connected'|'expired'|'connecting'), (3) available listening data = MU, (4) public visibility = SET.music.
-   Selecting a provider never connects it. Disconnecting never changes visibility. Visitors see Music only when the account
-   is connected AND visibility is on; otherwise the whole section is hidden for them.
-   Connection state belongs to the backend (OAuth / MusicKit tokens never live in the browser). MU_AUTH is the seam:
-   connect(p) must start the provider's authorization, disconnect(p) must revoke it, and a 401/expired response from a
-   data call must set MUS[p]='expired'. In this frontend-only phase connect() always fails honestly and nothing is saved.
-   MOCK data (source 'sample') exists only for development previews: ?music=connected (also idle, empty, loading, error,
-   expired) simulates a connection for the saved provider, in this tab only. It is never drawn for a real visitor
-   (?as=visitor) and the profile never shows a preview message; Edit profile labels the simulation.
-   Nothing here connects to any provider. Real data needs approved, authorized integrations on a backend:
-     Spotify      OAuth + Web API (recently-played, currently-playing). Mapper below.
-     Apple Music  MusicKit with the user's authorization (recently-played). Mapper below; it has no timestamps.
-     YouTube Music  no official API for personal listening history or live playback was assumed. Until an approved
-                  option exists this provider must report 'unavailable'; do not scrape or use private endpoints. */
-const MUQ=(location.search.match(/[?&]music=(\w+)/)||[])[1]||'';
-const MU_PREVIEW=['connected','idle','empty','loading','error','unavailable','expired'].includes(MUQ);
-const MUS={spotify:'not_connected',apple:'not_connected',youtube:'not_connected'};
-if(MU_PREVIEW)MUS[SET.musicProvider]=MUQ==='expired'?'expired':'connected'; /* dev simulation only, this tab only */
-const MU_AUTH={
-  connect:p=>Promise.reject(Object.assign(new Error('not implemented'),{code:'not_implemented'})), /* real: redirect to the backend authorize URL */
-  disconnect:p=>{MUS[p]='not_connected';return Promise.resolve()}}; /* real: revoke on the backend, then refresh status */
-const MU_SHOW=3,MU_MAX=6;
-const MUKEYS=['spotify','apple','youtube'];
-const MUP={
-  spotify:{name:'Spotify',hosts:{link:['open.spotify.com'],art:['scdn.co']},caps:{now:true,recent:true}},
-  apple:{name:'Apple Music',hosts:{link:['music.apple.com'],art:['mzstatic.com']},caps:{now:false,recent:true}},
-  youtube:{name:'YouTube Music',hosts:{link:['music.youtube.com'],art:['ytimg.com','googleusercontent.com']},caps:{now:false,recent:false}}};
-/* caps describe what a LIVE integration may supply; mock data ignores them so every layout can be previewed */
-const MULOGO={
-  spotify:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1DB954" d="${BRANDS.spotify}"/></svg>`,
-  apple:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.4" fill="#FA243C"/><path d="M9.5 16.4V7.2l7.3-1.6v9.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="7.7" cy="16.7" rx="2.3" ry="1.9" fill="#fff"/><ellipse cx="14.9" cy="15.1" rx="2.3" ry="1.9" fill="#fff"/></svg>',
-  youtube:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#FF0000"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M10.1 8.9v6.2l5.2-3.1z" fill="#fff"/></svg>'};
-const muLogo=p=>`<span class="mu-logo" role="img" aria-label="${MUP[p].name}">${MULOGO[p]}</span>`;
-const MUCS={not_connected:'Not connected',connected:'Connected',expired:'Connection expired',connecting:'Connecting…'};
-function muConnHTML(k){const P=MUP[k],s=MUS[k],sim=MU_PREVIEW&&k===SET.musicProvider&&s!=='not_connected';
-  const txt=s==='connected'?`Authorized. Your listening activity comes from ${P.name}.`
-   :s==='expired'?`Your ${P.name} authorization expired or was revoked. Reconnect to show your activity again.`
-   :s==='connecting'?'Waiting for authorization.'
-   :`Choosing ${P.name} doesn’t connect it. Connect your account to share what you listen to.`;
-  const yt=k==='youtube'&&s!=='connected'?'<p>YouTube Music has no approved way to share listening activity yet, so there may be nothing to show even after connecting.</p>':'';
-  const btns=s==='connected'?'<button type="button" class="mu-cbtn" data-ps-mc="disconnect">Disconnect</button>'
-   :`<button type="button" class="mu-cbtn pri" data-ps-mc="connect"${s==='connecting'?' disabled':''}>${s==='expired'?'Reconnect':'Connect account'}</button>${s==='expired'?'<button type="button" class="mu-cbtn" data-ps-mc="disconnect">Disconnect</button>':''}`;
-  return`<div class="mu-cs" data-s="${s}"><i></i><span>${MUCS[s]}</span></div><p>${txt}</p>${sim?'<p><b>Preview only.</b> Mock data and a simulated connection, in this tab. Nothing is connected to a real account.</p>':''}${yt}<div class="mu-ca">${btns}</div>`}
-function muConnAct(act,p){const P=MUP[p],box=$('#ps-mconn');const refresh=()=>{const b=$('#ps-mconn');if(b&&PS.set)b.innerHTML=muConnHTML(PS.set.musicProvider)};
-  if(act==='connect'){box&&box.querySelectorAll('button').forEach(x=>x.disabled=true);
-    MU_AUTH.connect(p).then(()=>{if(p===SET.musicProvider)muLoad(true);refresh();toast(P.name+' connected')})
-     .catch(()=>{refresh();toast(`Connecting ${P.name} isn’t available in this preview yet. Nothing was connected.`)})}
-  else MU_AUTH.disconnect(p).then(()=>{refresh();if(p===SET.musicProvider)muLoad(true);toast(P.name+' disconnected')})}
-const muUrl=(u,hosts)=>{try{const x=new URL(u);return x.protocol==='https:'&&hosts.some(h=>x.hostname===h||x.hostname.endsWith('.'+h))?x.href:''}catch(e){return''}};
-/* Spotify: maps GET /v1/me/player/recently-played and /v1/me/player/currently-playing. Unused until an approved integration exists. */
-const muSpotifyTrack=(t,playedAt)=>{if(!t||typeof t!=='object'||!t.name)return null;
-  const ims=(t.album&&t.album.images)||[],im=ims.slice().sort((a,b)=>(a.width||0)-(b.width||0)).find(i=>(i.width||0)>=96)||ims[0];
-  return{id:String(t.id||t.name),title:String(t.name),artists:(t.artists||[]).map(a=>String(a.name||'')).filter(Boolean),album:String((t.album&&t.album.name)||''),
-   art:im?muUrl(im.url,MUP.spotify.hosts.art):'',url:muUrl(t.external_urls&&t.external_urls.spotify,MUP.spotify.hosts.link),playedAt:Number.isFinite(playedAt)?playedAt:0}};
-function fromSpotifyApi(recentJson,currentJson){
-  const recent=((recentJson&&recentJson.items)||[]).map(i=>muSpotifyTrack(i&&i.track,Date.parse(i&&i.played_at))).filter(Boolean);
-  const cur=currentJson&&currentJson.is_playing&&currentJson.currently_playing_type==='track'?muSpotifyTrack(currentJson.item,Date.now()):null;
-  return{status:'ready',provider:'spotify',source:'live',nowPlaying:cur,recent}}
-/* Apple Music: maps MusicKit recently-played song resources ({id, attributes:{name, artistName, albumName, artwork:{url:'…{w}x{h}…'}, url}}).
-   The resources carry no play time, so playedAt stays 0 and no time is shown. Unused until an approved integration exists. */
-function fromAppleMusicApi(songs){
-  const recent=((songs&&songs.data)||[]).map(s=>{const a=s&&s.attributes;if(!a||!a.name)return null;
-   return{id:String(s.id||a.name),title:String(a.name),artists:a.artistName?[String(a.artistName)]:[],album:String(a.albumName||''),
-    art:muUrl(String((a.artwork&&a.artwork.url)||'').replace('{w}','192').replace('{h}','192'),MUP.apple.hosts.art),url:muUrl(a.url,MUP.apple.hosts.link),playedAt:0}}).filter(Boolean);
-  return{status:'ready',provider:'apple',source:'live',nowPlaying:null,recent}}
-/* MOCK listening history: placeholders, not anyone's real activity. */
-function muSample(p){const now=Date.now(),m=60000;
-  const T=(id,title,artists,album,min)=>({id,title,artists,album,art:'',url:'',playedAt:now-min*m});
-  const recent=[
-   T('s1','Pantropiko',['BINI'],'Pantropiko',3),
-   T('s2','Die With A Smile',['Lady Gaga','Bruno Mars'],'Die With A Smile',7),
-   T('s3','Nights',['Frank Ocean'],'Blonde',11),
-   T('s4','Kathang Isip',['Ben&Ben'],'Limasawa Street',19),
-   T('s5','The Less I Know The Better',['Tame Impala'],'Currents',34),
-   T('s6','Redbone',['Childish Gambino'],'“Awaken, My Love!”',52),
-   T('s7','Sunflower - Spider-Man: Into the Spider-Verse',['Post Malone','Swae Lee'],'Hollywood’s Bleeding',78),
-   T('s8','Everything In Its Right Place',['Radiohead'],'Kid A',125)];
-  if(MUQ==='empty')return{provider:p,source:'sample',nowPlaying:null,recent:[]};
-  return{provider:p,source:'sample',nowPlaying:MUQ==='idle'?null:{id:'n1',title:'Multo',artists:['Cup of Joe'],album:'Silakbo',art:'',url:'',playedAt:now},recent}}
-/* The one place real integrations plug in: return fromSpotifyApi(...) / fromAppleMusicApi(...) from a backend call per provider. */
-let MU={status:'loading',provider:SET.musicProvider,source:'sample',nowPlaying:null,recent:[]},MUX=false,MUT=0;
-function muLoad(render){const p=SET.musicProvider,t=++MUT;MUX=false;
-  if(MUS[p]!=='connected'){MU={status:'disconnected',provider:p,source:'live',nowPlaying:null,recent:[]};if(render)renderMusic();return}
-  MU={status:'loading',provider:p,source:'sample',nowPlaying:null,recent:[]};if(render)renderMusic();
-  const run=MUQ==='loading'?new Promise(()=>{}):(MUQ==='error'||MUQ==='unavailable')?Promise.reject(new Error('unavailable')):Promise.resolve(muSample(p));
-  run.then(d=>{if(t!==MUT)return;MU=Object.assign({status:'ready'},d);renderMusic()})
-   .catch(()=>{if(t!==MUT)return;MU={status:'unavailable',provider:p,source:'sample',nowPlaying:null,recent:[]};renderMusic()})}
-muLoad(false);
-function muAgo(ms){const d=Math.max(0,Date.now()-ms),mi=Math.floor(d/60000);
-  if(mi<1)return'Just now';if(mi<60)return mi+(mi===1?' minute ago':' minutes ago');
-  const h=Math.floor(mi/60);if(h<24)return h+(h===1?' hour ago':' hours ago');
-  const dd=Math.floor(h/24);if(dd<7)return dd+(dd===1?' day ago':' days ago');
-  try{return new Date(ms).toLocaleDateString('en',{month:'short',day:'numeric'})}catch(e){return''}}
-/* Fallback artwork (only when a track has no cover): quiet monochrome pattern seeded by the track, so it is stable. */
-function muGen(t){
-  let h=2166136261;for(const c of t.id+t.title){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
-  const r=n=>{h=(Math.imul(h,1664525)+1013904223)>>>0;return(h>>>8)%n};
-  const bgs=['#1b1b1b','#2c2c2c','#e8e8e8','#929292','#3a3a3a','#f2f2f2'],bg=bgs[r(bgs.length)],dark=['#1b1b1b','#2c2c2c','#3a3a3a'].includes(bg),fg=dark?'#d9d9d9':'#1b1b1b',mid=dark?'#7a7a7a':'#6e6e6e';
-  let g='';switch(r(5)){
-   case 0:g=[14,24,34,44].map((x,i)=>`<circle cx="${20+r(20)}" cy="${20+r(20)}" r="${x-i*4}" fill="none" stroke="${i%2?mid:fg}" stroke-width="3"/>`).join('');break;
-   case 1:g=Array.from({length:7},(_,i)=>`<path d="M${-10+i*12} 60 L${14+i*12} -4" stroke="${i%3?mid:fg}" stroke-width="${3+r(3)}"/>`).join('');break;
-   case 2:g=Array.from({length:25},(_,i)=>`<circle cx="${6+(i%5)*12}" cy="${6+Math.floor(i/5)*12}" r="${1.5+r(3)}" fill="${i%4?mid:fg}"/>`).join('');break;
-   case 3:g=`<circle cx="30" cy="${30+r(14)}" r="${18+r(8)}" fill="${fg}"/><rect x="0" y="${34+r(10)}" width="60" height="30" fill="${bg}" opacity=".9"/><circle cx="${14+r(30)}" cy="${12+r(10)}" r="5" fill="${mid}"/>`;break;
-   default:g=Array.from({length:6},(_,i)=>`<rect x="${4+i*9}" y="${60-(10+r(44))}" width="6" height="60" rx="3" fill="${i%2?mid:fg}"/>`).join('')}
-  return`<svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="60" fill="${bg}"/>${g}</svg>`}
-/* Real cover art when the data has an allowed one; if it fails to load, the pattern takes over. */
-const muArt=t=>{const src=muUrl(t.art,MUP[MU.provider].hosts.art);return src?`<span class="mu-art" data-fb="${esc(t.id)}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>`:`<span class="mu-art" aria-hidden="true">${muGen(t)}</span>`};
-document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG'||!im.closest)return;const box=im.closest('#sec-music .mu-art[data-fb]');if(!box)return;
-  const t=[MU.nowPlaying,...MU.recent].find(x=>x&&x.id===box.dataset.fb);box.removeAttribute('data-fb');box.setAttribute('aria-hidden','true');if(t)box.innerHTML=muGen(t)},true);
-const MU_HEAD='<svg class="mu-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15.5a2 2 0 0 1-2 2h-1a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3z"/><path d="M3 15.5a2 2 0 0 0 2 2h1a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H3z"/></svg>';
-const muNames=t=>t.artists.join(', ');
-const muText=t=>`<span class="mu-tx"><b title="${esc(t.title)}">${esc(t.title)}</b><small title="${esc(muNames(t))}">${esc(muNames(t))}</small></span>`;
-/* a link only when the data carries a valid URL for the selected provider; otherwise a plain, non-interactive element */
-const muWrap=(cls,t,inner,label)=>{const u=muUrl(t.url,MUP[MU.provider].hosts.link);return u?`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}">${inner}</a>`:`<div class="${cls}">${inner}</div>`};
-const muRow=t=>`<li class="mu-li">${muWrap('mu-row',t,`${muArt(t)}${muText(t)}${t.playedAt?`<time class="mu-ago" datetime="${new Date(t.playedAt).toISOString()}" data-ago="${t.playedAt}">${muAgo(t.playedAt)}</time>`:''}`,`${t.title} by ${muNames(t)}${t.playedAt?', played '+muAgo(t.playedAt):''}. Open in ${MUP[MU.provider].name}`)}</li>`;
-const muNowHTML=(n,live)=>{const P=MUP[MU.provider];
-  if(n)return muWrap('mu-now',n,`${muArt(n)}${muText(n)}${muLogo(MU.provider)}`,`Currently listening: ${n.title} by ${muNames(n)}. Open in ${P.name}`);
-  return`<div class="mu-now idle"><span class="mu-art" aria-hidden="true">${MU_HEAD}</span><span class="mu-tx"><b>${live===false?`Not available on ${P.name}`:'Not listening right now'}</b></span>${muLogo(MU.provider)}</div>`};
-const muTitle=(x,menu)=>`<div class="sech"><div class="mu-hd"><h2 id="mu-title">MUSIC</h2>${x||''}</div>${menu?`<button type="button" class="amore" data-mu="menu" aria-label="Music options" aria-haspopup="menu" aria-expanded="false">${WDOTS}</button>`:''}</div>`;
-const muSkel=`<div class="mu-block" aria-hidden="true"><span class="mu-sk mu-sk-now"></span></div><div class="mu-block" aria-hidden="true">${[0,1,2].map(()=>'<div class="mu-sk-row"><span class="mu-art mu-sk"></span><span style="flex:1"><i style="width:55%"></i><i style="width:35%;margin-top:7px"></i></span></div>').join('')}</div>`;
+/* ---- Music: Spotify only. Data comes from /api/spotify; no tokens in the browser, nothing cached on the device. ---- */
+let MU={state:'loading',nowPlaying:null,playing:false,recent:[]},MUX=false,MUB=false;
+const muLogo=()=>`<span class="mu-logo" role="img" aria-label="Spotify"><svg viewBox="0 0 24 24"><path fill="#1DB954" d="${BRANDS.spotify}"/></svg></span>`;
+async function muApi(action,method){const h={};let u='/api/spotify?action='+action;
+ if(REAL_VISITOR)u+='&u='+encodeURIComponent((location.search.match(/[?&]u=([a-z0-9._]+)/)||[])[1]||'');
+ else{const t=window.cliqueCloud&&await cliqueCloud.token();if(!t)return{state:'signed_out'};h.Authorization='Bearer '+t}
+ const r=await fetch(u,{method:method||'GET',headers:h,cache:'no-store'});return r.json()}
+async function muLoad(){if(MUB)return;MUB=true;
+ try{const d=await muApi(REAL_VISITOR?'public':'me');MU=Object.assign({nowPlaying:null,playing:false,recent:[]},d)}catch(e){MU={state:'unavailable',nowPlaying:null,recent:[]}}
+ MUB=false;renderMusic();const b=$('#ps-mconn');if(b)b.innerHTML=muConnHTML()}
+function muConnHTML(){const s=MU.state,on=s==='connected'||s==='unavailable';
+ const txt={connected:'Connected.',expired:'Your authorization expired. Connect again.',not_connected:'Not connected.',unconfigured:'Spotify isn’t set up on this site yet.',loading:'Checking…'}[s]||'Spotify is unavailable right now.';
+ return`<p>${txt}</p><div class="mu-ca">${on?'<button type="button" class="mu-cbtn" data-ps-mc="disconnect">Disconnect</button>':`<button type="button" class="mu-cbtn pri" data-ps-mc="connect">${muLogo()} Connect Spotify</button>`}</div>`}
+async function muConnAct(act){try{const d=await muApi(act==='connect'?'start':'disconnect','POST');
+  if(act==='connect'){if(d.url)return location.assign(d.url);toast('Spotify isn’t available yet')}else{toast('Spotify disconnected')}}catch(e){toast('Could not reach Spotify. Try again.')}
+ muLoad()}
+const muSafe=(u,h)=>{try{const x=new URL(u);return x.protocol==='https:'&&(x.hostname===h||x.hostname.endsWith('.'+h))?x.href:''}catch(e){return''}};
+function muAgo(ms){const m=Math.max(0,Math.floor((Date.now()-ms)/60000));return m<1?'Just now':m<60?m+'m ago':m<1440?Math.floor(m/60)+'h ago':Math.floor(m/1440)+'d ago'}
+function muItem(t,cls,tail){const art=muSafe(t.art,'scdn.co'),url=muSafe(t.url,'spotify.com'),n=esc(t.artists.join(', '));
+ const inner=`<span class="mu-art" style="border-radius:4px">${art?`<img src="${esc(art)}" alt="" referrerpolicy="no-referrer">`:''}</span><span class="mu-tx"><b>${esc(t.title)}</b><small>${n}</small></span>${tail}`;
+ return url?`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Open in Spotify">${inner}</a>`:`<div class="${cls}">${inner}</div>`}
 function renderMusic(){const el=$('#sec-music');if(!el)return;
-  const rOn=owner||SET.musicRecent,nOn=owner||SET.musicNow,showSet=owner||SET.music;
-  const p=SET.musicProvider,P=MUP[p],cs=MUS[p],mock=MU.source==='sample';
-  /* visitors: nothing unless the account is connected AND Music is switched on; mock data never reaches a real visitor */
-  const hide=!showSet||(!owner&&cs!=='connected')||(cs==='connected'&&(!rOn&&!nOn))||(REAL_VISITOR&&(mock||cs!=='connected'));
-  if(hide){el.hidden=true;el.innerHTML='';return}
-  el.hidden=false;el.setAttribute('role','region');el.setAttribute('aria-labelledby','mu-title');el.removeAttribute('aria-label');el.setAttribute('aria-busy',cs==='connected'&&MU.status==='loading');
-  const offAll=owner&&!SET.music,allPill=offAll?'<span class="mu-pill">Hidden from visitors</span>':'';
-  /* owner only: not connected or expired. The section is not shown to visitors in this state. */
-  if(cs!=='connected'){const ex=cs==='expired';
-    el.innerHTML=muTitle(allPill,false)+`<div class="mu-empty"><b>${ex?'Reconnect '+P.name:'Connect '+P.name}</b><p>${ex?'Your authorization expired or was revoked.':'Your account isn’t connected.'} Visitors won’t see Music until it is connected.</p><button type="button" class="mu-cbtn pri" data-mu="connect">${ex?'Reconnect':'Connect account'}</button></div>`;return}
-  if(MU.status==='loading'){el.innerHTML=muTitle(allPill,owner)+muSkel;return}
-  if(MU.status==='unavailable'){el.innerHTML=owner?muTitle(allPill,true)+`<div class="mu-empty"><b>${P.name} activity is unavailable</b><p>We couldn’t load it right now. Try again later.</p></div>`:'';el.hidden=!owner;return}
-  const rOff=owner&&(offAll||!SET.musicRecent),nOff=owner&&(offAll||!SET.musicNow),pill=owner&&!offAll?'<span class="mu-pill">Hidden from visitors</span>':'';
-  const liveNow=P.caps.now,liveRecent=P.caps.recent; /* a provider that can't supply a feature shows 'unavailable', even for mock data */
-  const shown=MU.recent.slice(0,MU_MAX),head=shown.slice(0,MU_SHOW),extra=shown.slice(MU_SHOW),n=liveNow?MU.nowPlaying:null;
-  let h=muTitle(allPill,owner);
-  if(nOn)h+=`<div class="mu-block${nOff?' off':''}" id="mu-now"><div class="mu-lab"><div class="mu-hd"><h3 id="mu-h0">Currently listening</h3>${nOff?pill:''}</div></div>${muNowHTML(n,liveNow)}</div>`;
-  if(rOn){
-    h+=`<div class="mu-block${rOff?' off':''}" id="mu-recent"><div class="mu-lab"><div class="mu-hd"><h3 id="mu-h1">Recently played</h3>${rOff?pill:''}</div>${liveRecent&&extra.length?`<button type="button" class="mu-btn" data-mu="more" aria-expanded="${MUX}" aria-controls="mu-more">${MUX?'See less':'See more'}</button>`:''}</div>`;
-    if(!liveRecent)h+=`<div class="mu-empty"><b>Recently played isn’t available</b><p>${P.name} doesn’t share listening history with CLIQUE yet.</p></div>`;
-    else if(!shown.length)h+=`<div class="mu-empty"><b>No recent listening yet</b><p>Tracks played on ${P.name} will show up here.</p></div>`;
-    else h+=`<ul class="mu-list" id="mu-list" aria-labelledby="mu-h1">${head.map(muRow).join('')}</ul>`+(extra.length?`<div class="mu-more${MUX?' open':''}" id="mu-more"${MUX?'':' inert'}><div><ul class="mu-list" aria-labelledby="mu-h1">${extra.map(muRow).join('')}</ul></div></div>`:'');
-    h+='</div>'}
-  el.innerHTML=h}
-function muToggleVis(){if(!owner)return;const prev=SET.music;SET={...SET,music:!prev};
-  try{localStorage.setItem(PSKEY,JSON.stringify(SET))}catch(e){SET={...SET,music:prev};toast('Could not save. Storage is full or blocked.');return}
-  renderMusic();$('#sec-music [data-mu=menu]')?.focus({preventScroll:true});toast(SET.music?'Music is visible on your profile':'Music is hidden from visitors')}
-$('#sec-music').addEventListener('click',e=>{const b=e.target.closest('[data-mu]');if(!b)return;
-  if(b.dataset.mu==='more'){MUX=!MUX;const m=$('#mu-more');if(m){m.classList.toggle('open',MUX);if(MUX)m.removeAttribute('inert');else m.setAttribute('inert','')}
-    b.setAttribute('aria-expanded',MUX);b.textContent=MUX?'See less':'See more'}
-  else if(b.dataset.mu==='connect'&&owner){openPS();setTimeout(()=>{const s=$('#spage [data-ps-mc=connect]');if(s){s.scrollIntoView({block:'center'});s.focus({preventScroll:true})}},0)}
-  else if(b.dataset.mu==='menu'&&owner){if(AMB===b)closeAM(true);else{closeAM();openAM(b)}}});
-/* relative times stay accurate while the page is open */
-setInterval(()=>$$('#sec-music [data-ago]').forEach(t=>{const v=muAgo(+t.dataset.ago);if(t.textContent!==v)t.textContent=v}),30000);
-
+ const on=MU.state==='connected',rOn=owner||SET.musicRecent,nOn=owner||SET.musicNow;
+ if(!owner&&(!SET.music||!on||(!rOn&&!nOn))){el.hidden=true;el.innerHTML='';return}
+ el.hidden=false;
+ let h=`<div class="sech"><div class="mu-hd"><h2>MUSIC</h2>${owner&&!SET.music?'<span class="mu-pill">Hidden from visitors</span>':''}</div>${owner?'<button type="button" class="amore" data-mu="menu" aria-label="Music options" aria-haspopup="menu" aria-expanded="false">'+WDOTS+'</button>':''}</div>`;
+ if(!on)h+=`<div class="mu-empty">${MU.state==='loading'?'<p>Loading…</p>':MU.state==='unavailable'?'<p>Spotify is unavailable right now. We’ll try again shortly.</p>':'<b>Show what you’re listening to</b><button type="button" class="mu-cbtn pri" data-mu="connect">Connect Spotify</button>'}</div>`;
+ else{const n=MU.nowPlaying;
+  if(nOn)h+=`<div class="mu-block"><div class="mu-lab"><h3>${n&&!MU.playing?'Paused':'Currently listening'}</h3></div>${n?muItem(n,'mu-now',muLogo()):`<div class="mu-now idle"><span class="mu-tx"><b>Not listening right now</b></span>${muLogo()}</div>`}</div>`;
+  if(rOn){const l=MU.recent;h+=`<div class="mu-block"><div class="mu-lab"><div class="mu-hd"><h3>Recently played</h3>${muLogo()}</div>${l.length>3?`<button type="button" class="mu-btn" data-mu="more">${MUX?'See less':'See more'}</button>`:''}</div>${l.length?`<ul class="mu-list">${l.slice(0,MUX?6:3).map(t=>`<li>${muItem(t,'mu-row',`<time class="mu-ago">${muAgo(t.playedAt)}</time>`)}</li>`).join('')}</ul>`:'<div class="mu-empty"><p>No recent listening yet</p></div>'}</div>`}}
+ el.innerHTML=h}
+function muToggleVis(){if(!owner)return;const next={...SET,music:!SET.music};
+ try{localStorage.setItem(PSKEY,JSON.stringify(next))}catch(e){toast('Could not save');return}
+ SET=next;renderMusic();toast(SET.music?'Music is visible on your profile':'Music is hidden from visitors')}
+$('#sec-music').addEventListener('click',e=>{const b=e.target.closest('[data-mu]');if(!b)return;const a=b.dataset.mu;
+ if(a==='more'){MUX=!MUX;renderMusic()}else if(a==='connect'&&owner)muConnAct('connect');else if(a==='menu'&&owner){if(AMB===b)closeAM(true);else{closeAM();openAM(b)}}});
+/* Spotify has no push updates for the Web API: poll while the page is visible. */
+setInterval(()=>{if(!document.hidden&&!['not_connected','expired','unconfigured','hidden','signed_out'].includes(MU.state))muLoad()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)muLoad()});
+Promise.resolve(window.__cliqueSync).then(()=>{muLoad();const m=location.search.match(/[?&]spotify=(\w+)/);if(!m)return;
+ setTimeout(()=>toast({connected:'Spotify connected',cancelled:'Spotify connection cancelled',notallowed:'This Spotify account isn’t approved for CLIQUE yet'}[m[1]]||'Spotify connection failed'),300);
+ history.replaceState(history.state,'',location.pathname+location.hash)});
 const focusIn=(k,sel)=>{const b=$(`#sec-${k} ${sel}`);if(b&&!b.disabled)b.focus({preventScroll:true});return b&&!b.disabled};
 /* ---- editor sheet ---- */
 function closeEditor(){AD=null;$('#ov').classList.remove('on')}
@@ -2722,7 +2578,7 @@ document.addEventListener('keydown',e=>{if(!AD)return;
    For a backend: replace eLoad() with a read and esave() with a write; the entry shape above is the whole contract.
    Visitors only ever get the entries with pub:true; the owner sees everything while in Edit mode.
    MOCK data exists only for a development preview: ?education=sample shows sample entries in this tab and saves nothing. */
-const EDKEY='clique.education.v1',EMAX=20,EPREVIEW=/[?&]education=sample\b/.test(location.search);
+const EDKEY='clique.education.v1',EMAX=20,EPREVIEW=false;
 const ELV=[['elementary','Elementary'],['jhs','Junior High School'],['shs','Senior High School'],['college','College'],['grad','Graduate School'],['voc','Vocational/Technical'],['other','Other']];
 const ECAP='<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>';
 const eSvg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -2732,9 +2588,7 @@ function eClean(x){if(!x||typeof x!=='object')return null;const t=(v,n)=>String(
  const level=ELV.some(l=>l[0]===x.level)?x.level:'',present=x.present===true;
  return{id:t(x.id,30).replace(/[^\w-]/g,'')||eNew(),level,levelOther:level==='other'?t(x.levelOther,40):'',school,program:t(x.program,100),start:eYear(x.start),end:present?0:eYear(x.end),present,
   desc:String(x.desc==null?'':x.desc).replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,300),pub:x.pub!==false}}
-function eLoad(){if(EPREVIEW)return[['Sample Elementary School','elementary','Grade 6',2014,2015,0,''],['Sample Junior High School','jhs','Grade 10',2018,2019,0,''],['Sample Senior High School','shs','STEM strand',2020,2021,0,'Robotics club and math team.'],['Sample State University','college','BS Computer Science',2022,0,1,'']]
-  .map(([school,level,program,start,end,present,desc],i)=>eClean({id:'sample'+i,school,level,program,start,end,present:!!present,desc,pub:true}));
- let r=null;try{r=JSON.parse(localStorage.getItem(EDKEY))}catch(e){}
+function eLoad(){let r=null;try{r=JSON.parse(localStorage.getItem(EDKEY))}catch(e){}
  const seen=new Set();return(r&&Array.isArray(r.items)?r.items:[]).map(eClean).filter(x=>x&&!seen.has(x.id)&&seen.add(x.id)).slice(0,EMAX)}
 let EDU=eLoad();
 /* Order: 'auto' keeps entries newest first (ongoing/Present on top, then by end year, then start year). Dragging or Alt+arrows switches to 'manual', which keeps the user's own order until they choose Sort by date. */
@@ -2968,7 +2822,7 @@ let uid=1;
 const DS={photo:[170,200],song:[170,170],album:[170,170],artist:[120,120],lyrics:[200,130],text:[170,90],quote:[200,130],movie:[130,190],game:[200,90],book:[100,150],video:[300,170],spacer:[80,80]};
 const mk=(t,d,w,h,st)=>({id:'t'+uid++,t,x:0,y:0,hx:0,hy:0,z:0,w:w||DS[t][0],h:h||DS[t][1],r:0,d:Object.assign({title:'',sub:'',txt:'',img:'',url:''},d),st:st||TT[t].st||'light',f:{}});
 const CW=360,U=30;
-const seed=()=>{const su=(t,x,y,w,h,d)=>{const k=mk(t,d,w*30-8,h*30-8);k.x=k.hx=x*30+4;k.y=k.hy=y*30+4;return k};return [su('photo',0,0,7,8,{title:'Eden at sunrise'}),su('song',7,0,5,5,{title:'Neon Mornings',sub:'The Porchlights'}),su('artist',7,5,3,3,{title:'The Porchlights'}),su('quote',0,8,7,4,{txt:'Make it small, make it yours, make it loud enough for one friend.',sub:'Quote'}),su('photo',7,8,5,6,{title:'Vinyl haul'}),su('text',0,12,5,3,{txt:'Notes to self: touch grass, drink water, finish the zine.'}),su('lyrics',0,15,7,4,{txt:'we kept the porch light on\nlong after the party left',sub:'Lyrics'}),su('game',7,14,5,3,{title:'Playing now: Hades',sub:'Also Mobile Legends'}),su('album',7,17,5,5,{title:'Quiet Rooms',sub:'The Porchlights'}),su('movie',0,19,4,6,{title:'Past Lives',sub:'Film'}),su('book',4,19,3,4,{title:'Norwegian Wood',sub:'Reading'})]};
+const seed=()=>[];
 function fromGrid(a){const H=[0,0];return a.map(t=>{const c=t.c===2?2:1,h=t.h||6;let x=t.x,y=t.y;if(typeof x!=='number'||typeof y!=='number'){if(c===2){x=0;y=Math.max(H[0],H[1])}else{x=H[1]<H[0]?1:0;y=H[x]}}for(let k=x;k<x+c;k++)H[k]=Math.max(H[k],y+h);return{id:t.id,t:t.t,x:x*180+5,y:y*20+5,w:c*180-10,h:h*20-10,r:0,d:t.d,st:t.st,f:t.f||{}}})}
 let MIG=false;function loadTiles(){const rd=k=>{try{const r=JSON.parse(localStorage.getItem(k));return Array.isArray(r)?r:null}catch(e){return null}};
  let a=rd(SKEY);if(a)return a;MIG=true;if(a=rd('clique.space.v5'))return a;if(a=rd('clique.space.v4'))return fromGrid(a);if(a=rd('clique.space.v3'))return a;
@@ -3398,11 +3252,10 @@ function dnCheck(raw){const t=dnClean(raw);
  return{text:t}}
 const dnRL=()=>{let a=[];try{a=JSON.parse(localStorage.getItem(DN_RL))}catch(e){}return(Array.isArray(a)?a:[]).filter(x=>Number.isFinite(x)&&Date.now()-x<DN_WIN)};
 const NS={k:'clique.notes.v1',items:null,subs:[],
- seed(){const m=60000,n=Date.now(),s=(t,min)=>({id:'n'+(n-min*m),text:t,ts:n-min*m,hidden:false,status:'ok',sample:true});
-  return[s('love the layout',9),s('where is the best ube coffee in Davao?',35),s('saw you at the record fair, great taste',140),s('hi from Cebu :)',420),s('made my morning, thank you',900),s('small things, big heart',1500)]},
+ seed(){return[]},
  load(){if(this.items)return this.items;let r=null;try{r=JSON.parse(localStorage.getItem(this.k))}catch(e){}
   if(!r||!Array.isArray(r.items)){this.items=this.seed();this.save()}
-  else this.items=r.items.filter(x=>x&&typeof x.id==='string'&&typeof x.text==='string'&&x.text.length<=DN_MAX*2&&Number.isFinite(x.ts)).map(x=>({id:x.id,text:dnClean(x.text),ts:x.ts,hidden:!!x.hidden,status:x.status==='reported'?'reported':'ok',sample:!!x.sample})).filter(x=>x.text);
+  else this.items=r.items.filter(x=>x&&typeof x.id==='string'&&typeof x.text==='string'&&x.text.length<=DN_MAX*2&&Number.isFinite(x.ts)).map(x=>({id:x.id,text:dnClean(x.text),ts:x.ts,hidden:!!x.hidden,status:x.status==='reported'?'reported':'ok',sample:!!x.sample})).filter(x=>x.text&&!x.sample);
   return this.items},
  save(){try{localStorage.setItem(this.k,JSON.stringify({v:1,items:this.items}));return true}catch(e){toast('Could not save notes on this device');return false}},
  all(){return this.load().slice().sort((a,b)=>b.ts-a.ts)},

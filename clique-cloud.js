@@ -37,7 +37,7 @@ function flush(){clearTimeout(timer);var ks=Object.keys(dirty);if(!ks.length||!u
 Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(ready&&isK(this,k)){try{dirty[k]=JSON.parse(v)}catch(e){return}clearTimeout(timer);timer=setTimeout(flush,900)}};
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush()});addEventListener('pagehide',flush);
 function wipe(){KEYS.concat(['clique.cloud.uid']).forEach(function(k){_rm.call(LS,k)})}
-window.cliqueCloud={signOut:function(){flush();return sb.auth.signOut().catch(function(){}).then(function(){wipe();Object.keys(LS).forEach(function(k){if(k.indexOf('sb-')===0)_rm.call(LS,k)})})}};
+window.cliqueCloud={token:function(){return sb.auth.getSession().then(function(r){return r.data.session&&r.data.session.access_token})},signOut:function(){flush();return sb.auth.signOut().catch(function(){}).then(function(){wipe();Object.keys(LS).forEach(function(k){if(k.indexOf('sb-')===0)_rm.call(LS,k)})})}};
 
 window.__cliqueSync=sb.auth.getSession().then(function(r){
  var s=r.data&&r.data.session;if(!s){if(!r.error){_rm.call(LS,'clique.session');location.replace('get-started.html')}return}uid=s.user.id;
