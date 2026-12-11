@@ -2435,7 +2435,7 @@ function renderMusic(){const el=$('#sec-music');if(!el)return;
  if(!owner&&(!SET.music||!on||(!rOn&&!nOn))){el.hidden=true;el.innerHTML='';return}
  el.hidden=false;
  let h=`<div class="sech"><div class="mu-hd"><h2>MUSIC</h2>${owner&&!SET.music?'<span class="mu-pill">Hidden from visitors</span>':''}</div>${owner?'<button type="button" class="amore" data-mu="menu" aria-label="Music options" aria-haspopup="menu" aria-expanded="false">'+WDOTS+'</button>':''}</div>`;
- if(!on)h+=`<div class="mu-empty">${MU.state==='loading'?'<p>Loading…</p>':MU.state==='unavailable'?'<p>Spotify is unavailable right now. We’ll try again shortly.</p>':'<b>Show what you’re listening to</b><button type="button" class="mu-cbtn pri" data-mu="connect">Connect Spotify</button>'}</div>`;
+ if(!on)h+=`<div class="mu-empty">${MU.state==='loading'?'<p>Loading…</p>':MU.state==='unavailable'?'<p>Spotify is unavailable right now. We’ll try again shortly.</p>':MU.state==='unconfigured'?'<p>Spotify isn’t set up on this site yet.</p>':MU.state==='expired'?'<b>Your Spotify connection expired</b><p>Connect again to keep showing what you’re listening to.</p><button type="button" class="mu-cbtn pri" data-mu="connect">Reconnect Spotify</button>':'<b>Show what you’re listening to</b><button type="button" class="mu-cbtn pri" data-mu="connect">Connect Spotify</button>'}</div>`;
  else{const n=MU.nowPlaying;
   if(nOn)h+=`<div class="mu-block"><div class="mu-lab"><h3>${n&&!MU.playing?'Paused':'Currently listening'}</h3></div>${n?muItem(n,'mu-now',muLogo()):`<div class="mu-now idle"><span class="mu-tx"><b>Not listening right now</b></span>${muLogo()}</div>`}</div>`;
   if(rOn){const l=MU.recent;h+=`<div class="mu-block"><div class="mu-lab"><div class="mu-hd"><h3>Recently played</h3>${muLogo()}</div>${l.length>3?`<button type="button" class="mu-btn" data-mu="more">${MUX?'See less':'See more'}</button>`:''}</div>${l.length?`<ul class="mu-list">${l.slice(0,MUX?6:3).map(t=>`<li>${muItem(t,'mu-row',`<time class="mu-ago">${muAgo(t.playedAt)}</time>`)}</li>`).join('')}</ul>`:'<div class="mu-empty"><p>No recent listening yet</p></div>'}</div>`}}
@@ -2446,7 +2446,7 @@ function muToggleVis(){if(!owner)return;const next={...SET,music:!SET.music};
 $('#sec-music').addEventListener('click',e=>{const b=e.target.closest('[data-mu]');if(!b)return;const a=b.dataset.mu;
  if(a==='more'){MUX=!MUX;renderMusic()}else if(a==='connect'&&owner)muConnAct('connect');else if(a==='menu'&&owner){if(AMB===b)closeAM(true);else{closeAM();openAM(b)}}});
 /* Spotify has no push updates for the Web API: poll while the page is visible. */
-setInterval(()=>{if(!document.hidden&&!['not_connected','expired','unconfigured','hidden','signed_out'].includes(MU.state))muLoad()},30000);
+setInterval(()=>{if(!document.hidden&&!['not_connected','expired','unconfigured','hidden','signed_out'].includes(MU.state))muLoad()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)muLoad()});
 Promise.resolve(window.__cliqueSync).then(()=>{muLoad();const m=location.search.match(/[?&]spotify=(\w+)/);if(!m)return;
  setTimeout(()=>toast({connected:'Spotify connected',cancelled:'Spotify connection cancelled',notallowed:'This Spotify account isn’t approved for CLIQUE yet'}[m[1]]||'Spotify connection failed'),300);
